@@ -129,10 +129,12 @@ jobs:
         run: npm ci
 
       # On yuz bagimlilik guvenligi (#149). .NET tarafindaki "Guvenlik acigi olan paket
-      # yok" kapisi npm paketlerini taramaz; yuksek ve ustu acik ENGELDIR. Gelistirme
-      # araclari da dahildir: CI ve gelistirici makinesinde calisirlar.
+      # yok" kapisi npm paketlerini taramaz. ORTA ve ustu acik ENGELDIR (#393, KR-143):
+      # esik onceden "high" idi; orta onemli Dependabot #5 (minimatch) 04.11-14.11.2026 arasinda
+      # kayitsiz kaldi. .NET kapisi zaten her duzeyde dusuyor; iki kapi artik ayni kurali uygular.
+      # Gelistirme araclari da dahildir: CI ve gelistirici makinesinde calisirlar.
       - name: Bagimlilik guvenligi
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
 
       - name: Bicim denetimi
         run: npm run format:check

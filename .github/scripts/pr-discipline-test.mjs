@@ -138,7 +138,7 @@ check('patch yoksa (cok buyuk) gecer',
 // main'deki denetimde ise ancak birlestirmeden sonra gorulurdu (#390).
 console.log('Is akisi betikleri:');
 const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
-for (const wf of ['.github/workflows/pr-traceability-check.yml', '.github/workflows/branch-protection-check.yml']) {
+for (const wf of ['.github/workflows/pr-traceability-check.yml', '.github/workflows/branch-protection-check.yml', '.github/workflows/issue-label-check.yml']) {
   const lines = readFileSync(wf, 'utf8').replace(/\r\n/g, '\n').split('\n');
   lines.forEach((line, i) => {
     if (!/^\s+script: \|\s*$/.test(line)) return;

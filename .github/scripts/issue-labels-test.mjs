@@ -1,0 +1,27 @@
+import { createRequire } from 'node:module';
+
+// Hata kaydi etiket kurali (#393). Sinanan kod, is akisinin require ile yukledigi modulun kendisidir.
+const require = createRequire(import.meta.url);
+const { plan } = require('./issue-labels.cjs');
+
+const bug = (severity) => `### Ne oldu?\n\nx\n\n### Şiddet\n\n${severity}\n\n### Sürüm\n\n_No response_`;
+let failures = 0;
+function check(name, actual, expected) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  if (!ok) failures++;
+  console.log(`  ${ok ? 'OK    ' : 'YANLIS'} ${name}${ok ? '' : ` (beklenen ${JSON.stringify(expected)}, gelen ${JSON.stringify(actual)})`}`);
+}
+
+check('Sablondan, etiketler tam', plan({ title: '[HATA] x', body: bug('Orta — sorun var'), labels: ['tur:hata', 'surec:TEC.13', 'oncelik:orta'] }), { add: [], note: null });
+check('NEGATIF: surec yok -> eklenir', plan({ title: '[HATA] x', body: bug('Orta — sorun var'), labels: ['tur:hata', 'oncelik:orta'] }).add, ['surec:TEC.13']);
+check('NEGATIF: oncelik yok, Kritik -> yuksek', plan({ title: '[HATA] x', body: bug('Kritik — sistem kullanılamıyor'), labels: ['tur:hata', 'surec:TEC.13'] }).add, ['oncelik:yuksek']);
+check('Yuksek -> yuksek', plan({ title: '[HATA] x', body: bug('Yüksek — ana iş akışı çalışmıyor'), labels: ['tur:hata', 'surec:TEC.13'] }).add, ['oncelik:yuksek']);
+check('Dusuk -> dusuk', plan({ title: '[HATA] x', body: bug('Düşük — görsel'), labels: ['tur:hata', 'surec:TEC.13'] }).add, ['oncelik:dusuk']);
+check('NEGATIF: siddet yok -> not yazilir', plan({ title: '[HATA] main kirmizi', body: 'serbest metin', labels: ['tur:hata', 'surec:TEC.13'] }).note !== null, true);
+check('Elle verilen oncelik korunur', plan({ title: '[HATA] x', body: bug('Düşük — görsel'), labels: ['tur:hata', 'surec:TEC.13', 'oncelik:yuksek'] }).add, []);
+check('Etiketsiz [HATA] basligi: tur da eklenir', plan({ title: '[HATA] x', body: bug('Orta — x'), labels: [] }).add, ['surec:TEC.13', 'tur:hata', 'oncelik:orta']);
+check('Hata olmayan issue dokunulmaz', plan({ title: '[GÖREV] x', body: bug('Orta'), labels: ['tur:gelistirme'] }), { add: [], note: null });
+check('CRLF govde', plan({ title: '[HATA] x', body: bug('Orta — x').replace(/\n/g, '\r\n'), labels: ['tur:hata', 'surec:TEC.13'] }).add, ['oncelik:orta']);
+
+console.log(failures === 0 ? '\nTum ornekler beklendigi gibi.' : `\n${failures} ornek beklenenden farkli!`);
+process.exit(failures ? 1 : 0);

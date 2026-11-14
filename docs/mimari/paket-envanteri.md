@@ -1,7 +1,7 @@
 # Paket Envanteri
 
 **Belge kimliği:** MIM-003
-**Son güncelleme:** 2026-11-04
+**Son güncelleme:** 2026-11-14
 **İlgili süreç:** TEC.5 (Tasarım), MAN.5 (Konfigürasyon Yönetimi)
 **İlgili kararlar:** `KR-001`, `KR-005`, `KR-006`, `KR-025`, `KR-026`, `KR-057`
 
@@ -214,6 +214,14 @@ ekosistemin desteklediği sürüm seçilir. Sürümler ekosistem yetiştiğinde 
 > **TypeScript 6 hazırlığı:** `baseUrl` ayarı 6.0'da kaldırıldığı için önceden
 > çıkarılmıştır (#35). Yükseltme sırasında bu ayar bir engel oluşturmayacaktır.
 
+**Güvenlik için zorlanan dolaylı paket (`package.json` → `overrides`).** Doğrudan
+kullanılmaz; açıklı sürümün gelmemesi için üst paketin istediği aralığın dışına zorlanır. Üst
+paket yamalı sürümü kendisi istediğinde satır ve override kaldırılır (§3.6.1'in ön yüz karşılığı).
+
+| Paket | Zorlanan | Lisans | Nereden gelir | Neden |
+|---|---|---|---|---|
+| minimatch | ^11.0.1 (11.0.8) | BlueOak-1.0.0 (izin verici, koşulsuz; `KR-025`e uygun; öncesindeki 10.x ile aynı) | `typescript-eslint` → `@typescript-eslint/typescript-estree` (yalnızca geliştirme; lint) | GHSA-g3hv-75wg-m249 (orta; glob deseniyle hizmet dışı bırakma), 7.0.0–11.0.0 açıklı. `typescript-estree` 8.72.2 hâlâ `^10.2.2` istiyor. Override yalnızca bu paketin bağımlılığına uygulanır; lint, 383 birim testi ve derleme geçti (Dependabot #5, #393, `KR-143`) |
+
 > **Not:** Vite şablonunun varsayılan linter'ı artık `oxlint`. ADR-0015 ESLint +
 > Prettier öngördüğü ve eklenti ekosistemi (özellik izolasyonu kuralı) ESLint'te
 > olduğu için `oxlint` kaldırıldı.
@@ -288,3 +296,4 @@ Reddedilen bir paket varsa §2 tablosuna gerekçesiyle yazılır.
 | 2026-10-14 | 0.9 | §3.6: MailKit eklendi; §3.6.1 güvenlik için sabitlenen dolaylı paketler: System.Security.Cryptography.Pkcs 10.0.13 (#223) | Bilgi İşlem |
 | 2026-11-02 | 0.10 | §3.7.1 görüntü: SkiaSharp ve Linux yerel paketi eklendi; ImageSharp reddedilenlere işlendi (#313) | Bilgi İşlem |
 | 2026-11-04 | 0.11 | §3.7: ClosedXML 0.105.1, SixLabors.Fonts 1.0.1 sabit; PDFsharp/MigraDoc kaldırıldı ve reddedilenlere işlendi (AGPL-3.0); PDF SkiaSharp ile; test için PdfPig (`KR-131`, #330) | Bilgi İşlem |
+| 2026-11-14 | 0.12 | §4.3: güvenlik için zorlanan dolaylı paket `minimatch` ^11.0.1 (Dependabot #5, #393) | Bilgi İşlem |
