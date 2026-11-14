@@ -1,7 +1,7 @@
 # UAT Ortamı — Kurulum ve Dağıtım Runbook'u
 
 **Belge kimliği:** TEC.10-RB-001
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-15
 **İlgili süreçler:** TEC.10 (Geçiş), MAN.5 (Konfigürasyon Yönetimi)
 **İlgili kararlar:** `KR-024`, `KR-038`, `KR-065`, `KR-097`
 
@@ -237,6 +237,54 @@ Doğrulama (§4) geçince betik dağıtımı iki yere yazar:
 Betik, çalışan konteynerlerin etiketindeki commit'i dağıtılan commit'le karşılaştırır.
 Eşleşmezse, yani eski imaj ayakta kalmışsa, dağıtım başarısız sayılır ve kayıt yazılmaz.
 
+### 3.6 Geri dönüş (#394, `KR-144`)
+
+Kurulumdan sonra önceki sürüme dönmek gerekirse `./docker/rollback-uat.sh` kullanılır. Betik
+sır dosyasına dokunmaz: önceki sürümün imajlarını `:uat` olarak etiketler ve yığını başlatır.
+Sunucuda her kurulumun sürüm etiketli imajları durur (`docker images | grep dsg-hrms`).
+
+**Kurulum öncesi kopya.** Şema değişecekse, yani bekleyen migration varsa, `deploy-uat.sh` kurulumdan **önce**
+veritabanının kopyasını kendisi alır: `/opt/dsg-hrms/yedek-<UTC zaman>-<önceki sürüm>.sql.gz`
+(600 izinli, BK-13). Kopyanın adı dağıtım kaydının A6 sütununa yazılır. Kopya gerçek kişisel
+veridir:
+- Kurulum doğrulandıktan sonra, **en geç 7 gün** içinde silinir.
+- 7 günü geçmiş kopya varsa bir sonraki kurulum durur (`KR-144`).
+
+| Durum | Komut |
+|---|---|
+| Önce prova: değişiklik yapmaz, denetler ve planı yazar | `./docker/rollback-uat.sh <sürüm> --kuru` |
+| Şema değişmediyse (önceki sürümle aynı son migration) | `./docker/rollback-uat.sh <sürüm>` |
+| Şema değiştiyse | `./docker/rollback-uat.sh <sürüm> --veritabani /opt/dsg-hrms/yedek-….sql.gz` |
+
+**Betiğin yaptıkları:**
+1. Sürümün commit'ini imaj etiketinden, son migration'ını depodan okur.
+2. Veritabanı şeması sürümden ileriyse ve kopya verilmediyse **durur**. Eski imaj yeni şemayla güvenle çalışmaz.
+3. Kopya verildiyse API ve web durur, veritabanı silinip kopyadan geri yüklenir ve çalışma rolü yeniden uygulanır. Kopya başka bir kurulumunsa, yani son migration tutmuyorsa durur.
+4. Yığını başlatır. Sağlığı, çalışan commit'i ve son migration'ı doğrular.
+5. Kayda "(geri dönüş)" satırı yazar.
+
+**Neden migration'ların `Down` yolu kullanılmaz?** `Down` sütun ve tablo düşürür. O sürümden
+sonra girilen veri sessizce kaybolur ve neyin kaybolduğu kaydedilmez. Kopyadan geri yüklemede
+de kopyadan sonra girilen veri gider, ama bu bilinir ve kayda yazılır. `Down` yolları hiç
+sınanmadı; kopyadan geri yükleme sınandı (§3.6.1).
+
+**Şifreli veri.** Kopya, kan grubunu şifreli hâliyle taşır; anahtarlar sır dosyasındadır
+(BK-12), kopyada değildir. Geri dönülecek kopyayı şifreleyen anahtar yuvası sır dosyasında
+durmalıdır. Bu yüzden anahtar döndürüldükten sonra (§5.1) eski yuva, kopya silinene kadar
+boşaltılmaz.
+
+**Geri dönüşten sonra:** İK'ya haber verilir. Kopyadan geri yüklendiyse, kopyadan sonra
+girilen veri (görev, evlilik, acil durum kişisi, düzeltme talepleri) yeniden girilir; LOGO
+kaynaklı veri bir sonraki senkronizasyonla gelir.
+
+#### 3.6.1 Sınama (15.11.2026)
+
+Yordamın veritabanı kısmı canlı UAT'ye dokunmadan, ağı kapalı geçici bir PostgreSQL
+kapsayıcısında sınandı: canlı veritabanının kopyası alındı (14,7 MB, 2 sn), geri yüklendi
+(2 sn); 36 tablonun 36'sında satır sayısı ve son migration canlıyla aynıydı. Çalışma rolünün
+yetkileri kopyayla taşındı. Kopya ve geçici kapsayıcı silindi. Betiğin kuru çalıştırması üç
+durumda doğru davrandı. Kayıt: `kayitlar/2026-11-15-uat-geri-donus-sinamasi.md`.
+
 ---
 
 ## 4. Doğrulama
@@ -329,6 +377,8 @@ değişmez; onları **Yeniden şifrele** işi taşır. İşi yalnızca Sistem Y�
    yeniden çalıştırılır.
 4. Bölümde eski anahtarın kayıt sayısı 0 iken eski yuvayı sır dosyasında **boşaltın**
    (`PERSONAL_DATA_KEY_K1=`) ve yığını yeniden başlatın. Eski değer dosyada tutulmaz (BK-12).
+   **Önce:** `/opt/dsg-hrms/yedek-*.sql.gz` kopyası varsa yuva, kopya silinene kadar boşaltılmaz;
+   kopyadaki değerler eski anahtarla şifrelidir ve geri dönüşte gerekir (§3.6, `KR-144`).
 5. İş, denetim kayıtlarında "Özel nitelikli veri yeniden şifrelendi" güvenlik olayı olarak görünür.
 
 Üç yuva da dolduğunda bir sonraki döndürme için compose dosyasına yeni yuva bir PR ile eklenir.
@@ -741,3 +791,4 @@ curl -sI https://insankaynaklaritest.duzen.com.tr/health/live | grep -i "^date";
 | 2026-11-08 | 1.13 | §5.1: özel nitelikli veri anahtarının döndürülmesi ve yeniden şifreleme işi (#375) | Bilgi İşlem |
 | 2026-11-10 | 1.14 | §11.2: İK rolünün betikle atanması (T4'e kadar), gizlilik taahhüdü onayı ve denetim izi (#383) | Bilgi İşlem |
 | 2026-11-14 | 1.15 | §3.0: `main` atası ve sır dizini koşulları; §3.5: kayıtta A6 sonucu; §4: A6 her kurulumda betikle (#391) | Bilgi İşlem |
+| 2026-11-15 | 1.16 | §3.6 geri dönüş: `rollback-uat.sh`, şema değişen kurulumda otomatik kopya, 7 gün kuralı, şifreli veri; §3.6.1 sınama; §5.1 adım 4 kopya varken eski yuva boşaltılmaz (`KR-144`, #394) | Bilgi İşlem |

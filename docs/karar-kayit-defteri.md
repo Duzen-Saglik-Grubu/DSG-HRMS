@@ -1,7 +1,7 @@
 # Karar Kayıt Defteri
 
 **Belge kimliği:** KKD
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-15
 **Amaç:** Proje boyunca alınan kararların tek ve resmî kaydı. Bir kararın *ne olduğu*,
 *neden alındığı* ve *ne zaman alındığı* buradan izlenir.
 **İlgili süreçler:** MAN.2 (Proje Değerlendirme ve Kontrol), TEC.2, TEC.5
@@ -169,6 +169,7 @@
 | KR-141 | 2026-11-14 | **`KR-131` ve `KR-130` için `KR-099` sınıflandırması** | (1) `KR-131` (PDF kütüphanesi PDFsharp/MigraDoc yerine SkiaSharp) yerine başka bir çözüm koyar; `KR-099` (2) gereği **yeni ADR** yazılır: ADR-0023. ADR-0014 §1 ve ADR-0001'in PDF satırı ADR-0023'e bağlanır. (2) `KR-130` (esas sicil) ADR-0019 §6'da **yerinde genişletmedir** (`KR-099` (1)): tersine dönen, ADR-0019'un kapsam ve alan görünürlüğü kararı değil, `KR-126` (4)'teki esas sicil seçimi alt kuralıdır; gerekçe ADR-0019 değişiklik geçmişindedir. | İki karar ADR'lere yerinde işlenmişti; sınıflandırma yapılmamıştı (T1 geliştirme sonu denetimi TEC.5-10). Sınıflandırma artık CI'da denetlenir (#389) | Doğuş Uçanok, Bilgi İşlem Birim Sorumlusu (14.11.2026, oturumdaki karar sorusu; #389) | Yürürlükte |
 | KR-142 | 2026-11-14 | **Kurulum sonrası kısa kontrol (A6) her UAT kurulumunda, betikle** | `KR-110` (2)'yi genişletir: A6 yalnızca adaylarda değil, etiketsiz kurulum dahil her UAT kurulumunda `deploy-uat.sh` tarafından yapılır; tutmazsa dağıtım başarısız sayılır ve sonuç dağıtım kaydına yazılır. Dağıtılan commit `main`'in atası olmalıdır; dal commit'i yalnızca `ALLOW_NON_MAIN=1` ile bilerek kurulur ve kayda "(dal)" yazılır. Sır dizininde `.env.uat` dışında dosya varsa dağıtım durur. | T1'de A6 elle ve yalnızca adaylarda yapıldığı için etiketsiz kurulumlarda kayıt dışı sır kopyası (A-01, D-09) ve `main` dışı commit (YB-04) günlerce fark edilmedi (T1 geliştirme sonu denetimi madde 6) | T1 geliştirme sonu denetiminin düzeltici faaliyet planı (#391; plan Doğuş Uçanok, Bilgi İşlem Birim Sorumlusu onayıyla PR #396'da) | Yürürlükte |
 | KR-143 | 2026-11-14 | **Ön yüz bağımlılık kapısı orta ve üstü açıkta düşer** | CI'daki `npm audit` eşiği `high`'dan `moderate`'e iner; .NET kapısı zaten her düzeyde düşüyor, iki kapı aynı kuralı uygular. Yeni yayımlanan orta açık `main`'i kırmızıya çevirir ve mevcut düzen `[HATA]` kaydı açar; düzeltilene kadar ilgisiz PR'lar da bekler. Düşük önemli uyarı CI'ı düşürmez, modül sonundaki bakım eğilim raporunda değerlendirilir. | Orta önemli Dependabot #5 (`minimatch`, geliştirme bağımlılığı) 04.11–14.11.2026 arasında hiçbir kapıda görünmedi ve kayıtsız kaldı (T1 geliştirme sonu denetimi YB-09). #5 `npm overrides` ile kapatıldı | Doğuş Uçanok, Bilgi İşlem Birim Sorumlusu (14.11.2026, oturumdaki karar sorusu; #393) | Yürürlükte |
+| KR-144 | 2026-11-15 | **UAT'de geri dönüş kurulum öncesi kopyadan; kopya en geç 7 gün** | (1) Şema değişen kurulumu geri almak için migration'ların `Down` yolu kullanılmaz; `deploy-uat.sh` bekleyen migration varsa kurulumdan önce veritabanı kopyasını kendisi alır, geri dönüş `rollback-uat.sh --veritabani` ile kopyadan yapılır. (2) Kopya gerçek kişisel veridir (BK-13): 600 izinli, kurulum doğrulandıktan sonra en geç 7 gün içinde silinir; 7 günü geçmiş kopya varsa sonraki kurulum durur. (3) Kopya silinene kadar onu şifreleyen anahtar yuvası boşaltılmaz. | `Down`, o sürümden sonra girilen veriyi sessizce düşürür ve hiç sınanmadı; kopyadan geri yükleme 14.11.2026'da sınandı (36 tablo, 63.752 satır birebir). T1 kurulumu şema, rol ve şifreli veri getirdi; geri dönüş yolu yazılı değildi (T1 geliştirme sonu denetimi YB-03). Kopya süresi kabul haftası boyunca geri dönüşü mümkün tutar | Doğuş Uçanok, Bilgi İşlem Birim Sorumlusu ve KVKK Sorumlusu (15.11.2026, oturumdaki karar soruları; #394) | Yürürlükte |
 
 ---
 
@@ -252,3 +253,4 @@
 | 2026-11-14 | 5.24 | KR-141 eklendi: `KR-131` → ADR-0023, `KR-130` yerinde genişletme (#389) | Bilgi İşlem |
 | 2026-11-14 | 5.25 | KR-142 eklendi: A6 her UAT kurulumunda betikle (#391) | Bilgi İşlem |
 | 2026-11-14 | 5.26 | KR-143 eklendi: npm kapısı orta ve üstü (#393) | Bilgi İşlem |
+| 2026-11-15 | 5.27 | KR-144 eklendi: UAT geri dönüşü kopyadan, kopya en geç 7 gün (#394) | Bilgi İşlem |

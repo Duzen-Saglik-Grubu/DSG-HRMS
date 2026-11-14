@@ -9,8 +9,8 @@
 #   1. Dagitilacak commit'i belirler; temiz ve GitHub'a gonderilmis olmasini sart kosar
 #   2. Kaynagi bu commit'ten (git archive) sunucuya aktarir
 #   3. Imajlari sunucuda derler; "uat" ve surum etiketiyle, commit'i etikete yazarak isaretler
-#   4. Veritabanini baslatir; semayi idempotent betikle, sonra uygulamanin calisma
-#      rolunu uygular (#244, B-01)
+#   4. Veritabanini baslatir; sema degisecekse once kopya alir (geri donus icin, #394);
+#      semayi idempotent betikle, sonra uygulamanin calisma rolunu uygular (#244, B-01)
 #   5. Yigini baslatir ve DOGRULAR; calisan imajin commit'i dagitilanla ayni olmali,
 #      uygulama sahip olmayan calisma roluyle baglanmis olmali
 #   6. Dagitimi sunucudaki kayda ve depodaki dagitim kaydina yazar (TEC.10, #125)
@@ -84,6 +84,11 @@ ssh "$SERVER" "grep -q '^HRMS_APP_DB_PASSWORD=' $SECRETS_FILE" \
 extra_secrets=$(ssh "$SERVER" "ls -A $(dirname "$SECRETS_FILE") | grep -vx '.env.uat' || true")
 [[ -z "$extra_secrets" ]] \
   || fail "Sir dizininde .env.uat disinda dosya var: $(tr '\n' ' ' <<<"$extra_secrets"). Kayit disi sir kopyasidir; silin ya da gerekcesini bilgi kayit defterine yazin (runbook §2.2)."
+# Veritabani kopyasi en gec 7 gun tutulur (KR-144, BK-13): gercek kisisel veridir. Suresi
+# gecmis kopya varsa kurulum durur; kopya dogrulamadan sonra silinmemis demektir.
+expired_dumps=$(ssh "$SERVER" "find $APP_DIR -maxdepth 1 -name 'yedek-*.sql.gz' -mtime +6 -printf '%f '" || true)
+[[ -z "$expired_dumps" ]] \
+  || fail "7 gunu gecmis veritabani kopyasi var: $expired_dumps. Kurulum dogrulandiysa silin: ssh $SERVER 'rm $APP_DIR/yedek-*.sql.gz' (KR-144, runbook §3.6)."
 
 info 'Kaynak aktariliyor'
 # git archive: yalnizca commit'teki dosyalar gider. Calisma kopyasindaki yerel
@@ -112,6 +117,29 @@ ssh "$SERVER" "cd $APP_DIR \
 info 'Veritabani baslatiliyor'
 # Once yalnizca veritabani: sema ve calisma rolu hazir olmadan uygulama baslamaz.
 ssh "$SERVER" "cd $APP_DIR/docker && docker compose -f compose.uat.yml --env-file $SECRETS_FILE up -d --wait postgres"
+
+info 'Kurulum oncesi kopya'
+# Sema degisecekse (bekleyen migration varsa) kurulumdan ONCE kopya alinir (#394, KR-144). Geri
+# donus bu kopyadan yapilir (rollback-uat.sh --veritabani); migration'larin Down yolu kullanilmaz.
+# Kopya gizli bilgidir (BK-13): 600 izinli, kaynak agacinin disinda; dogrulamadan sonra silinir.
+REPO_MIGRATION=$(git ls-tree --name-only "$COMMIT" src/backend/Dsg.Hrms.Infrastructure/Data/Migrations/ \
+  | xargs -n1 basename | grep -E '^[0-9]{14}_.*\.cs$' | grep -v '\.Designer\.cs$' | sort | tail -1 | sed 's/\.cs$//')
+db_before=$(ssh "$SERVER" "set -a && . $SECRETS_FILE && set +a \
+  && docker exec dsg-hrms-uat-postgres psql -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -tAc \
+     'SELECT max(migration_id) FROM public.__ef_migrations_history' 2>/dev/null" || true)
+PRE_DUMP=''
+if [[ -n "$db_before" && "$db_before" != "$REPO_MIGRATION" ]]; then
+  prev_version=$(ssh "$SERVER" "cut -d' ' -f1 $APP_DIR/VERSION 2>/dev/null || echo bilinmiyor")
+  PRE_DUMP="$APP_DIR/yedek-$(date -u +%Y%m%dT%H%M%SZ)-${prev_version}.sql.gz"
+  ssh "$SERVER" "set -a && . $SECRETS_FILE && set +a && umask 077 \
+    && docker exec dsg-hrms-uat-postgres pg_dump -U \"\$POSTGRES_USER\" \"\$POSTGRES_DB\" | gzip > $PRE_DUMP \
+    && test -s $PRE_DUMP"
+  echo "  Sema degisiyor ($db_before -> $REPO_MIGRATION); kopya: $PRE_DUMP"
+else
+  echo "  Bekleyen migration yok; kopya gerekmiyor."
+fi
+old_dumps=$(ssh "$SERVER" "ls $APP_DIR/yedek-*.sql.gz 2>/dev/null | grep -vx '$PRE_DUMP' || true")
+[[ -z "$old_dumps" ]] || echo "  Uyari: onceki kurulumlardan kalan kopya(lar) var; dogrulandiysa silin (BK-13): $(tr '\n' ' ' <<<"$old_dumps")"
 
 info 'Sema uygulaniyor'
 # Veritabaninin hazir olmasi beklenir; aksi hâlde ilk dagitimda yaris olusur.
@@ -211,8 +239,7 @@ for ep in ready sync notifications; do
 done
 
 # Son migration depodakiyle ayni.
-repo_migration=$(git ls-tree --name-only "$COMMIT" src/backend/Dsg.Hrms.Infrastructure/Data/Migrations/ \
-  | xargs -n1 basename | grep -E '^[0-9]{14}_.*\.cs$' | grep -v '\.Designer\.cs$' | sort | tail -1 | sed 's/\.cs$//')
+repo_migration="$REPO_MIGRATION"
 db_migration=$(ssh "$SERVER" "cd $APP_DIR/docker && set -a && . $SECRETS_FILE && set +a \
   && docker exec dsg-hrms-uat-postgres psql -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -tAc \
      'SELECT max(migration_id) FROM public.__ef_migrations_history'")
@@ -231,6 +258,8 @@ log_errors=$(ssh "$SERVER" "docker logs --since $STACK_STARTED dsg-hrms-uat-api 
 [[ "${log_errors:-0}" -eq 0 ]] || fail "API gunlugunde $log_errors hata kaydi var (docker logs --since $STACK_STARTED dsg-hrms-uat-api)"
 
 A6_RESULT="A6 ✓ sağlık 3/3, migration \`${repo_migration%%_*}\`, port $(tr ' ' '/' <<<"${open_ports% }"), sır dizini, günlük 0 hata"
+# Kurulum oncesi kopya alindiysa kayitta gorunur; dogrulamadan sonra silinir (BK-13).
+[[ -n "$PRE_DUMP" ]] && A6_RESULT="$A6_RESULT; kurulum öncesi kopya \`$(basename "$PRE_DUMP")\`"
 echo "  $A6_RESULT"
 
 info 'Dagitim kaydediliyor'
