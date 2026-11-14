@@ -1,0 +1,55 @@
+# Hata kaydi etiketleri (TEC.13; #393, T1 denetimi YB-09)
+#
+# Her [HATA] kaydinda "surec:TEC.13" ve bir "oncelik:" etiketi bulunur (TEC.13 YAKLASIM).
+# Kural yaziliydi, denetlenmiyordu: T1'de dort hata kaydinda eksikti. Is akisi eksik
+# etiketi kendisi ekler; onceligi sablondaki "Siddet" alanindan turetir, alan yoksa
+# issue'ya not yazar. Elle verilmis oncelik degistirilmez. Kural .github/scripts/issue-labels.cjs'te.
+
+name: Hata kaydi etiketleri
+
+on:
+  issues:
+    types: [opened, edited, labeled, unlabeled, reopened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  labels:
+    name: Hata kaydi etiketlerini tamamla
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kurali sina
+        run: node .github/scripts/issue-labels-test.mjs
+
+      - name: Eksik etiketleri ekle
+        uses: actions/github-script@v7
+        with:
+          retries: 3
+          script: |
+            const { plan } = require(process.env.GITHUB_WORKSPACE + '/.github/scripts/issue-labels.cjs');
+            const issue = context.payload.issue;
+            const labels = (issue.labels || []).map(l => l.name || l);
+            const { add, note } = plan({ title: issue.title, body: issue.body, labels });
+            if (add.length) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                labels: add,
+              });
+              core.info(`#${issue.number}: eklendi ${add.join(', ')}`);
+            }
+            // Not yalnizca acilista yazilir; her duzenlemede tekrarlanmaz.
+            if (note && context.payload.action === 'opened') {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: note,
+              });
+            }

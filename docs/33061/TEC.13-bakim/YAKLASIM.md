@@ -38,7 +38,7 @@ Bakım, sistemin hizmet verebilir durumda kalmasını sağlar: arızaları gider
    - etki (UAT, üretim, tasarım);
    - düzeltme;
    - regresyon testi.
-3. **Öncelik verilir:** `oncelik:yuksek`, `oncelik:orta` veya `oncelik:dusuk`.
+3. **Öncelik verilir:** `oncelik:yuksek`, `oncelik:orta` veya `oncelik:dusuk`. Etiket yoksa "Hata kaydı etiketleri" iş akışı onu şablondaki şiddetten türetir (Kritik ve Yüksek → yüksek, Orta → orta, Düşük → düşük); şiddet alanı yoksa issue'ya not yazar. Elle verilen öncelik değiştirilmez (#393).
 4. **Düzeltme ayrı PR ile yapılır** (örn. #137 → PR #139, #138 → PR #159, #149 → PR #150). PR issue'yu kapatır. Regresyon testi aynı PR'dadır ve eski kodda düştüğü gösterilir (TEC.9 §2.1).
 5. **Kabul adayını etkiliyorsa** yeni aday etiketlenir ve UAT'ye kurulur (TEC.10 §2.2). Örnek: #138 düzeltmesi `v0.2.0-rc.2` ile geldi; `v0.2.0-rc.1`'in yerini aldı (#160). Düzeltme CHANGELOG'un "Düzeltildi" bölümüne yazılır.
 6. **Risk niteliğindeyse** risk defterine de işlenir. Örnek: SMTP sertifikası → R-20, sunucu saati → R-21.
@@ -60,7 +60,7 @@ Hata olmayan ama sistemi etkileyen olaylar (denetimin çökmesi, klasör kaybı,
 | Denetim | Nerede | Etki |
 |---|---|---|
 | .NET paketlerinde bilinen açık | `ci.yml`, `dotnet list package --vulnerable --include-transitive` | Açık varsa CI düşer |
-| Ön yüz paketlerinde yüksek ve üstü açık | `ci.yml`, `npm audit --audit-level=high` (#149) | Açık varsa CI düşer |
+| Ön yüz paketlerinde orta ve üstü açık | `ci.yml`, `npm audit --audit-level=moderate` (#149; eşik #393'te yüksekten ortaya indi, `KR-143`) | Açık varsa CI düşer. .NET kapısı her düzeyde düşer; iki kapı aynı kuralı uygular |
 | Konteyner imajında kritik ve yüksek açık | `ci.yml`, trivy (yaması olan açıklar) | Açık varsa CI düşer |
 | Taban imaj paketleri | Dockerfile'larda derlemede güncelleme (`KR-065`) | Yeni yamalar her derlemede alınır |
 
@@ -97,7 +97,7 @@ Tek kişilik düzende hatayı kaydeden, düzelten ve kapatan aynı kişidir (R-0
 ## 5. Bilginin kontrolü (`PA 2.2 b`)
 
 - **Değişiklik yolu:** Düzeltmeler ve bu belge yalnızca PR ile değişir. Her düzeltme bir issue'ya bağlıdır (CONTRIBUTING §2).
-- **İzlenebilirlik:** hata → PR → regresyon testi → sürüm etiketi → CHANGELOG. Etiket kuralı: tüm `[HATA]` kayıtları `surec:TEC.13` taşır; şablon ve `main-failure-check.yml` bu etiketi kendiliğinden koyar. #137'den önceki kayıtların çoğu `surec:TEC.7` ile açılmıştı; geriye dönük değiştirilmedi.
+- **İzlenebilirlik:** hata → PR → regresyon testi → sürüm etiketi → CHANGELOG. Etiket kuralı: tüm `[HATA]` kayıtları `surec:TEC.13` ve bir `oncelik:` etiketi taşır. Şablon ve `main-failure-check.yml` etiketleri kendiliğinden koyar; eksik kalırsa `issue-label-check.yml` tamamlar (#393; T1'de dört kayıtta eksikti, YB-09). #137'den önceki kayıtların çoğu `surec:TEC.7` ile açılmıştı; geriye dönük değiştirilmedi.
 - **Kayıtların değişmezliği:** Kapanan issue silinmez. Geriye dönük kayıt, olayın o tarihte kaydedilmediğini açıkça yazar (O-1…O-4).
 - **Kişisel veri:** Hata kaydına ve ekran görüntüsüne kişisel veri girmez (şablon uyarısı).
 
@@ -120,10 +120,10 @@ Tek kişilik düzende hatayı kaydeden, düzelten ve kapatan aynı kişidir (R-0
 | Konu | Durum |
 |---|---|
 | **Hedef çözüm süreleri** | Yazılı değil. Şiddet ve öncelik var, ama öncelik başına hedef süre yok; kapanma süreleri bu yüzden değerlendirilemez. T3 denetimine göre T3 dönemindeki 6 hatanın 5'i bir gün içinde kapandı |
-| **Eğilim ve maliyet verisi, bakım raporu** | Yok. `raporlar/` boş; hata sayısı, kaynağı, kapanma süresi ve kök neden sınıfları derlenmedi |
+| **Eğilim ve maliyet verisi, bakım raporu** | ✅ Kısmen kapandı (#393): bakım eğilim raporu her modül sonunda yazılır; ilki `raporlar/2026-11-14-t1-bakim-egilim-raporu.md` (sınıf, kapanma süresi, kök neden ve önlem). Maliyet verisi (harcanan emek) tutulmuyor |
 | **Destek modeli** | Üretim için yok: kullanıcı sorunu nasıl bildirir, kim ilk yanıtı verir, mesai dışı ne olur |
 | **Sertifika ve sır süreleri izleme listesi** | Tek bir listede değil; bitiş tarihleri runbook §1 ve risk defterinde (R-18, R-20). Sistem içi uyarı Y4'te gelecek (#42) |
-| **Zamanlanmış güvenlik taraması** | Kısmen. Bağımlılıklar için GitHub Dependabot uyarıları açık: yeni yayımlanan bir açık, PR beklemeden depoda uyarı olarak görünür (ör. Dependabot #5; #393). Konteyner imajı taraması (trivy) hâlâ yalnızca PR'da ve `main` gönderiminde çalışır |
+| **Zamanlanmış güvenlik taraması** | Kısmen. Bağımlılıklar için GitHub Dependabot uyarıları açık: yeni yayımlanan bir açık, PR beklemeden depoda uyarı olarak görünür (ör. Dependabot #5; #393). Orta ve üstü bağımlılık açığı CI'ı düşürür (`KR-143`); düşük önemli uyarı CI'ı düşürmez, bakım eğilim raporunda değerlendirilir (düzeltilir veya gerekçesiyle kapatılır). Konteyner imajı taraması (trivy) hâlâ yalnızca PR'da ve `main` gönderiminde çalışır |
 | **Müşteri memnuniyeti** | Ölçülmüyor; üretim kullanıcısı yok |
 
 ---
@@ -138,3 +138,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) ve üretime geçişten önc
 |---|---|---|---|
 | 2026-10-05 | 1.0 | İlk oluşturma (#130) | Bilgi İşlem |
 | 2026-11-14 | 1.1 | §2 zamanlanmış `main` sağlık taraması (#208); §7 Dependabot uyarıları (T1 geliştirme sonu denetimi YB-06; #392) | Bilgi İşlem |
+| 2026-11-14 | 1.2 | §2 öncelik kuralı iş akışında ve npm kapısı orta ve üstü (`KR-143`); §5 etiket kuralı; §7 eğilim raporu ve düşük önemli uyarı kuralı (T1 geliştirme sonu denetimi YB-07, YB-08, YB-09; #393) | Bilgi İşlem |
