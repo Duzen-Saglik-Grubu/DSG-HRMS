@@ -49,6 +49,7 @@ Closes #
 - [ ] **Yetki sızıntısı testi** yazıldı (kapsam dışı kayıt `404` dönüyor) — *atlanamaz*
 - [ ] **Maskeleme testi** yazıldı (kişisel veri log'a düz metin düşmüyor) — *atlanamaz*
 - [ ] Mimari testi geçiyor (katman ve modül sınırları korunuyor)
+- [ ] Ekran değişikliği varsa onaydan önce **yerel ortamda gerçek veriyle denendi**; neyin denendiği "Nasıl doğrulandı?" altında yazılı (CI denetler)
 - [ ] CI'daki tüm kalite kapıları geçti (ADR-0011 §6)
 
 **Güvenlik ve KVKK**

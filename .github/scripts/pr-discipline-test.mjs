@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   missingMandatoryDod, reviewableLines, needsSizeJustification, hasSizeJustification,
-  templateProblems, hasReviewNote, needsReviewNote,
+  templateProblems, hasReviewNote, needsReviewNote, localTrialMissing,
 } = require('./pr-rules.cjs');
 const workflowText = readFileSync('.github/workflows/pr-traceability-check.yml', 'utf8');
 const template = readFileSync('.github/PULL_REQUEST_TEMPLATE.md', 'utf8').replace(/\r\n/g, '\n');
@@ -76,7 +76,7 @@ const raw = templateProblems(template, template);
 check('bos sablon: uc zorunlu bolum bos', raw.filter((p) => p.includes('bolumu bos')).length, 3);
 check('bos sablon: izlenebilirlik tablosu bos', raw.filter((p) => p.includes('izlenebilirlik tablosunda')).length, 3);
 const dodLines = ok.split('\n').filter((l) => /^- \[x\] /.test(l));
-check('sablonda 26 DoD maddesi var', dodLines.length, 26);
+check('sablonda 27 DoD maddesi var', dodLines.length, 27);
 const trimmed = ok.split('\n').filter((l) => !dodLines.slice(8, 18).includes(l)).join('\n');
 check('10 madde silinmis govde duser',
   templateProblems(trimmed, template).some((p) => p.startsWith('Tamamlanma tanimindan 10 madde silinmis')), true);
@@ -158,5 +158,20 @@ for (const wf of ['.github/workflows/pr-traceability-check.yml', '.github/workfl
   });
 }
 
+
+console.log('\nEkran degisikliginde yerel deneme (#395):');
+const screen = [{ filename: 'src/frontend/dsg-hrms-web/src/features/personnel/pages/PersonListPage.tsx' }];
+const testOnly = [{ filename: 'src/frontend/dsg-hrms-web/src/features/personnel/pages/__tests__/PersonListPage.test.tsx' }];
+const generated = [{ filename: 'src/frontend/dsg-hrms-web/src/shared/api/generated/schema.ts' }];
+const backend = [{ filename: 'src/backend/Dsg.Hrms.Api/Program.cs' }];
+const ticked = '- [x] Ekran değişikliği varsa onaydan önce **yerel ortamda gerçek veriyle denendi**; neyin denendiği "Nasıl doğrulandı?" altında yazılı (CI denetler)';
+const struck = '- [ ] ~~Ekran değişikliği varsa onaydan önce **yerel ortamda gerçek veriyle denendi**; neyin denendiği "Nasıl doğrulandı?" altında yazılı (CI denetler)~~ — vakit yok';
+check('ekran degisti, madde isaretli: gecer', localTrialMissing(screen, ticked), false);
+check('NEGATIF: ekran degisti, madde ustu cizili: duser', localTrialMissing(screen, struck), true);
+check('NEGATIF: ekran degisti, madde yok: duser', localTrialMissing(screen, 'govde'), true);
+check('NEGATIF: bos sablonla ekran degisti: duser', localTrialMissing(screen, template), true);
+check('yalniz test degisti: kural disi', localTrialMissing(testOnly, struck), false);
+check('yalniz uretilen tipler degisti: kural disi', localTrialMissing(generated, struck), false);
+check('backend degisti: kural disi', localTrialMissing(backend, struck), false);
 console.log(failures === 0 ? '\nTum ornekler beklendigi gibi.' : `\n${failures} ornek beklenenden farkli!`);
 process.exit(failures ? 1 : 0);

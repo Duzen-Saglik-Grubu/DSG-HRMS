@@ -294,6 +294,16 @@ jobs:
                 '\n    Ayrinti: CONTRIBUTING.md §5');
             }
 
+            // --- 9b. Ekran degisikliginde yerel deneme (#395) ---
+            //
+            // T1'deki 5 urun hatasinin 4'u CI'dan gecti, yerel ortamda gercek veriyle denenince bulundu.
+            if (rules.localTrialMissing(files, body)) {
+              problems.push(
+                'PR on yuz kaynagini degistiriyor; tamamlanma tanimindaki "yerel ortamda gercek veriyle denendi" maddesi isaretli degil.' +
+                '\n    Degisiklik onaydan once yerel ortamda denenir ve neyin denendigi "Nasil dogrulandi?" altina yazilir; madde ustu cizilip gecilemez.' +
+                '\n    Ayrinti: .github/PULL_REQUEST_TEMPLATE.md, #395');
+            }
+
             // --- 10. Gereksinim belgesinde degisiklik gecmisi satiri (#235) ---
             //
             // Onayli gereksinim belgeleri (PG, SYG) ve izlenebilirlik matrisi her

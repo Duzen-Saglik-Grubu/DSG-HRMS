@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.3-YAK
 **Süreç:** TEC.3 — Sistem/Yazılım Gereksinimlerinin Tanımlanması
-**Son güncelleme:** 2026-10-22
+**Son güncelleme:** 2026-11-15
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)` sürecin dokümante edilmiş bilgi
 gereksinimleri belirlenir · `PA 2.2 (b)` bu bilginin kontrol gereksinimleri belirlenir
 
@@ -132,7 +132,7 @@ madde CI'da otomatik test olmadan tamamlanmış sayılmaz.
 | **Doğrulama kanıtı** | **Otomatik:** her SYG maddesini en az bir test (Analiz, İnceleme, Gösterim için TEC.9 raporu da olur) anmalıdır. SYG koddan önce yazıldığı için, **Onay durumu** satırında baseline etiketi yokken eksik kanıt **uyarıdır**: denetim "n / N doğrulanmış" yazar ve geçer. Modül kabulünde baseline yazılınca aynı eksik **hatadır**; kabul, bütün maddeler kanıtlanmadan yapılamaz (#272) |
 | Değişiklik | Paydaş gereksiniminin anlamını değiştiren sistem gereksinimi değişikliği önce `tur:degisiklik-talebi` issue'su ve İK onayı gerektirir; yordam TEC.2 YAKLAŞIM §4.1'dedir. Uygulama PR'ı onay kayda geçmeden birleştirilemez (otomatik) |
 | **Türetilmiş davranış** | Hata düzeltmesi veya iş paketi, onaylı SYG'de yazmayan bir davranış getiriyorsa (yasak, sınır, varsayılan), **aynı PR'da** SYG'ye bir `AN-` bulgusu ve ilgili SYG maddesine metin eklenir. Davranış paydaş gereksiniminin anlamını değiştiriyorsa yukarıdaki değişiklik yolu izlenir (#211; örnek AN-26) |
-| **Geri yön kapsamı** | **Otomatik:** `ParameterCatalogScopeTests` her parametrenin bir SYG maddesinin Parametre sütununda geçtiğini ve kodda okunduğunu sınar; onaylı gereksinime dayanmayan parametre birleştirilemez (#198, #211) |
+| **Geri yön kapsamı** | **Otomatik:** `ParameterCatalogScopeTests` her parametrenin bir SYG maddesinin Parametre sütununda geçtiğini ve kodda okunduğunu sınar; onaylı gereksinime dayanmayan parametre birleştirilemez (#198, #211). `RequirementBackwardScopeTests` aynısını izin ve uç nokta için yapar: koddaki her izin kodu bir SYG satırında `…` içinde geçer; her uç nokta eylemi kendi yorumunda veya denetleyici sınıfının yorumunda var olan bir SYG/REQ kimliği anar (#395; T1 denetimi TEC.7-11) |
 | Tarih ve sahip | Her belgede "Son güncelleme" ve değişiklik geçmişi. **Otomatik:** başlık tarihi geçmişin son satırından eski olamaz (`doc-consistency-check.mjs`, #214); PG, SYG veya matris değişen PR o belgenin geçmişine yeni satır eklemezse birleştirilemez (PR izlenebilirlik denetimi, ADR-0011 §6 A30, #235) |
 
 **Otomatik denetim neyi yakalar?** Bağsız kalan paydaş gereksinimi; paydaş belgesinde
@@ -179,3 +179,4 @@ ve süreç gözden geçirmelerinde ele alınır.
 | 2026-10-15 | 0.4 | §4: SYG onay noktası (onaylayan Bilgi İşlem, her değişiklik PR onay yorumuyla) ve baseline kuralı (`KR-111`, #217) | Bilgi İşlem |
 | 2026-10-15 | 0.5 | §4: değişiklik geçmişi satırı denetimi (#235) | Bilgi İşlem |
 | 2026-10-22 | 0.6 | §4: doğrulama kanıtı denetimi, geliştirmesi süren modülde (baseline yok) uyarı (#272) | Bilgi İşlem |
+| 2026-11-15 | 0.7 | §4 geri yön kapsamı izin ve uç noktaya genişledi (`RequirementBackwardScopeTests`, #395) | Bilgi İşlem |
