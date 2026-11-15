@@ -13,6 +13,8 @@ export const queryKeys = {
     encryption: ['system', 'encryption'] as const,
   },
   personnel: {
+    /** Butun personel sorgulari: referans tanimi degisince hepsi yenilenir (#419). */
+    all: ['personnel'] as const,
     persons: ['personnel', 'persons'] as const,
     list: (query: string) => ['personnel', 'persons', query] as const,
     filterOptions: ['personnel', 'filter-options'] as const,

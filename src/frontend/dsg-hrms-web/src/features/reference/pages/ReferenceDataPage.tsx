@@ -144,13 +144,13 @@ function DefinitionList({ type, canUpdate }: DefinitionListProps) {
   const isSystemType = type === 'bloodGroup';
   const editable = canUpdate && !isSystemType;
 
-  // Tanimlar baska ekranlarin secim listelerini de besler (kisi suzgeci, acil durum formu).
+  // Tanimlar personel ekranlarinin hepsini besler: secim listeleri, kart, liste, tarihce.
+  // Anahtarlar tek tek sayilmaz; personel oneki butunuyle yenilenir. Tek tek sayildiginda
+  // kart ve liste unutuldu ve degisiklik bir dakika gorunmedi (#419; ayni sinif #357).
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.reference.all }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.personnel.filterOptions }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.personnel.emergencyRelationships }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.personnel.dutyOptions }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.personnel.all }),
     ]);
   };
 

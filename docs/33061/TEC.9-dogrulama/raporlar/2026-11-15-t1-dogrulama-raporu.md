@@ -265,9 +265,10 @@ Karar, bu raporu getiren PR'ın Doğuş Uçanok tarafından onaylanmasıyla kayd
 | 2 | Üretimde rol üyeleri yeniden atanır | 065 karşılaştırması üretim geçişinde yinelenmeli | TEC.10 geçiş planı (T1 kabulünden sonra) |
 | 3 | ~~SYG-PERS-011 ve SYG-KMLK-012 şema denetimini "üretimde günde bir kez" diye tanımlıyor. Kod denetimi **her senkronizasyon çalışmasından önce**, yani 15 dakikada bir yapıyor (`PersonnelSyncService`); ADR-0003 de her çalışmadan önce yetki denetimini anlatır | Davranış PG-PERS-08'i ("günlük olarak denetlenir") fazlasıyla karşılar ve testler geçer; yalnızca SYG metni koddan farklı. Metin "en az günde bir kez; uygulamada her çalışmadan önce" olarak netleştirilmeli~~ | **Kapandı (1.1):** iki SYG kodla aynı yazıldı, periyot `PRM-ENT-07`; zamanlanmış ve elle tetiklenen çalışma için test eklendi | #415 |
 | 4 | Rapor `18b7611`'i kapsar, kabul adayını değil | `v0.3.0-rc.1` için güncellenir; G2 yeniden kaydedilir | #399 |
-| 5 | ADR-0011 §6 kapı listesi bayat | G2 tablosu kapıları CI'daki hâliyle saydı (§5) | #413 |
+| 5 | ~~ADR-0011 §6 kapı listesi bayat~~ | **Kapandı (1.2):** liste güncellendi ve CI'daki belge tutarlılığı denetimine bağlandı | #413 |
 | 6 | KPÖ ölçümü TLS'siz ve ağ gecikmesiz yapıldı | Pay ≥ 8 kat; kurum ağındaki tarayıcı birkaç on milisaniye ekler | Performans raporu §3.3 |
 | 7 | CI kayıtları 90 gün saklanıyor | Ham test kanıtı kaybolur; kanıt özeti kalıcı kayıttır | #136 |
+| 8 | Provadan önceki plan–kod–gereksinim karşılaştırmasında (15.11.2026) iki gereksinimin kabul kriteri testte eksik bulundu: SYG-PERS-031 metni bütün sütunlarda sıralama diyordu, uygulama yalnızca Ad ve Soyad sıralıyor; SYG-PERS-028 testi PG-PERS-38'in 10 yıl eşiğini kurmuyordu | §7'deki iki "Geçti" sonucu dar kanıta dayanıyordu. Düzeltme: SYG-PERS-031 uygulanan davranışa daraltıldı (AN-31, kabul planı T-14); test 12 yıl önce ayrılan kişiyle 10 ve 15 yıl sınırını sınıyor. Kabul adayının G2 kaydında yeniden sayılır | #420 |
 
 ---
 
@@ -361,3 +362,4 @@ Karar, bu raporu getiren PR'ın Doğuş Uçanok tarafından onaylanmasıyla kayd
 |---|---|---|---|
 | 2026-11-15 | 1.0 | İlk sürüm: T1 doğrulama raporu ve G2 kapı kaydı, `main` @ `18b7611` (#397) | Bilgi İşlem |
 | 2026-11-15 | 1.1 | §6 madde 3 kapandı: SYG-PERS-011 ve SYG-KMLK-012 metni (#415) | Bilgi İşlem |
+| 2026-11-15 | 1.2 | §6 madde 5 kapandı (#413); madde 8: SYG-PERS-031 ve SYG-PERS-028'in kanıtı (#420) | Bilgi İşlem |
