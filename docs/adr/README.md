@@ -1,6 +1,6 @@
 # Mimari Karar Kayıtları (ADR)
 
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-15
 **İlgili süreç:** TEC.5 (Tasarım Tanımlama) — *"Design rationale"* çıktısı
 
 ---
@@ -75,7 +75,7 @@ değildir.
 | [ADR-0008](ADR-0008-sir-ve-yapilandirma-yonetimi.md) | Sır ve Yapılandırma Yönetimi | Kabul Edildi | 2026-11-14 (0.3) | User Secrets / ortam değişkeni, `gitleaks`, açılışta doğrulama |
 | [ADR-0009](ADR-0009-loglama-denetim-izi-ve-kvkk.md) | Loglama, Denetim İzi ve KVKK | Kabul Edildi; §7 → ADR-0018 | 2026-11-14 (0.11) | Üç kayıt türü, maskeleme, erişim kaydı, saklama ve imha |
 | [ADR-0010](ADR-0010-api-sozlesmesi-ve-hata-yonetimi.md) | API Sözleşmesi ve Hata Yönetimi | Kabul Edildi | 2026-11-14 (0.4) | OpenAPI, Problem Details, sayfalama, eşzamanlılık; API'de HTTPS zorunluluğu (`KR-093`) |
-| [ADR-0011](ADR-0011-test-stratejisi.md) | Test Stratejisi ve Kalite Kapıları | Kabul Edildi; §7 Veri sütunu → ADR-0018 | 2026-11-14 (0.7) | Test piramidi, kapsam eşikleri, Testcontainers, kalite kapısı tanımı ve tek kapı listesi |
+| [ADR-0011](ADR-0011-test-stratejisi.md) | Test Stratejisi ve Kalite Kapıları | Kabul Edildi; §7 Veri sütunu → ADR-0018 | 2026-11-15 (0.8) | Test piramidi, kapsam eşikleri, Testcontainers, kalite kapısı tanımı ve tek kapı listesi |
 | [ADR-0012](ADR-0012-bildirim-altyapisi.md) | Bildirim Altyapısı | Kabul Edildi | 2026-11-14 (0.6) | E-posta/SMS/uygulama içi, NetGSM standart servisi, dayanıklılık |
 | [ADR-0013](ADR-0013-dosya-saklama.md) | Dosya Saklama ve Güvenlik Taraması | Kabul Edildi | 2026-11-14 (0.3) | NAS + `IFileStorage`, ClamAV, yükleme/indirme denetimleri |
 | [ADR-0014](ADR-0014-raporlama-ve-disa-aktarma.md) | Raporlama ve Dışa Aktarma | Kabul Edildi; §1 PDF kütüphanesi → ADR-0023 | 2026-11-14 (0.4) | ClosedXML + SkiaSharp (ADR-0023), `export` izni, dışa aktarma kaydı |
@@ -138,3 +138,4 @@ değerlendirilmelidir:
 | 2026-10-23 | 0.13 | ADR-0020 1.3, ADR-0022 1.4: kan grubu kodları referans veride (`KR-129`, #280) | Bilgi İşlem |
 | 2026-10-24 | 0.14 | ADR-0021 1.3: atamada firma ve tarih aralığı kuralları (#284, #285) | Bilgi İşlem |
 | 2026-11-14 | 0.15 | ADR-0023 eklendi (`KR-131`, `KR-141`); ADR-0001 ve 0014 durumları; dizin 17 ADR'de geçmişle eşitlendi; kural 2'ye sınıflandırma kalıbı ve CI denetimi (T1 geliştirme sonu denetimi TEC.5-9, TEC.5-10; #389) | Bilgi İşlem |
+| 2026-11-15 | 0.16 | ADR-0011 son değişikliği: §6 kapı listesi güncellendi ve CI denetimine bağlandı (#413) | Bilgi İşlem |
