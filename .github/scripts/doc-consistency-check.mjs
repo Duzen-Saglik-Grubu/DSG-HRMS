@@ -1,6 +1,6 @@
 // Belge tutarliligi denetimi (MAN.6 / TEC.3; #214, denetim A-06 ve TEC.3-7)
 //
-// Uc kural denetlenir (3. kural #389'da eklendi; ayrintisi kendi bolumunde):
+// Alti kural denetlenir; 3-6 sonradan eklendi, ayrintisi kendi bolumunde:
 //   1. "Son guncelleme" basligi, degisiklik gecmisinin en yeni satirindan eski olamaz
 //      (harita bolum 4.4, MAN.6 YAKLASIM bolum 2.1). docs/ altindaki her .md dosyasinda, hem
 //      basinda "**Son guncelleme:** YYYY-AA-GG" hem sonunda "Degisiklik Gecmisi"
@@ -10,6 +10,10 @@
 //      bir satir, denetleniyormus gibi gorunmemelidir; betik genisletilir.
 //   3. ADR'ler: dizin <-> degisiklik gecmisi, gecmis <-> baslik karar listesi, KR-099
 //      siniflandirmasi ve revize edilen paydas gereksinimine dayanan ADR'nin karari anmasi.
+//   4. SYG §2.5 her SYG'yi tahsis eder; §2.2 ve §2.5'teki yollar depoda var (#389).
+//   5. PG §2 degisiklik talebi sayisi degisiklik gecmisiyle ayni (#392).
+//   6. ADR-0011 §6 kalite kapilari listesi is akislariyla ayni: is akislari, cagirdiklari
+//      betikler ve npm esigi listede (#413).
 //
 // Neden otomatik? 13.10.2026 modul sonu denetiminde 13 belgenin basligi gecmisin
 // gerisindeydi ve SYG bolum 1 sayimlari iki degisiklik talebi sonrasinda bayatti. Yazili
@@ -297,6 +301,39 @@ function checkChangeRequestSummary(name, text) {
   return errors;
 }
 
+// ------------------------------------------------------------------ 6. Kalite kapilari listesi (#413)
+//
+// ADR-0011 §6 kalite kapilarinin TEK listesidir ve "yeni kapi eklendiginde liste ayni PR'da
+// guncellenir" der. Kural yalnizca metindeydi: 15.10-15.11.2026 arasinda dokuz kapi eklendi
+// veya degisti, hicbiri listeye yazilmadi; npm esigi "high"dan "moderate"e indigi halde A5
+// "yuksek ve ustu" diyordu (#413).
+// Kural: (a) her is akisi dosyasi, (b) is akislarinin cagirdigi her .github/scripts betigi
+// ve (c) is akislarindaki "npm audit --audit-level=X" ifadesi §6'da aynen gecer.
+const GATE_ADR = 'docs/adr/ADR-0011-test-stratejisi.md';
+const WORKFLOW_DIR = '.github/workflows';
+
+function gateSection(adrText) {
+  const start = adrText.indexOf('### 6. Kalite kapıları');
+  const end = adrText.indexOf('\n### 7.', start);
+  return start < 0 ? '' : adrText.slice(start, end < 0 ? undefined : end);
+}
+
+function checkGateList(adrText, workflows) {
+  const listed = gateSection(adrText);
+  if (!listed) return [`${GATE_ADR}: "### 6. Kalite kapıları" bölümü bulunamadı`];
+  const errors = [];
+  for (const { name, text } of workflows) {
+    if (!listed.includes(name)) errors.push(`iş akışı listede yok: ${name}`);
+    for (const m of text.matchAll(/scripts\/([A-Za-z0-9._-]+\.(?:mjs|cjs|js|sh))/g)) {
+      if (!listed.includes(m[1])) errors.push(`${name} çağırıyor, listede yok: ${m[1]}`);
+    }
+    for (const m of text.matchAll(/npm audit (--audit-level=[a-z]+)/g)) {
+      if (!listed.includes(m[1])) errors.push(`${name} "npm audit ${m[1]}" kullanıyor; §6 başka eşik yazıyor`);
+    }
+  }
+  return [...new Set(errors)];
+}
+
 // ------------------------------------------------------------------ calistir
 
 function markdownFiles() {
@@ -454,6 +491,35 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ ${file}: §2 değişiklik talebi sayısı geçmişle tutarlı`);
+    }
+  }
+}
+
+// --- 6. Kalite kapilari listesi (#413)
+{
+  const adrPath = join(ROOT, GATE_ADR);
+  const wfDir = join(ROOT, WORKFLOW_DIR);
+  const workflows = existsSync(wfDir)
+    ? readdirSync(wfDir).filter((f) => /\.ya?ml$/.test(f)).map((name) => ({ name, text: read(join(wfDir, name)) }))
+    : [];
+  if (!existsSync(adrPath) || workflows.length === 0) {
+    fail(`Kalite kapıları: ${GATE_ADR} veya ${WORKFLOW_DIR} bulunamadı`);
+  } else {
+    const adrText = read(adrPath);
+    // Once denetimin kendisi: listeye girmemis betik ve farkli esik yakalanmali.
+    const probeScript = checkGateList(adrText, [...workflows, { name: 'sinama.yml', text: 'run: node .github/scripts/olmayan-kapi.mjs' }]);
+    const probeLevel = checkGateList(adrText, [{ name: 'sinama.yml', text: 'run: npm audit --audit-level=critical' }]);
+    if (!probeScript.some((e) => e.includes('olmayan-kapi.mjs')) || !probeScript.some((e) => e.includes('sinama.yml'))
+        || !probeLevel.some((e) => e.includes('--audit-level=critical'))) {
+      fail('Kalite kapıları denetimi kendi sınamasını geçemedi');
+    } else {
+      const errors = checkGateList(adrText, workflows);
+      if (errors.length) {
+        fail(`${GATE_ADR} §6 kapı listesi iş akışlarıyla tutarsız (${errors.length}); yeni kapı aynı PR'da listeye yazılır`);
+        for (const e of errors) console.error(`    ${e}`);
+      } else {
+        console.log(`✓ ADR-0011 §6: ${workflows.length} iş akışı, çağırdıkları betikler ve npm eşiği listede`);
+      }
     }
   }
 }

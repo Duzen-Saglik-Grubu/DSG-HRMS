@@ -101,11 +101,11 @@ sayıyordu).
 |---|---|---|---|
 | A1 | Derleme ve statik analiz | Uyarı yok (`TreatWarningsAsErrors`, .NET analiz kuralları); NuGet güvenlik denetimi derlemede | `ci.yml` · `build-and-test` |
 | A2 | Biçim (backend) | `dotnet format` temiz | `ci.yml` · `build-and-test` |
-| A3 | Backend testleri | Birim, entegrasyon ve mimari testlerinin tamamı geçer; mimari testi katman ve modül sınırlarını denetler (ADR-0002, ADR-0016) | `ci.yml` · `build-and-test` |
-| A4 | Kapsam eşiği (backend) | Genel %75, Domain %90 | `ci.yml` · `build-and-test` |
-| A5 | Ön yüz bağımlılık güvenliği | `npm audit`: yüksek ve üstü açık yok | `ci.yml` · `frontend` |
+| A3 | Backend testleri | Birim, entegrasyon ve mimari testlerinin tamamı geçer. Mimari testi şunları denetler: katman ve modül sınırları (ADR-0002, ADR-0016); uç nokta yetkisi; veri sınıflandırması; **geri yön kapsamı**, yani her parametre, izin ve uç noktanın onaylı bir SYG'ye dayanması (`ParameterCatalogScopeTests`, `RequirementBackwardScopeTests`; #211, #395); 1–3 karakterlik `ShouldNotContain` iddialarının gerekçesi (`ShortSubstringAssertionTests`, #404) | `ci.yml` · `build-and-test` |
+| A4 | Kapsam eşiği (backend) | Genel %75, Domain %90 (`coverage-check.sh`) | `ci.yml` · `build-and-test` |
+| A5 | Ön yüz bağımlılık güvenliği | `npm audit --audit-level=moderate`: orta ve üstü açık yok (`KR-143`, #393; 14.11.2026'ya kadar yüksek ve üstü) | `ci.yml` · `frontend` |
 | A6 | Biçim (ön yüz) | Prettier temiz | `ci.yml` · `frontend` |
-| A7 | Kurumsal logo tek kaynak | Web imajındaki logo depodaki asıl dosyayla aynı | `ci.yml` · `frontend` |
+| A7 | Kurumsal logo tek kaynak | Web imajındaki logo depodaki asıl dosyayla aynı (`brand-asset-check.mjs`) | `ci.yml` · `frontend` |
 | A8 | Lint | ESLint; uyarı da kabul edilmez (`--max-warnings 0`) | `ci.yml` · `frontend` |
 | A9 | Tip denetimi | TypeScript hatasız | `ci.yml` · `frontend` |
 | A10 | Ön yüz testleri ve kapsam | Tamamı geçer; kapsam ≥ %70 | `ci.yml` · `frontend` |
@@ -117,26 +117,30 @@ sayıyordu).
 | A16 | Sır taraması | `gitleaks` temiz (ADR-0008 §3) | `ci.yml` · `secret-scan` |
 | A17 | Uçtan uca testler | Playwright senaryolarının tamamı geçer (sentetik veri) | `ci.yml` · `e2e` |
 | A18 | API sözleşmesi | Koddan üretilen OpenAPI belgesi depodakiyle aynı (ADR-0010 §1) | `api-contract-check.yml` |
-| A19 | Denetim kurallarının öz sınaması | Başlık, dal adı, değişiklik talebi onayı ve PR disiplini kuralları örnek girdilerle sınanır | `pr-traceability-check.yml` |
+| A19 | Denetim kurallarının öz sınaması | Şu kurallar örnek girdilerle, uymayan örnekler dâhil sınanır: başlık (`title-format-test.mjs`), dal adı (`branch-name-test.mjs`), değişiklik talebi onayı (`change-request-approval-test.mjs`), PR disiplini (`pr-discipline-test.mjs`), sağlık taraması kayıt seçimi (`health-sweep-issues-test.mjs`), hata kaydı etiketleri (`issue-labels-test.mjs`) | `pr-traceability-check.yml` |
 | A20 | Gereksinim izlenebilirliği | PG → SYG → test zinciri; SYG §8 tablosu ve izlenebilirlik matrisi SYG §4 ile aynı eşlemeyi gösterir | `pr-traceability-check.yml` · `requirement-traceability-check.mjs` |
-| A21 | Belge tutarlılığı | "Son güncelleme" geçmişin son satırından eski değil; SYG §1 sayımları §4 ve §5 ile aynı | `pr-traceability-check.yml` · `doc-consistency-check.mjs` |
+| A21 | Belge tutarlılığı | (1) "Son güncelleme" geçmişin son satırından eski değil; (2) SYG §1 sayımları §4 ve §5 ile aynı; (3) ADR dizini, başlık karar listesi ve `KR-099` sınıfı (#389); (4) SYG §2.5 her SYG'yi tahsis eder, §2.2 ve §2.5'teki yollar depoda var (#389); (5) PG §2 değişiklik talebi sayısı geçmişle aynı (#392); (6) **bu liste**: her iş akışı dosyası, iş akışlarının çağırdığı her betik ve npm eşiği burada yazılı (#413) | `pr-traceability-check.yml` · `doc-consistency-check.mjs` |
 | A22 | PR başlığı | Conventional Commits (CONTRIBUTING §5.1) | `pr-traceability-check.yml` · Denetle |
 | A23 | Milestone | PR'a milestone atanmış | `pr-traceability-check.yml` · Denetle |
 | A24 | Issue bağlantısı | `Closes #` veya `Refs #` var ve doldurulmuş | `pr-traceability-check.yml` · Denetle |
 | A25 | Dal adı | CONTRIBUTING §3 önekleri; bağlı issue numarası | `pr-traceability-check.yml` · Denetle |
-| A26 | Değişiklik talebi onayı | Kapatılan issue değişiklik talebiyse tarihli paydaş onayı kayıtlı (TEC.2 YAKLAŞIM §4.1) | `pr-traceability-check.yml` · Denetle |
+| A26 | Değişiklik talebi onayı | Kapatılan issue değişiklik talebiyse `tarih — rol — kanal` biçiminde paydaş onayı kayıtlı; PG veya İK kararı değişiyorsa onaylayan rol İK, kapsam değişiyorsa Üst Yönetim (TEC.2 YAKLAŞIM §4.1; `change-request-rules.cjs`, #387) | `pr-traceability-check.yml` · Denetle |
 | A27 | Etiketler | PR'da `tur:` ve `surec:`; kapatılan issue'da `tur:` | `pr-traceability-check.yml` · Denetle |
-| A28 | Atlanamaz tamamlanma maddeleri | "Yetki sızıntısı testi" ve "Maskeleme testi" işaretli ya da üstü çizili ve gerekçeli | `pr-traceability-check.yml` · Denetle |
+| A28 | Atlanamaz tamamlanma maddeleri | "Yetki sızıntısı testi" ve "Maskeleme testi" işaretli ya da üstü çizili ve gerekçeli (`pr-rules.cjs`) | `pr-traceability-check.yml` · Denetle |
 | A29 | PR boyutu | Üretilen dosyalar hariç 1.500 satırı aşan PR'da `Boyut gerekçesi:` var | `pr-traceability-check.yml` · Denetle |
 | A30 | Gereksinim belgesinde geçmiş satırı | PG, SYG veya izlenebilirlik matrisi değiştiyse o belgenin değişiklik geçmişine yeni satır eklendi (#235) | `pr-traceability-check.yml` · Denetle |
+| A31 | Örnek ortam dosyaları ve geçici yığınlar | Compose'un kullandığı her değişken örnek ortam dosyasında ve tersi; geçici yığınlar `down -v` ile kapanır (`env-example-check.mjs`, #391) | `pr-traceability-check.yml` |
+| A32 | PR gövdesi şablona uygun | Şablon başlıkları aynı sırada; şablondaki her tamamlanma maddesi metni aynen; üstü çizili madde gerekçeli; 33061 tablosu dolu (`pr-rules.cjs`, #390) | `pr-traceability-check.yml` · Denetle |
+| A33 | Ekran değişikliğinde yerel deneme | Ön yüz kaynağı değişen PR'da "yerel ortamda gerçek veriyle denendi" maddesi işaretli; üstü çizilemez (`KR-145`, #395) | `pr-traceability-check.yml` · Denetle |
 
 **B. `main`'de çalışanlar — tespit edici; başarısızlık issue açar.**
 
 | # | Kapı | Neyi yakalar | Sonuç | Yer |
 |---|---|---|---|---|
-| B1 | Dal Koruma Denetimi | PR olmadan gelen commit; birleştirmeden önce onay yorumu olmayan PR; denetimin kendisinin çalışamaması | `[DÜZELTİCİ]` issue'su | `branch-protection-check.yml` (`main`'e her gönderim) |
+| B1 | Dal Koruma Denetimi | PR olmadan gelen commit; birleştirmeden önce onay yorumu olmayan PR; boyut gerekçesi gereken PR'da onay yorumunda "İncelenen:" notu olmaması (`KR-140`, #390; `pr-rules.cjs`); değişiklik talebinin rol onayının birleştirmeden sonra yazılması (#387; `change-request-rules.cjs`); denetimin kendisinin çalışamaması | `[DÜZELTİCİ]` issue'su | `branch-protection-check.yml` (`main`'e her gönderim) |
 | B2 | `main` kırmızı denetimi | `main`'de CI, API sözleşme denetimi veya Dal Koruma Denetiminin başarısız, iptal veya zaman aşımıyla bitmesi | `[HATA] main kırmızı` issue'su; kırmızıyken özellik birleştirilmez (CONTRIBUTING §1.1) | `main-failure-check.yml` |
-| B3 | `main` sağlık taraması | `main`'in son commit'inin izlenen iş akışlarında doğrulanmaması; B2'nin kendisinin çalışmaması | `[HATA]` issue'su | `main-health-sweep.yml` (6 saatte bir) |
+| B3 | `main` sağlık taraması | `main`'in son commit'inin izlenen iş akışlarında doğrulanmaması; B2'nin kendisinin çalışmaması | `[HATA]` issue'su | `main-health-sweep.yml` (6 saatte bir; `main-health-sweep.mjs`) |
+| B4 | Hata kaydı etiketleri | `[HATA]` kaydında `tur:hata`, `surec:TEC.13` veya öncelik etiketinin eksik olması | Eksik etiket eklenir; öncelik "Şiddet" alanından türetilir, alan yoksa issue'ya not yazılır (`issue-labels.cjs`, #393) | `issue-label-check.yml` (issue açılış ve düzenlemesinde) |
 
 **C. İnsan kapısı.**
 
@@ -144,9 +148,11 @@ sayıyordu).
 |---|---|---|
 | C1 | Kod gözden geçirme | En az bir onay. Tek kişilik düzende inceleyen, birleştirmeden önce PR'a onay yorumu yazar; B1 bunu `main`'de denetler (`KR-096`) |
 
+**Kapı olmayan araç:** `ci-evidence-summary.mjs`, kabul adayı ve modül kapanışında CI çalışmasının kalıcı kanıt özetini üretir (TEC.9 YAKLAŞIM §6); `ci.yml` yapıtları onun için yükler.
+
 Kapılar **uyarı değil, engeldir.** Geçici olarak devre dışı bırakılması gerekirse
 gerekçesi PR'da yazılır ve `duzeltici-faaliyet` etiketli bir issue açılır (MAN.8). Yeni
-bir kapı eklendiğinde veya kaldırıldığında bu liste aynı PR'da güncellenir.
+bir kapı eklendiğinde veya kaldırıldığında bu liste aynı PR'da güncellenir. **15.11.2026'dan beri CI denetler** (A21 madde 6, #413): listede adı geçmeyen iş akışı, betik veya npm eşiği PR'ı düşürür. Kural yalnızca metindeyken 15.10–15.11.2026 arasında dokuz kapı listeye yazılmadan eklenmişti.
 
 ### 7. Ortamlar
 
@@ -227,3 +233,4 @@ dönmek ise kalite kaybı demektir.
 | 2026-10-15 | 0.5 | §6: kalite kapısı tanımı ve iş akışlarındaki gerçek kapıların tek listesi; sunucu tarafı zorlamanın olmadığı yazıldı (`KR-111`, `KR-099`, BULGU-10, #217) | Bilgi İşlem |
 | 2026-10-15 | 0.6 | §6: A30 gereksinim belgesinde değişiklik geçmişi satırı (#235) | Bilgi İşlem |
 | 2026-11-14 | 0.7 | Başlık: değişiklik geçmişinde anılan `KR-057`, `KR-096`, `KR-108` "Karar defteri karşılığı" satırına eklendi (T1 geliştirme sonu denetimi TEC.5-9, #389) | Bilgi İşlem |
+| 2026-11-15 | 0.8 | §6: 15.10'dan sonra eklenen veya değişen kapılar listeye yazıldı (A3, A4, A5 eşiği `moderate`, A7, A19, A21, A26, A28, B1, B3; yeni A31–A33, B4); liste artık CI'da denetleniyor (A21 madde 6) (`KR-111`; düzeltici faaliyet #413) | Bilgi İşlem |
