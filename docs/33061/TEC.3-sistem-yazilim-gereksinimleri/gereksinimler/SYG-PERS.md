@@ -5,7 +5,7 @@
 **Modül:** T1 Personel Yönetimi
 **Kaynak:** `TEC.2/paydas-gereksinimleri/PG-PERS.md` (19.10.2026'da İK onaylı, 45 gereksinim; değişiklik talepleri #270, #284, #333, #355)
 **Tasarım:** ADR-0019…ADR-0022 (`KR-121`…`KR-126`); T1 tasarım gözden geçirmesi (`TEC.5-tasarim-tanimlama/raporlar/2026-10-22-t1-tasarim-gozden-gecirme.md`)
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-15
 **Sahibi:** Bilgi İşlem
 **Onay durumu:** Bilgi İşlem (RACI TEC.3 A); değişiklikler PR onayıyla (`KR-096`). Baseline, T1'in kabul etiketiyle yazılır (`KR-097`, `KR-111`); o zamana kadar geliştirme sürüyor.
 
@@ -85,7 +85,7 @@ yeri değiştiğinde iki tablo aynı PR'da güncellenir; yolların varlığını
 | Arayüz | Yön | Protokol | Kısıt |
 |---|---|---|---|
 | **LOGO veritabanı** (MSSQL 2019) | Yalnızca okuma | TDS | **Yazma, güncelleme, silme kesinlikle yapılmaz** (`KR-003`, `KR-004`) — SYG-PERS-002. T1 beş tablo ekler (SYG-PERS-011) |
-| **Kurum SMTP sunucusu** | Giden | SMTP + TLS | Yalnızca "İK'ya bildir" e-postası; içerikte kişisel veri yok (SYG-PERS-047) |
+| **Kurum SMTP sunucusu** | Giden | SMTP + TLS | "İK'ya bildir" e-postası (SYG-PERS-047) ve senkronizasyon uyarısı e-postası (SYG-PERS-012, #344); içerikte kişisel veri yok |
 | **Tarayıcı** | Gelen | HTTPS | Yalnızca kurum içi erişim (`KR-067`) |
 
 ### 2.4 Sınırlar
@@ -496,7 +496,7 @@ Diğer bulgular paydaş gereksinimlerinin anlamını değiştirmez.
 | LOGO sunucusunda sorgu ölçümü | KPÖ-PERS-4 | ⏳ UAT'de, ilk fotoğraflı senkronizasyonda |
 | Özel nitelikli veri anahtarı | SYG-PERS-060, 061 | Yerel `docker/.env`'de ✅ (#317). UAT `.env.uat`'te ⏳: kan grubunu içeren sürüm UAT'ye çıkmadan önce eklenir. Yeri BK-12, BK-16 ve BK-29'da |
 | UAT sunucusu | Kabul ve ölçüm | ✅ Mevcut; uygulama `hrms_app` rolüyle çalışıyor (`KR-118`) |
-| Kurum SMTP hesabı | "İK'ya bildir" e-postası | ✅ Mevcut (T3) |
+| Kurum SMTP hesabı | "İK'ya bildir" ve senkronizasyon uyarısı e-postaları | ✅ Mevcut (T3) |
 | ClosedXML, PDFsharp / MigraDoc | Dışa aktarma | ✅ Projede mevcut (ADR-0014) |
 | SkiaSharp | Fotoğraf küçültme | ⏳ Fotoğraf PR'ıyla eklenir; MIT lisansı, paket envanterine yazılır |
 | Yük testi aracı | KPÖ-PERS-1, 2, 5 | ✅ T3 ölçümünde kullanılan yöntem (SYG-KMLK-077) |
@@ -607,3 +607,4 @@ madde `İptal` notuyla kalır.
 | 2026-11-14 | 0.26 | §2.2 öğe konumları koddan (şifreleme `Personnel/Protection`; dışa aktarma, uygulama servisleri ve yetki sözlüğü öğe oldu; öğe kodları); §2.5 dosya düzeyi tahsis 79 gereksinim için; ikisi CI'da denetlenir (T1 geliştirme sonu denetimi TEC.5-11, #389) | Bilgi İşlem |
 | 2026-11-14 | 0.27 | Başlıktaki "Kaynak" satırı: PG değişiklik talepleri #270, #284, #333, #355 (T1 geliştirme sonu denetimi TEC.2-8; #392) | Bilgi İşlem |
 | 2026-11-14 | 0.28 | §5: KPÖ kimliklerinin toplantı taslağından farklı olduğu notu; §6: AN-30 (KPÖ seti taslaktan ayrıldı) ve AN-19…AN-30 için paydaşa geri bildirim kararı (T1 geliştirme sonu denetimi TEC.3-9, TEC.3-10; #392) | Bilgi İşlem |
+| 2026-11-15 | 0.29 | §2.3 ve §7 SMTP satırları: senkronizasyon uyarısı e-postası da (#344 SYG-PERS-012'yi değiştirmişti; bu iki satır güncellenmemişti). Gereksinim değişmedi (T1 entegrasyon raporu, #397) | Bilgi İşlem |

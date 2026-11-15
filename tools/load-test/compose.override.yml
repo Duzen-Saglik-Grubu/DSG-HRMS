@@ -1,0 +1,10 @@
+# Yuk yigini (tools/load-test/up.sh): uctan uca yigininin (docker/compose.e2e.yml) uzerine.
+#
+# Olcum, UAT kurulumunda derlenen imajlarla yapilir; yani olculen ikili dosya UAT'de calisanla
+# aynidir ve yeniden derlenmez (up.sh "--no-build"). Etiket LOAD_IMAGE_TAG ile secilir
+# (vars. "uat"; deploy-uat.sh imajlari ":uat" ve ":<surum>" etiketleriyle derler).
+services:
+  api:
+    image: dsg-hrms-api:${LOAD_IMAGE_TAG:?up.sh ile calistirin}
+  web:
+    image: dsg-hrms-web:${LOAD_IMAGE_TAG:?up.sh ile calistirin}
