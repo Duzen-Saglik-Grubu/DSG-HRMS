@@ -142,8 +142,8 @@ Aşağıdaki tablolarda "33061 Süreç Çıktısı" sütunu, standardın Madde 5
 | 33061 Süreç Çıktısı | Bizdeki karşılığı |
 |---|---|
 | Yaklaşım | `YAKLASIM.md` (UAT süreci, kabul kriterleri, ortam) |
-| Geçerleme kriterleri | Paydaş gereksinimlerinin kabul kriterleri (TEC.2'den gelir) + modül kabul planı (`T3-kabul-plani.md`: KS senaryoları, KG kanıt gösterimleri) |
-| Kullanıcı hazırlığı | Katılımcı kullanım notu (`T3-kullanim-notu.md`) |
+| Geçerleme kriterleri | Paydaş gereksinimlerinin kabul kriterleri (TEC.2'den gelir) + modül kabul planı (`T3-kabul-plani.md`: KS senaryoları, KG kanıt gösterimleri; `T1-kabul-plani.md`: PKS senaryoları, PKG kanıt gösterimleri, PİN inceleme) |
+| Kullanıcı hazırlığı | Katılımcı kullanım notu (`T3-kullanim-notu.md`, `T1-kullanim-notu.md`); İK belge seti (plan, form, not) Word olarak depo dışında (T3: BK-23, T1: BK-32) |
 | Geçerlenmiş yazılım | İK tarafından kabul edilmiş, etiketlenmiş sürüm (T3: `v0.2.0`, `KR-105`) |
 | Geçerleme raporu | `raporlar/YYYY-AA-GG-<modül>-kabul-raporu.md` (T3: `2026-10-13-t3-kabul-raporu.md`) |
 | Kayıt | `kayitlar/YYYY-AA-GG-<modül>-kabul-formu.md` + oturumda doldurulan Word formu (şablon `docs/sablonlar/kabul-formu.md`). Taranmış imzalı nüsha proje sonunda kalite belgeleriyle eklenir (`KR-107`) |
@@ -288,3 +288,4 @@ Bazı kanıtlar birden fazla sürece hizmet eder. Tek kopya tutulur:
 | 2026-11-12 | 0.10 | MAN.8: T1 geliştirme sonu süreç denetimi (#385) | Bilgi İşlem |
 | 2026-11-14 | 0.11 | Tasarım diyagramları: `personel-tasarim-diyagramlari.md` (T1, #389) | Bilgi İşlem |
 | 2026-11-15 | 0.12 | TEC.8 ve TEC.9: T1 entegrasyon ve doğrulama raporları; klasör düzeninde `tools/load-test/` (#397) | Bilgi İşlem |
+| 2026-11-15 | 0.13 | TEC.11: T1 kabul planı ve kullanım notu (#398) | Bilgi İşlem |
