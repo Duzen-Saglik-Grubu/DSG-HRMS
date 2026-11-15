@@ -163,7 +163,7 @@ tarayıcıyla (Playwright). `18b7611`'de 22/22 geçti.
 | | |
 |---|---|
 | Sürüm | `v0.2.0-89-g6dbe9d5` — commit `6dbe9d5` (etiketsiz ölçüm kurulumu; kabul adayı değil) |
-| İmajlar | `dsg-hrms-api:v0.2.0-89-g6dbe9d5`, `dsg-hrms-web:v0.2.0-89-g6dbe9d5` (ve `:uat`); commit OCI `revision` etiketinde |
+| İmajlar | `dsg-hrms-api` ve `dsg-hrms-web`; etiketler `v0.2.0-89-g6dbe9d5` ve `uat`; commit OCI `revision` etiketinde |
 | Dağıtım | 09.11.2026 21:26 UTC, `deploy-uat.sh` (#381); sunucuda `VERSION` = `v0.2.0-89-g6dbe9d5` |
 | `main` ile ilişkisi | `18b7611`'e kadar üretim kodu değişmedi (doğrulama raporu §1.2) |
 | Kabul adayı | `v0.3.0-rc.1`: kurulum, canlı geri dönüş provası ve rapor güncellemesi #399'da |
