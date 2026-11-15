@@ -3,7 +3,7 @@
 **Proje:** DSG-HRMS — Düzen Sağlık Grubu İnsan Kaynakları Yönetim Sistemi
 **Amaç:** Bu doküman, TS ISO/IEC TS 33061 Seviye 2 kapsamında üretilen tüm kanıtların nerede tutulduğunu tek sayfadan gösterir. Bir denetçi ya da yeni katılan bir ekip üyesi aradığı kaydı buradan bulur.
 
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-15
 **Doküman sahibi:** Bilgi İşlem Birim Sorumlusu
 
 ---
@@ -34,6 +34,7 @@ DSG-HRMS/
 ├── CONTRIBUTING.md                 ← çalışma kuralları, Tamamlanma Tanımı (DoD)
 ├── .github/                        ← CI iş akışları, denetim betikleri, issue/PR şablonları
 ├── docker/                         ← Compose yığınları, dağıtım ve TLS betikleri
+├── tools/load-test/                ← yük testi betikleri (sentetik yığın; KPÖ ölçümü, #397)
 ├── src/                            ← kaynak kod (backend + frontend)
 └── src_old/                        ← mevcut HRMS kaynak arşivi (depo dışı, bkz. KR-031)
 ```
@@ -106,7 +107,7 @@ Aşağıdaki tablolarda "33061 Süreç Çıktısı" sütunu, standardın Madde 5
 | Yaklaşım | `YAKLASIM.md` (CI hattı, entegrasyon sırası, Docker Compose yığını) |
 | Arayüz tanımı | `docs/api/openapi-v1.json`; dış arayüzler (LOGO, NetGSM, SMTP, tarayıcı) YAKLASIM §2 ve `SYG-<MODÜL>.md` §2.3. NAS arayüzü Y7 Çalışan Belge Yönetimi ile gelecek (WBS 4.Y7) |
 | Entegre edilmiş sistem | Açıklamalı sürüm etiketi ve ondan derlenen Docker imajları (commit OCI `revision` etiketinde) |
-| Entegrasyon raporu | `raporlar/YYYY-AA-GG-<modül>-entegrasyon-raporu.md` (T3: `2026-10-05-t3-entegrasyon-raporu.md`) + GitHub Actions çalışma kayıtları |
+| Entegrasyon raporu | `raporlar/YYYY-AA-GG-<modül>-entegrasyon-raporu.md` (T3: `2026-10-05-t3-entegrasyon-raporu.md`; T1: `2026-11-15-t1-entegrasyon-raporu.md`) + GitHub Actions çalışma kayıtları |
 
 #### TEC.9 — Doğrulama (Verification)
 📁 `docs/33061/TEC.9-dogrulama/`
@@ -116,7 +117,7 @@ Aşağıdaki tablolarda "33061 Süreç Çıktısı" sütunu, standardın Madde 5
 | Yaklaşım | `YAKLASIM.md` (test stratejisi, kapsam eşikleri, kalite kapıları) |
 | Doğrulama kriterleri | `SYG-<MODÜL>.md` §4 "Doğrulama" sütunu; ADR-0011 §6 CI kalite kapıları; testler (`src/backend/tests`, ön yüz `*.test.tsx`, `e2e/`) |
 | Doğrulanmış yazılım | CI'da tüm kapıları geçmiş, etiketlenmiş sürüm (G2 kapısı) |
-| Doğrulama raporu | `raporlar/YYYY-AA-GG-<modül>-dogrulama-raporu.md` (T3: `2026-10-04-t3-dogrulama-raporu.md`, G2 kaydı §5) ve ölçüm/inceleme raporları (`2026-10-02-t3-performans-olcumu.md`, `2026-10-04-syg-064-metin-incelemesi.md`) |
+| Doğrulama raporu | `raporlar/YYYY-AA-GG-<modül>-dogrulama-raporu.md` (T3: `2026-10-04-t3-dogrulama-raporu.md`, G2 kaydı §5; T1: `2026-11-15-t1-dogrulama-raporu.md`, G2 kaydı §5) ve ölçüm/inceleme raporları (`2026-10-02-t3-performans-olcumu.md`, `2026-10-04-syg-064-metin-incelemesi.md`, `2026-11-10-t1-performans-olcumu.md`; ölçüm betikleri `tools/load-test/`) |
 | Kayıt | `kayitlar/YYYY-AA-GG-<sürüm>-ci-kanit-ozeti.md` (CI çalışmasının kalıcı özeti); PR inceleme onay yorumları (`KR-096`) |
 
 > **Not:** Doğrulama = "ürünü doğru mu yaptık" (test, gözden geçirme). Geçerleme (TEC.11) = "doğru ürünü mü yaptık" (İK kabulü). İkisi ayrı süreçtir ve ayrı kanıt üretir.
@@ -286,3 +287,4 @@ Bazı kanıtlar birden fazla sürece hizmet eder. Tek kopya tutulur:
 | 2026-10-20 | 0.9 | TEC.5: tasarım gözden geçirme raporu, kimlik tasarım diyagramları, SYG §2.5 tahsis (#234) | Bilgi İşlem |
 | 2026-11-12 | 0.10 | MAN.8: T1 geliştirme sonu süreç denetimi (#385) | Bilgi İşlem |
 | 2026-11-14 | 0.11 | Tasarım diyagramları: `personel-tasarim-diyagramlari.md` (T1, #389) | Bilgi İşlem |
+| 2026-11-15 | 0.12 | TEC.8 ve TEC.9: T1 entegrasyon ve doğrulama raporları; klasör düzeninde `tools/load-test/` (#397) | Bilgi İşlem |

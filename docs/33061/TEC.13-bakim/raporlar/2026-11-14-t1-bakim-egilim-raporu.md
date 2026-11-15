@@ -26,7 +26,7 @@ Dönemde **18** `[HATA]` kaydı açıldı, **18**'i kapandı.
 | Ürün hatası | #306, #315, #338, #357, #373 | 5 | 34 dk – 2,8 sa; **1,9 sa** |
 | Test altyapısı ve kararsız test | #295, #319, #404 | 3 | 42 dk – 6,8 sa; **5,5 sa** |
 
-- **Ürün hataları:** Beşinin dördü CI'dan geçti ve sonra inceleme veya denemede bulundu (doğrulama kaçağı: #306, #315, #338, #357). #373 PR'ın kendi yeni uçtan uca senaryosunda, birleştirmeden önce yakalandı.
+- **Ürün hataları:** Beşinin dördü CI'dan geçti ve sonra inceleme veya denemede bulundu (doğrulama kaçağı: #306, #315, #338, #357). #373 #322'den beri `main`'deydi; #371'in yeni uçtan uca senaryosu onu #371 birleşmeden önce yakaladı.
 - **`main` CI:** 90 çalışmanın 84'ü başarılı; 6 başarısızlığın 6'sı da kayda girdi (Ek C §5.1).
 
 ## 3. Haftalık dağılım
@@ -71,3 +71,4 @@ Dönemde **18** `[HATA]` kaydı açıldı, **18**'i kapandı.
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-11-14 | 1.0 | İlk rapor (#393) | Bilgi İşlem |
+| 2026-11-15 | 1.1 | §2: #373 cümlesi düzeltildi: hata #322'den beri `main`'deydi, #371'in senaryosu yakaladı ("PR'ın kendi" hatayı #371 getirmiş gibi okunuyordu; #397) | Bilgi İşlem |

@@ -199,7 +199,7 @@ ORDER BY PERREF, LREF;
   - T1 geliştirme sonu denetimi bunu buldu (A-05); birim 12.11.2026'da silindi. Kök neden ve önlem (`down -v`) #391'de.
   - Sunucuda yalnızca UAT'nin üç kapsayıcısı ve iki birimi var.
 - **UAT kayıtları:** Yük testi UAT'nin veritabanına bağlanmadı. UAT'de ölçüm kaynaklı erişim kaydı, hesap veya güvenlik olayı yoktur.
-- **Betikler:** `personnel-load.mjs` ve `seed-gen.mjs` depoya alınmadı. Yeniden ölçüm gerekirse bu raporun yöntemiyle yeniden yazılabilir; ikisi de yalnızca sentetik yığına bağlanır.
+- **Betikler:** ~~`personnel-load.mjs` ve `seed-gen.mjs` depoya alınmadı. Yeniden ölçüm gerekirse bu raporun yöntemiyle yeniden yazılabilir; ikisi de yalnızca sentetik yığına bağlanır.~~ **Düzeltme (15.11.2026):** Ölçümün betikleri `tools/load-test/` altında depodadır (#388 kararı, #397): yük istemcisi, sentetik tohum, 20 ölçüm hesabı, yığın kurma ve kapatma (`down -v`). Tanımlayıcılar İngilizceye çevrildi; ölçüm mantığı aynıdır. Kullanım: `tools/load-test/README.md`.
 
 ## Değişiklik Geçmişi
 
@@ -208,3 +208,4 @@ ORDER BY PERREF, LREF;
 | 2026-11-10 | 0.1 | İlk ölçüm: KPÖ-PERS-1, 2, 4, 5; KPÖ-PERS-3 ön sonucu (#381) | Bilgi İşlem |
 | 2026-11-10 | 0.2 | §4.3–4.4: KPÖ-PERS-3 iş günü ölçümü (40 çalışma, p95 1,16 sn) (#381) | Bilgi İşlem |
 | 2026-11-12 | 0.3 | §6: sentetik yığının kalan anonim birimi; düzeltme ve silme (T1 denetimi A-05, #385) | Bilgi İşlem |
+| 2026-11-15 | 0.4 | §6: ölçüm betikleri depoya alındı (`tools/load-test/`, #397) | Bilgi İşlem |

@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.9-YAK
 **Süreç:** TEC.9 — Doğrulama
-**Son güncelleme:** 2026-10-14 (1.3)
+**Son güncelleme:** 2026-11-15 (1.4)
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -42,7 +42,7 @@ Doğrulama, sistemin **belirtilen gereksinimlerini karşıladığına dair nesne
 
 ### 2.2 Modül sonunda
 
-1. **Analiz yöntemli gereksinimler** UAT'de ölçülür ve bir ölçüm raporu yazılır.
+1. **Analiz yöntemli gereksinimler** UAT'de ölçülür ve bir ölçüm raporu yazılır. Ölçüm betikleri depoda tutulur; kabul adayında aynı yöntemle yinelenebilmelidir (`tools/load-test/`, #388, #397).
 2. **Doğrulama raporu** yazılır (`raporlar/<tarih>-<modül>-dogrulama-raporu.md`). Raporda şunlar yer alır:
    - her SYG için yöntem, kanıt ve sonuç;
    - zorunlu test türlerinin durumu;
@@ -79,7 +79,8 @@ Her sistem gereksiniminin yöntemi `SYG-<MODÜL>.md`'deki "Doğrulama" sütunund
 | Mailpit | Gerçek SMTP konuşması | Var |
 | UAT ortamı | Analiz yöntemli ölçümler | Var (runbook: TEC.10) |
 | Edge başsız + CDP | Gerçek tarayıcı ölçümleri | Var (betik geliştirici makinesinde) |
-| Playwright + uçtan uca yığın | Uçtan uca test (ADR-0011 §1): 7 kimlik senaryosu | Var (#146); yerelde `bash docker/e2e/up.sh` ve `npm run e2e` |
+| Playwright + uçtan uca yığın | Uçtan uca test (ADR-0011 §1): 22 senaryo (7 kimlik, 15 personel; 15.11.2026) | Var (#146); yerelde `bash docker/e2e/up.sh` ve `npm run e2e` |
+| Yük betikleri (`tools/load-test/`) | Analiz yöntemli liste ve kart ölçümü (KPÖ-PERS-1, 2, 5): UAT sunucusunda ayrı, sentetik yığın; ölçülen imaj UAT'deki | Var (#397); kullanım `tools/load-test/README.md` |
 
 ---
 
@@ -136,3 +137,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) gözden geçirilir.
 | 2026-10-04 | 1.1 | Uçtan uca testler kuruldu (#146): §3 ve §4 | Bilgi İşlem |
 | 2026-10-04 | 1.2 | §5, §6: CI kanıt özeti ve kalıcı arşiv kuralı (#136) | Bilgi İşlem |
 | 2026-10-14 | 1.3 | §2.2 madde 4: G2'den sonra gelen değişiklik talebi ve düzeltme rapora işlenir, G2 kabul adayı için yeniden kaydedilir (#209; denetim M-03, YB-01) | Bilgi İşlem |
+| 2026-11-15 | 1.4 | §2.2 madde 1 ve §4: yük betikleri depoda (`tools/load-test/`); uçtan uca senaryo sayısı 22 (#397) | Bilgi İşlem |
