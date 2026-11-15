@@ -33,6 +33,13 @@ regexes = [
   # suzgecinin degeridir; degisken sonraki commit'te yeniden adlandirildi. Istisna, PR
   # gecmisindeki o commit'in taramadan gecebilmesi icindir ve YALNIZCA bu degeri kapsar.
   '''^education=Lise$''',
+
+  # T1 entegrasyon raporundaki imaj adi (#397, commit 0ea67d9): "dsg-hrms-api:" ardindan
+  # gelen surum adi generic-api-key kuralina takildi. Sir degil, `git describe` ciktisidir
+  # (UAT'deki kurulumun surumu); satir sonraki commit'te imaj adi ve etiket ayri yazilacak
+  # bicimde degistirildi. Istisna, PR gecmisindeki o commit'in taramadan gecebilmesi icindir
+  # ve YALNIZCA bu degeri kapsar.
+  '''^v0\.2\.0-89-g6dbe9d5$''',
 ]
 
 paths = [
