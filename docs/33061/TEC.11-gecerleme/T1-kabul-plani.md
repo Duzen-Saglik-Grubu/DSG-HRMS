@@ -1,0 +1,423 @@
+# T1 Personel Yönetimi — Kabul Planı
+
+**Belge kimliği:** TEC.11-PLN-T1
+**Süreç:** TEC.11 — Geçerleme (`TEC.11.BP1`, `BP2`)
+**Modül:** T1 Personel Yönetimi
+**Ölçüt:** `PG-PERS` 1.9: 45 onaylı paydaş gereksinimi ve kabul kriterleri (İK onayı 19.10.2026; PG-PERS-45 20.10.2026)
+**Hazırlayan:** Bilgi İşlem · **Gözden geçirecek ve kabul kararını verecek:** İK
+**Son güncelleme:** 2026-11-15 · **Durum:** **Taslak.** İK gözden geçirmesi, İK ön denemesi ve Bilgi İşlem provası bekleniyor (#399)
+
+> **Kimlikler:** T3 planındaki `KS-` ve `KG-` kimlikleri izlenebilirlik matrisinin T3
+> satırlarında kullanılıyor. T1'de karışmasın diye senaryolar `PKS-`, kanıt gösterimleri
+> `PKG-`, inceleme maddesi `PİN-` önekini taşır.
+
+---
+
+## 1. Amaç
+
+T1'in, İK'nın 19.10.2026'da onayladığı gereksinimleri **gerçek kullanımda** karşıladığını
+İK ve personelle birlikte göstermek ve İK'nın kabul kararını (G3) almak.
+
+---
+
+## 2. Katılımcılar
+
+Katılımcıları İK seçer (TEC.11 YAKLAŞIM §2.1). T1 ekranlarının çoğu İK'nın ekranıdır; personel
+yalnızca kendi profilini, "İK'ya bildir"i ve telefonu dener.
+
+| Rol | Kim | Görevi | İstenen özellik |
+|---|---|---|---|
+| Kabul kararı | İK birim yöneticisi | Kabul formunu imzalar (G3) | — |
+| İK kullanıcısı | İK'dan 1–2 kişi | PKS-01…05, 07, 09…12'yi uygular | UAT'de hesabı ve İK rolü var (#383) |
+| Personel 1 | İK dışından personel | PKS-06, 07 | Rolü yok, hesabı var. LOGO'da adresi ve kan grubu kayıtlı |
+| Personel 2 | İK dışından personel | PKS-08 (telefon) | Rolü yok, hesabı var; kendi cep telefonuyla katılır |
+| Sistem yöneticisi | Bilgi İşlem (Doğuş Uçanok) | PKS-13'ü uygular; kanıt gösterimini yapar; gözlem notu tutar | — |
+
+- T3 kabulünün katılımcıları UAT izin listesinde kalır (`KR-106`); hesapları da vardır. İK onları yeniden seçebilir.
+- **Örnek kişiler:** Bazı senaryolar belirli kayıtlar ister:
+  - çok sicilli kişi;
+  - LOGO'da önceki soyadı dolu kadın personel;
+  - medeni hâli Evli olan kişi;
+  - ünvanı boş kayıt;
+  - uzun süre önce ayrılmış kişi.
+
+  Bilgi İşlem provada (#399) her birinden UAT'de en az bir kayıt olduğunu **sayıyla**
+  doğrular. Kişiyi oturumda İK ekranda kendisi bulur; adlar depoya yazılmaz.
+
+---
+
+## 3. Ortam ve sürüm
+
+| | |
+|---|---|
+| Ortam | UAT — https://insankaynaklaritest.duzen.com.tr (gerçek LOGO verisi, `KR-024`) |
+| Sürüm | **`v0.3.0-rc.1`** (etiketlenecek, #399). Oturumdan önce çalışan sürüm yeniden doğrulanır; forma etiket yazılır |
+| İletiler | UAT izin listesi kipinde (`AllowList`, `KR-083`). "İK'ya bildir" e-postası `PRM-PRS-02`'deki İK adresine gider. **Bu adres izin listesinde olmalıdır** |
+| Cihazlar | Masaüstü tarayıcı ve en az iki cep telefonu (PKS-08: personel ve İK) |
+| Süre | Yaklaşık 2,5 saat: senaryolar 100 dk, kanıt gösterimi ve inceleme 30 dk, teyit maddeleri ve değerlendirme 20 dk |
+| Hafta | 16–20.11.2026 (`KR-139` (5)); günü İK belirler |
+
+---
+
+## 4. Giriş ölçütleri
+
+Kabul oturumu ancak aşağıdakilerin tamamı sağlanınca yapılır:
+
+- [x] **G2 "Geliştirme tamam"** kapısı geçti: T1 doğrulama raporu §5, `main` @ `18b7611` (15.11.2026, PR #414)
+- [ ] G2 kabul adayı için yeniden kaydedildi; doğrulama raporu ve CI kanıt özeti `v0.3.0-rc.1`'i gösteriyor (TEC.9 YAKLAŞIM §2.2 madde 4; #399)
+- [ ] **İK ön denemesi:** İK, UAT'de sistemi serbestçe denedi; bulgular kayda geçti (TEC.11 YAKLAŞIM §2 adım 1a; #399)
+- [ ] **Bilgi İşlem provası:** Her senaryo ekranda bir kez denendi; her beklenen sonuç gereksinimin kabul kriteriyle karşılaştırıldı; örnek kişilerin varlığı sayıyla doğrulandı (#399)
+- [ ] Kabul adayı sürüm **etiketlendi** ve UAT'ye bu etiketten kuruldu; dağıtım kaydında A6 geçti (#399)
+- [ ] Katılımcılar İK tarafından belirlendi; listede olmayanların adresi ve telefonu UAT izin listesine eklendi
+- [ ] İK'nın düzeltme talebi e-posta adresi `PRM-PRS-02`'ye girildi ve UAT izin listesinde. 15.11.2026'da parametre **boş**; boşken "İK'ya bildir" e-postası gönderilmez (SYG-PERS-047) ve PKS-07'nin e-posta adımı denenemez
+- [ ] Katılımcılara kısa kullanım notu verildi (`T1-kullanim-notu.md`)
+- [ ] Kabul formu hazır: Word taslağı İK belge setinde (A10). Oturumda doldurulan form, `kayitlar/<tarih>-t1-kabul-formu.md` kaydı ve üst verisi temizlenmiş Word kopyası olarak depoya alınır (`KR-107`)
+- [ ] Bilinen açık `[HATA]` kaydı yok veya her biri kabul öncesinde İK'ya bildirildi
+- [x] Dört değişiklik talebinin İK'dan geriye dönük teyidi alındı (#284, #321, #333, #355; 14.11.2026, #387)
+- [ ] İK, PİN-01 için gizlilik taahhüdü kayıtlarını oturuma getirir
+
+---
+
+## 5. Kabul senaryoları (`BP2`)
+
+Her senaryo **katılımcının kendisi tarafından** uygulanır. Bilgi İşlem adım söylemez,
+yalnızca gözlemler. Kullanıcı takılırsa gözlem notu düşülür.
+
+### PKS-01 — Personel listesi ve görünüm
+**Kim:** İK kullanıcısı · **Cihaz:** Masaüstü
+1. "Personel listesi"ni açar. Kartları, sayfa altındaki toplam kayıt sayısını ve "Son senkronizasyon" bilgisini inceler.
+2. Sayfalar arasında geçer; sayfa boyutunu değiştirir.
+3. Görünümü tabloya çevirir, bir sütuna göre sıralar, sonra kart görünümüne döner.
+4. Fotoğrafı olmayan bir kişinin kartına bakar.
+
+**Beklenen:**
+- Liste kart ızgarasıyla ve **24 kartla** açılır. Kartta fotoğraf, ad soyad, sicil, şube / birim ve ünvan / görev vardır.
+- Yalnızca aktif çalışanlar gelir. Toplam kayıt sayısı ve son senkronizasyon zamanı görünür.
+- Fotoğrafı olmayan kişide ad-soyad baş harfleri görünür.
+- Çok sicilli kişi listede **bir kez** görünür. Karttaki şube ve birim, esas sicilden (işe giriş tarihi en eski aktif sicil) gelir ve "X sicil" işareti vardır (T-03).
+
+**Kapsadığı gereksinimler:** PG-PERS-07, 09, 13, 16, 17, 23, 35
+
+### PKS-02 — Hızlı arama ve süzgeçler
+**Kim:** İK kullanıcısı · **Cihaz:** Masaüstü
+1. Hızlı aramada sırayla bir ad, bir soyad, bir sicil numarası ve bir TCKN arar. Adında "I" veya "İ" geçen birini de arar.
+2. "Süzgeçler"den bir firma ve **iki şube** seçer, ünvan ve eğitim ekler; "Uygula"ya basar.
+3. Kan grubu ve "Fotoğraf: Var/Yok" süzgeçlerini dener.
+4. Etiketlerden birini kaldırır, sonra "Temizle" ile hepsini kaldırır.
+5. "Çalışma durumu" süzgeciyle ayrılan personeli getirir; uzun süre önce ayrılmış bir kişiyi bulur.
+6. Süzgeç listesinde "Yöneticisi" süzgecini arar.
+
+**Beklenen:**
+- Arama dört alanda da sonuç verir; "I/İ" içeren ad bulunur.
+- Çoklu seçimde iki şubeden birine uyan kayıtlar gelir; farklı süzgeçler birlikte (VE) uygulanır.
+- Seçili süzgeçler etiket olarak görünür; "Temizle" hepsini kaldırır.
+- Ayrılan personel süzgeçle görünür. Görünür kalma süresi parametresi (`PRM-PRS-01`) boş olduğu için ayrılış tarihine bakılmaz.
+- "Yöneticisi" süzgeci **yoktur**; T2 ile gelecektir.
+
+**Kapsadığı gereksinimler:** PG-PERS-14, 15, 16, 18, 34, 38
+
+### PKS-03 — Kişi kartı
+**Kim:** İK kullanıcısı · **Cihaz:** Masaüstü
+1. Çok sicilli bir kişinin kartını açar; sekmeler arasında geçer.
+2. Genel Bilgiler, İletişim Bilgileri ve Çalışma Hayatı bölümlerini inceler.
+3. Önceki soyadı dolu bir kadın personelin kartını açar.
+4. Bir sicilin "Tarihçe"sini açar; geçen yıldan bir tarih ve bugünden bir tarih sorar.
+5. LOGO'dan gelen bir alanı (ör. telefon) değiştirmeyi dener. Fotoğraf yükleme seçeneği arar.
+
+**Beklenen:**
+- Her sicil bir sekmedir; sekme başlığında sicil numarası ve durumu yazar.
+- Sayılan alanların hepsi görünür. Yaş ve kıdem süresi hesaplanmış gösterilir. Kıdem "XX Yıl YY Ay ZZ Gün" biçimindedir; bir yılı dolmamışsa yıl yazmaz.
+- Ünvanı boş kayıtta alan boş görünür. Kayıtlı olmayan iletişim alanında "Kayıtlı değil" yazar.
+- Önceki soyadı yalnızca kadın personelde ve LOGO'da doluysa görünür.
+- Tam TCKN görünür; adres ve kan grubu görünür.
+- "Çalışma şekli" alanı **yoktur** (T-01).
+- Tarihçe dönemleri gösterir; firma da tarih aralıklıdır (T-02). T1'in devreye alındığı günden önceki tarih için "Bu tarih için kayıt yok" yazar (T-10).
+- LOGO'dan gelen alanlarda düzenleme denetimi yoktur; fotoğraf yükleme seçeneği yoktur.
+
+**Kapsadığı gereksinimler:** PG-PERS-03, 09, 11, 12, 19, 20, 21, 22, 23, 31, 36
+
+### PKS-04 — HRMS'te girilen bilgiler: görev, evlilik bilgisi, acil durum kişisi
+**Kim:** İK kullanıcısı · **Cihaz:** Masaüstü
+1. Bir kişinin bir siciline görev atar; seçenekleri inceler. Başlangıç tarihi olarak işe girişten önceki bir günü dener.
+2. Görevi değiştirir; tarihçede önceki görevi bulur. İki sicilli bir kişide her sicile ayrı görev atar.
+3. Medeni hâli Evli olan bir kişiye evlilik tarihi ve evlilik yardımı bilgisi girer. Medeni hâli Bekar olan bir kişide bu bölüme bakar.
+4. Bir kişiye **iki** acil durum kişisi girer; yakınlığı listeden seçer; birini değiştirir.
+5. "Profilim"de **kendi** acil durum kişisini girer (T-08).
+
+**Beklenen:**
+- Görev seçenekleri referans veri tanımlarından gelir. İşe girişten önceki tarih anlaşılır bir iletiyle reddedilir.
+- Görev değişince önceki görev tarih aralığıyla korunur; her sicilin görevi ayrıdır.
+- Evlilik bilgisi yalnızca Evli kişide girilebilir; Evli olmayan kişide girilemez. Bilgisi girilmiş ama medeni hâli sonradan Bekar'a dönmüş kişide bilgi görünmeye devam eder ve neden değiştirilemeyeceği yazar (provada böyle bir kişi varsa gösterilir).
+- Bir kişiye iki acil durum kişisi girilebilir; yakınlık referans veriden seçilir (T-06).
+- Giriş izni olan kullanıcı kendi acil durum kişisini girebilir (T-08).
+
+**Kapsadığı gereksinimler:** PG-PERS-12, 19, 43, 44
+
+### PKS-05 — Referans veri
+**Kim:** İK kullanıcısı · **Cihaz:** Masaüstü
+1. "Referans veri"de yeni bir görev tanımı ekler; PKS-04'teki görev seçeneklerinde arar.
+2. Bir ünvan kodunun karşılığını değiştirir; o ünvandaki bir kişinin kartına bakar; değeri geri alır.
+3. Yeni bir yakınlık tanımı ekler, pasife alır, sonra yeniden aktif eder.
+
+**Beklenen:**
+- Yeni tanım kod değişikliği olmadan seçilebilir.
+- Ünvan karşılığı değişince kart da değişir.
+- Pasif tanım yeni girişte seçilemez; yeniden aktif edilince seçilebilir (T-07).
+
+**Kapsadığı gereksinimler:** PG-PERS-21, 43
+
+### PKS-06 — Personelin kendi profili
+**Kim:** Personel 1 · **Cihaz:** Masaüstü
+1. Giriş yapar; menüyü inceler; "Profilim"i açar.
+2. Kendi bilgilerini inceler: TCKN, adres, kan grubu, acil durum kişileri, evlilik bilgisi.
+3. Acil durum kişisini değiştirmeyi dener.
+4. Bilgi İşlem'in verdiği başka bir kişinin kart adresini tarayıcıya yazar. Personel listesinin adresini yazar.
+
+**Beklenen:**
+- Rolü olmayan personel kendi kartını görür; "Personel listesi" menüsü yoktur.
+- TCKN maskelidir. Adres ve kan grubu görünür. İK'nın girdiği acil durum kişileri görünür ama değiştirilemez. Evlilik bilgisi **görünmez**.
+- Başka kişinin kartında "Kişi bulunamadı" görünür; kartın hiçbir bilgisi görünmez. Liste adresi Profilim'e döner.
+
+**Kapsadığı gereksinimler:** PG-PERS-19, 20, 25, 26, 27, 31, 35, 36, 44
+
+### PKS-07 — "İK'ya bildir"
+**Kim:** Personel 1, ardından İK kullanıcısı ve Bilgi İşlem · **Cihaz:** Masaüstü
+1. Personel 1, Profilim'de "İK'ya bildir"e basar; telefon alanını seçer, doğru değeri yazar, gönderir.
+2. Aynı alan için ikinci bir bildirim göndermeyi dener.
+3. İK kullanıcısı bildirim zilini açar ve bildirimden "Düzeltme talepleri"ne gider. Bilgi İşlem kendi hesabının zilini gösterir. İK, `PRM-PRS-02` adresine gelen e-postayı kontrol eder.
+4. İK talebi açar ve "Tamamlandı olarak kapat" der.
+
+**Beklenen:**
+- Bildirilebilen alanlar: telefon, e-posta, adres, eğitim, medeni hâl, kan grubu.
+- Aynı alan için açık talep varken yenisi gönderilemez; neden yazar.
+- Uygulama içi bildirim İK **ve Sistem Yöneticisi** rolündeki herkese gider (T-04). E-posta parametredeki İK adresine gelir. E-postada kişinin adı ve önerilen değer yoktur, yalnızca bağlantı vardır.
+- Talep listede "Yeni" görünür; "Tamamlandı" olarak kapanır.
+
+**Kapsadığı gereksinimler:** PG-PERS-37
+
+### PKS-08 — Telefon
+**Kim:** Personel 2 ve İK kullanıcısı · **Cihaz:** Cep telefonu
+1. Personel 2 telefondan giriş yapar; Profilim'i açar; "İK'ya bildir" formunu açar ve kapatır.
+2. İK kullanıcısı telefondan personel listesini açar; süzgeç panelini açar, bir süzgeç uygular; bir kartı açar.
+
+**Beklenen:**
+- Hiçbir ekranda yana kaydırma gerekmez. Düğmeler parmakla rahatça dokunulacak boyuttadır.
+- Liste telefonda kart görünümüyle açılır; görünüm seçimi sunulmaz (T-13).
+- Süzgeç çubuğu açılır panele dönüşür.
+
+**Kapsadığı gereksinimler:** PG-PERS-40
+
+### PKS-09 — Dışa aktarma
+**Kim:** İK kullanıcısı · **Cihaz:** Masaüstü
+1. PKS-02'deki gibi süzülmüş listede "Dışa aktar"a basar; alanları seçer; Excel'e aktarır.
+2. Aynı listeyi fotoğraf alanını seçerek PDF'e aktarır.
+3. Dosyaları açar: satırları, sütunları ve ilk sayfadaki süzgeç özetini inceler.
+
+**Beklenen:**
+- Alanlar seçilebilir. Excel'de seçilen alanlar düz liste olarak, PDF'te fotoğraflı gelir.
+- Görme yetkisi olmayan alan seçenekler arasında yoktur.
+- Her satır bir kişidir; istihdam alanları esas sicilden gelir (T-12).
+- Aktarım "Denetim kayıtları"nda görünür (PKS-12).
+
+**Kapsadığı gereksinimler:** PG-PERS-30, 42
+
+### PKS-10 — Veri kalitesi raporu
+**Kim:** İK kullanıcısı · **Cihaz:** Masaüstü
+1. "Veri kalitesi"ni açar; uyarıları türe göre süzer: TCKN yok, ünvanı boş, görevi boş.
+2. "Üye olamayacak kişiler" bölümünü inceler.
+3. Raporu Excel'e aktarır.
+
+**Beklenen:**
+- Uyarılar sicil koduyla listelenir. TCKN'si olmayan LOGO kartı uyarıdadır, personel listesinde yoktur.
+- Ünvanı veya görevi boş kayıtlar görünür. Üye olamayacak kişiler ayrı başlık altındadır.
+- Raporda ve dosyada TCKN, e-posta ve telefon yer almaz (T-12).
+
+**Kapsadığı gereksinimler:** PG-PERS-10, 32, 33
+
+### PKS-11 — Senkronizasyon
+**Kim:** İK kullanıcısı · **Cihaz:** Masaüstü
+1. "Senkronizasyon" ekranında son çalışmaları inceler.
+2. "Şimdi senkronize et"e basar; sonucu bekler.
+
+**Beklenen:**
+- Çalışmalar yaklaşık 15 dakika arayla listelenir. Her çalışmada okunan, eklenen, güncellenen ve uyarı üreten kayıt sayıları görünür.
+- Elle tetiklenen çalışma birkaç saniyede biter; sonucu ekranda görünür.
+- Personel listesindeki "Son senkronizasyon" bilgisi güncellenir.
+
+**Kapsadığı gereksinimler:** PG-PERS-04, 05, 06, 07
+
+### PKS-12 — Denetim kayıtları
+**Kim:** İK kullanıcısı (Bilgi İşlem gösterir) · **Cihaz:** Masaüstü
+1. "Denetim kayıtları"nı açar; türe göre süzer.
+2. PKS-03'te açılan kartın erişim kaydını, kan grubu görüntüleme kaydını, PKS-04'teki değişiklikleri ve PKS-09'daki dışa aktarmayı bulur; birinin ayrıntısını açar.
+3. Personel 1'in PKS-06'da kendi kartını görüntülediği kaydı bulur.
+
+**Beklenen:**
+- Kim, kimin verisini, ne zaman gördü; kim neyi değiştirdi; kim hangi süzgeçle kaç kayıt aktardı: hepsi kayıtlıdır.
+- Kişinin kendi kartını görmesi de kayıtlıdır.
+- Ekranda kayıtları değiştirme veya silme seçeneği yoktur.
+
+**Kapsadığı gereksinimler:** PG-PERS-19, 28, 30, 36, 43, 44
+
+### PKS-13 — Sistem yönetimi
+**Kim:** Bilgi İşlem (İK izler) · **Cihaz:** Masaüstü
+1. "Sistem parametreleri"nde varsayılan sayfa boyutunu (`PRM-GRN-02`) 12 yapar. Personel listesini yeniler, sonra değeri 24'e geri alır.
+2. Ayrılan personelin görünür kalma süresine (`PRM-PRS-01`) 1 yıl girer; PKS-02'deki eski ayrılan kişinin listeden çıktığını gösterir; değeri boşaltır.
+3. Personel verisinin saklama süresini (`PRM-KVK-03`) ve senkronizasyon periyodunu (`PRM-ENT-07`) gösterir. Saklama süresini değiştirir, geri alır. Değişikliğin denetim kayıtlarında görünür olduğunu gösterir.
+4. "Özel nitelikli veri şifrelemesi" bölümünü gösterir. İK kullanıcısı aynı ekranda bu bölümü görmediğini teyit eder (T-09).
+
+**Beklenen:**
+- Her değişiklik kod değişikliği olmadan, en geç 1 dakikada etkili olur.
+- Saklama süresine göre hiçbir kayıt silinmez; imha Y2 ile gelecektir.
+
+**Kapsadığı gereksinimler:** PG-PERS-04, 17, 38, 45
+
+---
+
+## 6. Kanıt gösterimi (Bilgi İşlem gösterir, İK inceler)
+
+Aşağıdaki davranışlar ekrandan denenemez. Her satır nedenini yazar (TEC.11 YAKLAŞIM §3).
+Kanıtlar T1 doğrulama raporunda (`TEC.9-dogrulama/raporlar/2026-11-15-t1-dogrulama-raporu.md`)
+ve testlerdedir.
+
+| # | Gösterilen | Neden ekrandan değil | Gereksinim | Kanıt |
+|---|---|---|---|---|
+| PKG-01 | LOGO erişilemezken liste, kart ve Profilim açılır | UAT'de LOGO bağlantısı kesilemez (gerçek bordro sistemi) | PG-PERS-01 | `PersonnelLogoIndependenceApiTests` |
+| PKG-02 | LOGO'ya yazma denemesi reddedilir; her çalışmadan önce oturumun yazma yetkisi denetlenir | LOGO'ya yazma denemesi yapılmaz (`KR-003`) | PG-PERS-02 | `LogoReadOnlyAccessTests`; UAT çalışma kayıtları |
+| PKG-03 | Şema sapmasında çalışma durur; rol üyelerine uygulama içi bildirim ve e-posta gider (T-05) | LOGO şeması değiştirilemez | PG-PERS-08 | `LogoReadOnlyAccessTests`, `PersonnelSyncServiceTests`, `PersonnelSyncAlertsTests` |
+| PKG-04 | Kapsam dışı kişinin kimliğiyle yapılan API isteği, olmayan kayıtla **aynı** `404`'ü alır | Ekrandaki "Kişi bulunamadı" (PKS-06) API yanıtını göstermez | PG-PERS-26, 27 | `PersonCardApiTests`, `EmploymentHistoryApiTests`, `EmergencyContactsApiTests` |
+| PKG-05 | Görüntüleme izni dışa aktarma hakkı vermez | T1'de görüntüleyip dışa aktaramayan bir rol yok; rol ekranı T4'te gelir | PG-PERS-29 | `PersonExportApiTests` |
+| PKG-06 | Din ve sağlık okunmaz. Kan grubu veritabanında şifrelidir: şifreli değerler anahtar kimliğiyle sayılır, değer gösterilmez. Erişim kaydı değiştirilemez | Veritabanı ve senkronizasyonun okuduğu alan listesi ekranda yok | PG-PERS-36 | `LogoFieldScopeTests`, `PersonalDataProtectorTests`, `AccessLogTests`, `AuditImmutabilityTests` |
+| PKG-07 | Liste, kart ve kan grubu süzgeçli liste 20 kullanıcıda p95 < 2 sn. KPÖ setinin toplantı taslağından farkı (T-11) | Yük testi ayrı yığında yapılır | PG-PERS-39 | Performans ölçüm raporu (`2026-11-10-t1-performans-olcumu.md`) |
+| PKG-08 | Fotoğrafı değişmeyen kişide fotoğraf yeniden aktarılmaz; çalışmalar 2 dakikanın altında | Çalışma içi adım ekranda görünmez | PG-PERS-41 | `PersonnelPhotoSynchronizerTests`; performans raporu §4 |
+| PKG-09 | Adres, kan grubu, acil durum kişisi, evlilik bilgisi ve tam TCKN, göremeyen kullanıcının **API yanıtında da** yoktur | Ekran yalnızca gösterilmediğini kanıtlar | PG-PERS-19, 20, 31, 36, 44 | `PersonFieldVisibilityTests`, `PersonCardApiTests`, `MarriageApiTests`, `EmergencyContactsApiTests` |
+| PKG-10 | Yaş doğum gününde kendiliğinden artar; 29 Şubat doğumlu kişi 1 Mart'ta | Ertesi gün beklenemez | PG-PERS-22 | `SeniorityAndAgeTests` |
+| PKG-11 | Doğrudan ast kapsamı T2 ile gelir; T1 geçiş kuralını uygular. Kapsam modeli T2'nin eklemesine hazırdır | İşlev T2 Organizasyon Yönetimi'yle gelecek (AN-11) | PG-PERS-24 | SYG-PERS-050; **T2 kabulünde senaryo olarak denenir** |
+
+### 6.1 İnceleme
+
+| # | İncelenen | Yöntem | Gereksinim |
+|---|---|---|---|
+| PİN-01 | Kan grubunu görme izni taşıyan rollerin aktif üyeleri ↔ İK'daki gizlilik taahhüdü kayıtları | Rol üyeleri UAT'den ekranda listelenir; İK her üye için taahhüt kaydını gösterir. Sonuç yalnızca **sayı ve sonuç** olarak doğrulama raporu §4.4'e ve kabul formuna yazılır; kişi adı depoya girmez. Ön sayım (15.11.2026): iki rolde 5 aktif hesap | PG-PERS-36 (SYG-PERS-065) |
+
+### 6.2 İK'nın teyit edeceği maddeler
+
+**Değişiklik talepleri (T-01…T-09).** Onaylı gereksinimler T1 geliştirmesi sırasında dokuz
+talepte değişti (onaylayan rol kaydı:
+`TEC.2-paydas-ihtiyac-ve-gereksinimleri/kayitlar/2026-11-14-t1-degisiklik-talebi-onay-kaydi.md`).
+Talepler kabulde senaryoda gösterilir; İK yeni davranışı teyit eder.
+
+| # | Değişiklik | Onay | Gösterildiği yer |
+|---|---|---|---|
+| T-01 | Çalışma şekli kapsamdan çıkarıldı (PG-PERS-12) | İK, 22.10.2026 | PKS-03 |
+| T-02 | Firma da tarih aralıklı tutulur (PG-PERS-12) | İK, 24.10.2026 | PKS-03 |
+| T-03 | Çok sicilli kişide esas sicil: işe giriş tarihi en eski **aktif** sicil; liste ve kart onun şube ve birimini gösterir (`KR-130`) | Bilgi İşlem 03.11; İK geriye dönük 14.11.2026 | PKS-01, PKS-09 |
+| T-04 | Düzeltme talebi bildirimi Sistem Yöneticisine de gider (PG-PERS-37) | Bilgi İşlem 04.11; İK geriye dönük 14.11.2026 | PKS-07 |
+| T-05 | Senkronizasyon uyarısı uygulama içine ek olarak e-postayla da gider (SYG-PERS-012) | Bilgi İşlem, 05.11.2026 | PKG-03 |
+| T-06 | Acil durum kişisinin yakınlığı serbest metin değil, referans veriden seçilir (SYG-PERS-043) | Bilgi İşlem, 05.11.2026 | PKS-04, PKS-05 |
+| T-07 | Pasif referans tanımı yeniden aktif edilebilir (SYG-PERS-072) | Bilgi İşlem, 06.11.2026 | PKS-05 |
+| T-08 | Giriş izni olan kullanıcı kendi görevini ve acil durum kişilerini girebilir (PG-PERS-44) | Bilgi İşlem 06.11; İK geriye dönük 14.11.2026 | PKS-04 |
+| T-09 | Özel nitelikli verinin yeniden şifrelenmesi yalnızca Sistem Yöneticisinde; İK rolünde yok (`KR-138`) | Bilgi İşlem, 08.11.2026 | PKS-13 |
+
+**Bilgi İşlem'in yorumları (T-10…T-13).** Onaylı gereksinimler bu noktalarda ayrıntı
+vermiyordu; yorum SYG-PERS §6'dadır. İK farklı karar verirse değişiklik kabul öncesinde veya
+iş listesinde ele alınır.
+
+| # | Konu | Bilgi İşlem'in yorumu | Gösterildiği yer | Kaynak |
+|---|---|---|---|---|
+| T-10 | "Geçen yıl hangi şubedeydi?" | LOGO yalnızca bugünkü değeri verir. Geçmiş, T1'in devreye alındığı günden başlar; öncesi için "kayıt yok" yazar. "Bir tarihte bir şubede kimler vardı" listesi gereksinimde yoktur; raporlama modülüne kalır | PKS-03 | PG-PERS-12; AN-03 |
+| T-11 | Performans ölçütleri | 19.10.2026 toplantı taslağındaki iki ölçüt değişti. Telefon kullanılabilirliği ölçüt olmaktan çıktı ama her PR'da sınanıyor (PKS-08). "İK'ya bildir" e-postasının ulaşma süresi düştü, çünkü süre kurum e-posta sunucusuna bağlı. Yerine fotoğraf özeti maliyeti ve kan grubu süzgeçli liste ölçüldü | PKG-07 | AN-30 |
+| T-12 | Dışa aktarma ve veri kalitesi raporunun içeriği | Dışa aktarmada her satır bir kişidir; istihdam alanları esas sicilden gelir. Tam TCKN'yi göremeyen kullanıcının dosyasında TCKN maskelidir. Fotoğraf yalnızca PDF'e aktarılır. Veri kalitesi raporunda ve dosyasında TCKN, e-posta ve telefon yer almaz; İK kaydı LOGO'da sicil koduyla bulur | PKS-09, PKS-10 | AN-21, AN-22 |
+| T-13 | "Telefon" nedir? | 600 pikselden dar ekran. Liste orada kart görünümüyle açılır, tablo seçilemez. Dokunma hedefleri yalnızca dokunmatik ekranda büyür | PKS-08 | AN-28 |
+
+---
+
+## 7. Kapsam kontrolü
+
+45 gereksinimin her biri en az bir senaryoya, kanıt gösterimine veya incelemeye bağlıdır.
+Eşleme, kabulden sonra izlenebilirlik matrisinin "Kabul" sütununa yazılır.
+
+| Gereksinim | Öncelik | Senaryo / kanıt |
+|---|---|---|
+| PG-PERS-01 | Zorunlu | PKG-01 |
+| PG-PERS-02 | Zorunlu | PKG-02 |
+| PG-PERS-03 | Zorunlu | PKS-03 |
+| PG-PERS-04 | Zorunlu | PKS-11, PKS-13 |
+| PG-PERS-05 | Zorunlu | PKS-11 |
+| PG-PERS-06 | Zorunlu | PKS-11 |
+| PG-PERS-07 | Olmalı | PKS-01, PKS-11 |
+| PG-PERS-08 | Zorunlu | PKG-03 |
+| PG-PERS-09 | Zorunlu | PKS-01, PKS-03 |
+| PG-PERS-10 | Zorunlu | PKS-10 |
+| PG-PERS-11 | Zorunlu | PKS-03 |
+| PG-PERS-12 | Zorunlu | PKS-03, PKS-04 |
+| PG-PERS-13 | Zorunlu | PKS-01 |
+| PG-PERS-14 | Zorunlu | PKS-02 |
+| PG-PERS-15 | Olmalı | PKS-02 |
+| PG-PERS-16 | Olmalı | PKS-01, PKS-02 |
+| PG-PERS-17 | Zorunlu | PKS-01, PKS-13 |
+| PG-PERS-18 | Olmalı | PKS-02 |
+| PG-PERS-19 | Zorunlu | PKS-03, PKS-04, PKS-06, PKS-12, PKG-09 |
+| PG-PERS-20 | Zorunlu | PKS-03, PKS-06, PKG-09 |
+| PG-PERS-21 | Zorunlu | PKS-03, PKS-05 |
+| PG-PERS-22 | Zorunlu | PKS-03, PKG-10 |
+| PG-PERS-23 | Olmalı | PKS-01, PKS-03 |
+| PG-PERS-24 | Zorunlu | PKG-11 (T2'de senaryo) |
+| PG-PERS-25 | Zorunlu | PKS-06 |
+| PG-PERS-26 | Zorunlu | PKS-06, PKG-04 |
+| PG-PERS-27 | Zorunlu | PKS-06, PKG-04 |
+| PG-PERS-28 | Zorunlu | PKS-12 |
+| PG-PERS-29 | Zorunlu | PKG-05 |
+| PG-PERS-30 | Zorunlu | PKS-09, PKS-12 |
+| PG-PERS-31 | Olmalı | PKS-03, PKS-06, PKG-09 |
+| PG-PERS-32 | Zorunlu | PKS-10 |
+| PG-PERS-33 | Olmalı | PKS-10 |
+| PG-PERS-34 | Zorunlu | PKS-02 (süzgeç yok; T2'de senaryo) |
+| PG-PERS-35 | Zorunlu | PKS-01, PKS-06 |
+| PG-PERS-36 | Zorunlu | PKS-03, PKS-06, PKS-12, PKG-06, PKG-09, PİN-01 |
+| PG-PERS-37 | Zorunlu | PKS-07 |
+| PG-PERS-38 | Zorunlu | PKS-02, PKS-13 |
+| PG-PERS-39 | Olmalı | PKG-07 |
+| PG-PERS-40 | Zorunlu | PKS-08 |
+| PG-PERS-41 | Olmalı | PKG-08 |
+| PG-PERS-42 | Zorunlu | PKS-09 |
+| PG-PERS-43 | Zorunlu | PKS-04, PKS-05, PKS-12 |
+| PG-PERS-44 | Zorunlu | PKS-04, PKS-06, PKS-12, PKG-09 |
+| PG-PERS-45 | Zorunlu | PKS-13 |
+
+**Yalnızca kanıt gösterimiyle kabul edilecekler:** 7 gereksinim (01, 02, 08, 24, 29, 39, 41).
+Nedenleri §6'dadır. 22, 26 ve 27 hem senaryoda hem kanıt gösteriminde yer alır. PG-PERS-24 ve 34'ün işlevi T2 ile gelir
+(TEC.11 YAKLAŞIM §3): T1'de bugünkü davranış kabul edilir, matrise "T2 kabulünde senaryo
+olarak yeniden denenir" notu düşülür.
+
+---
+
+## 8. Kabul ölçütü ve karar (G3)
+
+- **Kabul:** Zorunlu gereksinimlerin tamamı karşılanır ve PİN-01 uygundur.
+- **Koşullu kabul:** Karşılanmayan bir Zorunlu gereksinim veya uygun çıkmayan PİN-01 için İK gerekçeli koşul ve tarih belirler.
+- **Ret:** Koşul belirlenemiyorsa.
+- **"Olmalı" gereksinimler (07, 15, 16, 18, 23, 31, 33, 39, 41):** Karşılanmayanlar forma yazılır ve iş listesine alınır.
+- **T-01…T-13:** İK her biri için "Uygun" veya "Değiştirilsin" yazar. "Değiştirilsin" denen madde için değişiklik talebi açılır; İK kabulü bu talebe bağlayıp bağlamayacağını formda belirtir.
+
+Karar `docs/sablonlar/kabul-formu.md` şablonuyla kayda geçer. Formda şunlar yer alır:
+- sürüm etiketi;
+- PİN-01 sonucu (yalnızca sayı);
+- PG-PERS-24 ve 34'ün T2'ye kaldığının gösterildiği;
+- T-01…T-13 için İK'nın kararı.
+
+---
+
+## 9. Kabul sırasında bulunan sorunlar
+
+Her sorun bir `[HATA]` issue'su olur ve şunları taşır: senaryo kimliği (örn. PKS-04), adımlar,
+beklenen ve görülen. Kişisel veri issue'ya yazılmaz; gerekirse ekran görüntüsünde kişisel veri
+görünmez kılınır. UAT gerçek veriyle çalıştığı için ekran görüntüsü yalnızca gerektiğinde alınır.
+
+Kabul kararından önce düzeltilmesi gerekenler İK ile birlikte belirlenir.
+
+## Değişiklik Geçmişi
+
+| Tarih | Sürüm | Değişiklik | Yapan |
+|---|---|---|---|
+| 2026-11-15 | 0.1 | İlk taslak: 13 senaryo, 11 kanıt gösterimi, PİN-01, teyit maddeleri T-01…T-13; 45 gereksinimin kapsamı (#398) | Bilgi İşlem |

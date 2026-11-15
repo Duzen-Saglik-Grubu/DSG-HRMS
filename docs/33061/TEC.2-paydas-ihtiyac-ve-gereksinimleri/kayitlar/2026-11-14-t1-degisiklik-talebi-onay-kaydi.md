@@ -3,6 +3,7 @@
 **Belge kimliği:** TEC.2-KYT-2026-11-14
 **Süreç:** TEC.2 — Paydaş İhtiyaç ve Gereksinimlerinin Tanımlanması
 **Tarih:** 2026-11-14
+**Son güncelleme:** 2026-11-15
 **Kaynak:** T1 geliştirme sonu denetimi, bulgu TEC.2-7 (`MAN.8-kalite-guvence/raporlar/2026-11-12-t1-gelistirme-sonu-denetimi.md`); düzeltici faaliyet #387
 
 ---
@@ -19,12 +20,12 @@
 |---|---|---|---|---|---|
 | #270 | #271 | İK | PG-PERS-12; PG belgesi değişti | uygun | uygun |
 | #284 | #287 | İK | PG-PERS-12; PG belgesi değişti | **İK onayı yok** (Bilgi İşlem onayı vardı; İK onayı 6 dk sonra yazıldı) | uygun |
-| #321 | #323 | İK | PG-PERS-09; İK kararı `KR-126` (4) | **İK onayı yok** | **İK onayı yok** |
-| #333 | #334 | İK | PG-PERS-37; PG belgesi değişti | **İK onayı yok** | **İK onayı yok** |
+| #321 | #323 | İK | PG-PERS-09; İK kararı `KR-126` (4) | **İK onayı yok** | uygun (geriye dönük teyit, 14.11.2026) |
+| #333 | #334 | İK | PG-PERS-37; PG belgesi değişti | **İK onayı yok** | uygun (geriye dönük teyit, 14.11.2026) |
 | #344 | #345 | — | yalnızca SYG-PERS-012 | uygun | uygun |
 | #348 | #349 | — | yalnızca SYG-PERS-043 | uygun | uygun |
 | #352 | #351 | — | yalnızca SYG-PERS-072 | uygun | uygun |
-| #355 | #356 | İK | PG-PERS-44; PG belgesi değişti | **İK onayı yok** | **İK onayı yok** |
+| #355 | #356 | İK | PG-PERS-44; PG belgesi değişti | **İK onayı yok** | uygun (geriye dönük teyit, 14.11.2026) |
 | #374 | #376 | — | yalnızca SYG-PERS-055/062 | uygun | uygun |
 
 - **Dört talep, İK onayı kayda geçmeden birleşti.** Hepsi CI'dan geçti: eski kural Bilgi İşlem'in tarihli satırını yeterli saydı.
@@ -35,9 +36,9 @@
 
 | # | İş | Sorumlu | Durum |
 |---|---|---|---|
-| 1 | #284, #321, #333, #355 için İK'dan geriye dönük teyit alınır; her talebe `Paydaş onayı: GG.AA.YYYY — İK — <kanal> (geriye dönük teyit, #387)` yorumu yazılır | Doğuş Uçanok (İK'ya iletir) | Bekliyor |
-| 2 | Dokuz talep T1 kabul planına `T-xx` teyit maddeleri olarak girer (TEC.2 YAKLASIM §4.1 adım 7) | Bilgi İşlem | #398 (kabul planı) |
-| 3 | İK teyit etmezse ilgili değişiklik için yeni değişiklik talebi açılır (geri alma veya düzeltme) | Bilgi İşlem | Teyide bağlı |
+| 1 | #284, #321, #333, #355 için İK'dan geriye dönük teyit alınır; her talebe `Paydaş onayı: GG.AA.YYYY — İK — <kanal> (geriye dönük teyit, #387)` yorumu yazılır | Doğuş Uçanok (İK'ya iletir) | **Tamamlandı:** dört talebe 14.11.2026 tarihli İK teyidi yazıldı |
+| 2 | Dokuz talep T1 kabul planına `T-xx` teyit maddeleri olarak girer (TEC.2 YAKLASIM §4.1 adım 7) | Bilgi İşlem | **Tamamlandı:** `TEC.11-gecerleme/T1-kabul-plani.md` §6.2, T-01…T-09 (#398); İK kararı kabul formunda |
+| 3 | İK teyit etmezse ilgili değişiklik için yeni değişiklik talebi açılır (geri alma veya düzeltme) | Bilgi İşlem | Kabul oturumundaki karara bağlı (kabul planı §8) |
 
 ## 4. Önlem (#387)
 
@@ -52,3 +53,4 @@
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-11-14 | 1.0 | İlk kayıt (#387) | Bilgi İşlem |
+| 2026-11-15 | 1.1 | §2 "Bugün" sütunu: #321, #333, #355 geriye dönük İK teyidiyle uygun; §3 madde 1 ve 2 tamamlandı, madde 3 kabul oturumuna bağlı (#398) | Bilgi İşlem |

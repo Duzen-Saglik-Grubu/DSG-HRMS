@@ -84,6 +84,7 @@ md. 6, sağlık; `KR-113`). HRMS'te yalnızca aşağıdaki koşullarla işlenir:
 | BK-26 | Üst Yönetim onay formu (doldurulmuş) ve onay seti | **Depo:** `MAN.1-proje-planlama/kayitlar/2026-10-09-ust-yonetim-onay-formu.docx` (üst verisi temizlenmiş kopya; `KR-107`). Onay setinin diğer belgeleri depodaki Markdown asıllarından üretilmişti; set `Masaüstü\HRMS\Ust_Yonetim_Onay_Seti_2026-10\` | Bilgi İşlem | Kurum içi: ad, unvan | Sistemin ömrü boyunca (belgelendirme kanıtı) | Masaüstü seti, aslının özeti depo kaydıyla karşılaştırıldıktan sonra silinebilir |
 | BK-27 | İK'dan gelen rapor istekleri | `Masaüstü\HRMS\Rapor_Onerileri\` (İK'nın istediği raporların görüntüsü) | Bilgi İşlem; kaynağı İK | Kurum içi | İlgili modülün (raporlama) gereksinimleri onaylanana kadar | Onaylı içerik depoya alınınca silinebilir |
 | BK-28 | Görsel dosyalar | `Masaüstü\HRMS\duzen_logo.png` (kurum logosu; depodaki kopyası `assets/`, KÖ-08a), `Masaüstü\HRMS\MainScreen.jpeg`, `MainScreen2.jpeg` (arayüz örnek tasarımı, #322), `Masaüstü\HRMS\Personel.png` (başka bir ürünün personel listesi ekranından tasarım örneği) | Bilgi İşlem | Kurum içi. `Personel.png` kurum personeline ait değildir, ama üçüncü kişilerin ad ve fotoğraflarını içerir; depoya girmez | Ön yüz tasarımında başvuru kaynağı olarak, ilgili ekranlar yapılana kadar | Kullanılmayınca silinir |
+| BK-32 | T1 İK inceleme seti | `MasaüstüHRMST1_Kabul_IK_Inceleme` (okuma rehberi, kabul planı, boş kabul formu, katılımcı notu; Word) | Bilgi İşlem | Kurum içi | Kabul kararına kadar | Plan ve notun asılları depodadır (`TEC.11-gecerleme/T1-kabul-plani.md`, `T1-kullanim-notu.md`). Doldurulmuş form oturumdan sonra depoya alınır (`kayitlar/`, `KR-107`); ardından klasör silinebilir. Kişisel veri yok (#398) |
 
 ## 5. Açık işler
 
@@ -112,3 +113,4 @@ md. 6, sağlık; `KR-113`). HRMS'te yalnızca aşağıdaki koşullarla işlenir:
 | 2026-11-08 | 1.12 | BK-12, BK-16: özel nitelikli veri anahtarının döndürme yuvaları (`K2`, `K3`; #375) | Bilgi İşlem |
 | 2026-11-14 | 1.13 | BK-30 indirilen personel listeleri, BK-31 UAT `/opt/acme/`; BK-21 T1 dosyası ve yedeği, BK-28 `MainScreen*.jpeg`, BK-29 fotoğraflar (T1 geliştirme sonu denetimi Ek A §5.3, A-10; #392) | Bilgi İşlem |
 | 2026-11-15 | 1.14 | BK-13: kurulum öncesi otomatik kopya ve en geç 7 gün (`KR-144`, #394) | Bilgi İşlem |
+| 2026-11-15 | 1.15 | BK-32: T1 İK inceleme seti (#398) | Bilgi İşlem |
