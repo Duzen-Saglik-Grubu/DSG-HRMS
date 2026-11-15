@@ -19,6 +19,14 @@ namespace Dsg.Hrms.Infrastructure.Notifications;
 /// 60 saniyenin altinda kalir. Kalici ve yapilandirma hatalari yeniden denenmez.
 /// </para>
 /// <para>
+/// <b>Ertelenmis deneme</b> yalnizca islemsel OLMAYAN iletilerde yapilir (senkronizasyon uyarisi,
+/// "IK'ya bildir"; #422). Hizli denemeler gecici hatayla biterse ileti 1, 5 ve 15 dakika sonra
+/// yeniden kuyruga alinir. Senkronizasyon uyarisi tam da ag kesintisinde uretilir; SMTP'ye de
+/// ulasilamayan kesinti 12 saniyeden uzun surebilir. Toplam ~21 dakika, senkronizasyon periyodunu
+/// (varsayilan 15 dakika) asar. Bekleme dagiticiyi DURDURMAZ: kodlar arkada beklemez. Kodlar
+/// ertelenmez; bes dakika sonra gelen kod ise yaramaz.
+/// </para>
+/// <para>
 /// Ileti govdesi HICBIR gunluge yazilmaz (SYG-KMLK-026); alici maskelidir.
 /// </para>
 /// </remarks>
@@ -26,6 +34,10 @@ public sealed partial class NotificationDispatcher : BackgroundService
 {
     /// <summary>Varsayilan yeniden deneme beklemeleri.</summary>
     public static readonly IReadOnlyList<TimeSpan> DefaultRetryDelays = [TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(10)];
+
+    /// <summary>Islemsel olmayan iletinin varsayilan ertelenmis deneme beklemeleri (#422).</summary>
+    public static readonly IReadOnlyList<TimeSpan> DefaultDeferredRetryDelays =
+        [TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(15)];
 
     private readonly InMemoryNotificationDispatch _queue;
     private readonly IServiceScopeFactory _scopeFactory;
@@ -53,6 +65,12 @@ public sealed partial class NotificationDispatcher : BackgroundService
 
     /// <summary>Yeniden deneme beklemeleri. Testlerde kisaltilir.</summary>
     public IReadOnlyList<TimeSpan> RetryDelays { get; init; } = DefaultRetryDelays;
+
+    /// <summary>Ertelenmis deneme beklemeleri. Testlerde kisaltilir.</summary>
+    public IReadOnlyList<TimeSpan> DeferredRetryDelays { get; init; } = DefaultDeferredRetryDelays;
+
+    // Uygulama kapanirken bekleyen ertelemeleri iptal eder.
+    private readonly CancellationTokenSource _stopping = new();
 
     /// <summary>Tek bir iletiyi gonderir ve sonucu kaydeder.</summary>
     public async Task ProcessAsync(OutboundMessage message, CancellationToken cancellationToken)
@@ -90,6 +108,14 @@ public sealed partial class NotificationDispatcher : BackgroundService
             LogRetrying(_logger, message.Channel, message.MaskedRecipient, result.ResultCode, attempts);
             await Task.Delay(RetryDelays[attempts - 1], cancellationToken).ConfigureAwait(false);
         }
+
+        if (result.Outcome == SendOutcome.TransientFailure && TryDefer(message, attempts, result.ResultCode))
+        {
+            // Sonuc, son turdan sonra tek kayit olarak yazilir.
+            return;
+        }
+
+        attempts += message.PriorAttempts;
 
         switch (result.Outcome)
         {
@@ -166,6 +192,69 @@ public sealed partial class NotificationDispatcher : BackgroundService
         }
     }
 
+    /// <inheritdoc />
+    public override async Task StopAsync(CancellationToken cancellationToken)
+    {
+        await _stopping.CancelAsync().ConfigureAwait(false);
+        await base.StopAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public override void Dispose()
+    {
+        _stopping.Dispose();
+        base.Dispose();
+    }
+
+    /// <summary>Kaybolan ertelenmis iletinin sonuc kodu.</summary>
+    public const string DeferredLostResultCode = "deferred-lost";
+
+    /// <summary>
+    /// Islemsel olmayan iletiyi sonraki ertelenmis tura birakir; tur kalmadiysa <c>false</c>.
+    /// </summary>
+    private bool TryDefer(OutboundMessage message, int attempts, string? resultCode)
+    {
+        if (message.Purpose.IsTransactional() || message.DeferredRound >= DeferredRetryDelays.Count)
+        {
+            return false;
+        }
+
+        var delay = DeferredRetryDelays[message.DeferredRound];
+        var next = message with { DeferredRound = message.DeferredRound + 1, PriorAttempts = message.PriorAttempts + attempts };
+
+        LogDeferred(_logger, message.Channel, message.Purpose, message.MaskedRecipient, resultCode, delay);
+        _ = RequeueAfterAsync(next, delay);
+        return true;
+    }
+
+    private async Task RequeueAfterAsync(OutboundMessage message, TimeSpan delay)
+    {
+        try
+        {
+            await Task.Delay(delay, _stopping.Token).ConfigureAwait(false);
+
+            if (_queue.TryEnqueue(message))
+            {
+                return;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Uygulama kapaniyor; bellek ici kuyruk gibi ertelenen ileti de kaybolur.
+        }
+#pragma warning disable CA1031 // Ertelemenin hatasi dagiticiyi etkilememeli; ileti kayip olarak kaydedilir.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            LogUnexpected(_logger, ex, message.Channel);
+        }
+
+        // Kuyruk dolu veya uygulama kapaniyor: ileti gitmedi, gonderim kaydinda gorunur.
+        LogDeferredLost(_logger, message.Channel, message.Purpose, message.MaskedRecipient);
+        await using var scope = _scopeFactory.CreateAsyncScope();
+        await RecordAsync(scope, message, DeliveryStatus.Failed, DeferredLostResultCode, null, message.PriorAttempts).ConfigureAwait(false);
+    }
+
     private static async Task<SendResult> SendAsync(IServiceProvider services, OutboundMessage message, CancellationToken cancellationToken) =>
         message.Channel == NotificationChannel.Email
             ? await services.GetRequiredService<IEmailSender>()
@@ -230,4 +319,12 @@ public sealed partial class NotificationDispatcher : BackgroundService
 
     [LoggerMessage(EventId = 3607, Level = LogLevel.Information, Message = "Ileti gonderilmedi (bildirim istisnasi): {Channel} {Purpose}, kisi {PersonId} (KR-056).")]
     private static partial void LogExempt(ILogger logger, NotificationChannel channel, NotificationPurpose purpose, long? personId);
+
+    [LoggerMessage(EventId = 3608, Level = LogLevel.Warning,
+        Message = "Ileti gecici hata verdi ({ResultCode}); {Delay} sonra yeniden kuyruga alinacak: {Channel} {Purpose} -> {Recipient}.")]
+    private static partial void LogDeferred(ILogger logger, NotificationChannel channel, NotificationPurpose purpose, string recipient, string? resultCode, TimeSpan delay);
+
+    [LoggerMessage(EventId = 3609, Level = LogLevel.Error,
+        Message = "Ertelenen ileti yeniden kuyruga alinamadi (kuyruk dolu veya uygulama kapaniyor): {Channel} {Purpose} -> {Recipient}.")]
+    private static partial void LogDeferredLost(ILogger logger, NotificationChannel channel, NotificationPurpose purpose, string recipient);
 }

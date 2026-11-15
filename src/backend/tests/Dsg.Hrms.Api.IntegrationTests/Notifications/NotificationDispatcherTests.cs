@@ -245,6 +245,87 @@ public sealed class NotificationDispatcherTests : IAsyncLifetime, IDisposable
         (await SingleDeliveryAsync()).Status.ShouldBe(DeliveryStatus.Sent);
     }
 
+    // ------------------------------------------------------------------ ertelenmis deneme (#422)
+
+    private static OutboundMessage SyncAlertMessage() =>
+        new(NotificationChannel.Email, NotificationPurpose.SyncAlert, 7, "bilgi.islem@duzen.com.tr", "HRMS: Senkronizasyon başarısız",
+            "LOGO personel senkronizasyonu başarısız oldu", new DateTimeOffset(2026, 9, 27, 9, 0, 0, TimeSpan.Zero));
+
+    private async Task<NotificationDelivery?> RunLoopUntilRecordedAsync(OutboundMessage message)
+    {
+        var options = Send;
+        var queue = new InMemoryNotificationDispatch(options);
+        using var dispatcher = new NotificationDispatcher(
+            queue, _provider.GetRequiredService<IServiceScopeFactory>(), options, _clock,
+            _loggerFactory.CreateLogger<NotificationDispatcher>())
+        {
+            RetryDelays = [TimeSpan.FromMilliseconds(5), TimeSpan.FromMilliseconds(5)],
+            DeferredRetryDelays = [TimeSpan.FromMilliseconds(20), TimeSpan.FromMilliseconds(20), TimeSpan.FromMilliseconds(20)],
+        };
+
+        await dispatcher.StartAsync(CancellationToken.None);
+        queue.TryEnqueue(message).ShouldBeTrue();
+
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        NotificationDelivery? delivery = null;
+        while (DateTime.UtcNow < deadline && delivery is null)
+        {
+            await Task.Delay(50);
+            await using var context = new HrmsDbContext(_options);
+            delivery = await context.Set<NotificationDelivery>().SingleOrDefaultAsync();
+        }
+
+        await dispatcher.StopAsync(CancellationToken.None);
+        return delivery;
+    }
+
+    [Fact]
+    public async Task Sync_alert_survives_an_outage_longer_than_the_fast_retries()
+    {
+        // 15.11.2026: LOGO'ya ve SMTP'ye ulasilamayan kesinti 12 saniyeden uzun surdu; uyari
+        // uc denemeden sonra kayboldu. Ag ilk iki ertelenmis turda da kapali, ucuncude acik.
+        var outage = Enumerable.Repeat(SendResult.Transient("network"), 8).ToArray();
+        _email.SendAsync(default!, default!, default!, default).ReturnsForAnyArgs(outage[0], [.. outage[1..], SendResult.Sent("250")]);
+
+        var delivery = await RunLoopUntilRecordedAsync(SyncAlertMessage());
+
+        delivery.ShouldNotBeNull();
+        delivery.Status.ShouldBe(DeliveryStatus.Sent);
+        delivery.Purpose.ShouldBe(NotificationPurpose.SyncAlert);
+        delivery.Attempts.ShouldBe(9);
+        await using var context = new HrmsDbContext(_options);
+        (await context.Set<NotificationDelivery>().CountAsync()).ShouldBe(1);
+        _logs.Entries.ShouldContain(e => e.Level == LogLevel.Warning && e.Message.Contains("yeniden kuyruga"));
+    }
+
+    [Fact]
+    public async Task Sync_alert_is_recorded_as_failed_after_the_last_deferred_round()
+    {
+        _email.SendAsync(default!, default!, default!, default).ReturnsForAnyArgs(SendResult.Transient("network"));
+
+        var delivery = await RunLoopUntilRecordedAsync(SyncAlertMessage());
+
+        // 1 + 3 ertelenmis tur, her turda 3 deneme.
+        delivery.ShouldNotBeNull();
+        delivery.Status.ShouldBe(DeliveryStatus.Failed);
+        delivery.Attempts.ShouldBe(12);
+        delivery.ResultCode.ShouldBe("network");
+    }
+
+    [Fact]
+    public async Task Codes_are_not_deferred()
+    {
+        // SYG-KMLK-079: dakikalar sonra gelen kod ise yaramaz; uc denemeden sonra kayit yazilir.
+        _email.SendAsync(default!, default!, default!, default).ReturnsForAnyArgs(SendResult.Transient("network"));
+
+        var delivery = await RunLoopUntilRecordedAsync(EmailMessage());
+
+        delivery.ShouldNotBeNull();
+        delivery.Status.ShouldBe(DeliveryStatus.Failed);
+        delivery.Attempts.ShouldBe(3);
+        _logs.Entries.ShouldNotContain(e => e.Message.Contains("yeniden kuyruga"));
+    }
+
     // ------------------------------------------------------------------ bildirim istisnasi (SYG-KMLK-062, KR-056)
 
     [Fact]

@@ -38,6 +38,15 @@ public sealed record OutboundMessage(
     public string MaskedRecipient =>
         (Channel == NotificationChannel.Email ? Mask.Email(Recipient) : Mask.Phone(Recipient)) ?? string.Empty;
 
+    /// <summary>
+    /// Ertelenmis yeniden denemenin sirasi; ilk gonderimde 0. Yalnizca islemsel olmayan iletiler
+    /// ertelenir (dagitici, #422).
+    /// </summary>
+    public int DeferredRound { get; init; }
+
+    /// <summary>Onceki turlarda yapilan gonderim denemesi sayisi; gonderim kaydina toplam yazilir.</summary>
+    public int PriorAttempts { get; init; }
+
     /// <inheritdoc />
     /// <remarks>
     /// Kayit turunun varsayilan <c>ToString</c> ciktisi tum alanlari yazar; bir gunluk

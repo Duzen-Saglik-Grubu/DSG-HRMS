@@ -1,7 +1,7 @@
 # UAT Ortamı — Kurulum ve Dağıtım Runbook'u
 
 **Belge kimliği:** TEC.10-RB-001
-**Son güncelleme:** 2026-11-15
+**Son güncelleme:** 2026-11-16
 **İlgili süreçler:** TEC.10 (Geçiş), MAN.5 (Konfigürasyon Yönetimi)
 **İlgili kararlar:** `KR-024`, `KR-038`, `KR-065`, `KR-097`
 
@@ -337,7 +337,7 @@ kayıt yazılmaz:
 |---|---|
 | Durum | `docker ps` · `docker compose -f compose.uat.yml --env-file /opt/dsg-hrms/secrets/.env.uat ps` |
 | Günlükler | `docker compose -f compose.uat.yml --env-file /opt/dsg-hrms/secrets/.env.uat logs -f api` |
-| Yeniden başlat | `docker compose -f compose.uat.yml --env-file /opt/dsg-hrms/secrets/.env.uat restart` |
+| Ortam dosyası değişikliğini uygula | `docker compose -f compose.uat.yml --env-file /opt/dsg-hrms/secrets/.env.uat up -d` — yapılandırması değişen kapsayıcıyı yeniden oluşturur. **`restart` kullanılmaz:** kapsayıcıyı yeniden oluşturmaz, ortam dosyasındaki değişiklik uygulanmaz (#423; belge tutarlılığı denetimi kural 7) |
 | Durdur | `docker compose -f compose.uat.yml --env-file /opt/dsg-hrms/secrets/.env.uat down` |
 | **Veriyi de sil** | `... down -v` — **UAT verisi gider**, İK'ya haber verilmeden yapılmaz |
 
@@ -369,14 +369,14 @@ değişmez; onları **Yeniden şifrele** işi taşır. İşi yalnızca Sistem Y�
    echo "PERSONAL_DATA_KEY_K2=$(openssl rand -base64 32)" >> /opt/dsg-hrms/secrets/.env.uat
    ```
 
-2. Yığını yeniden başlatın (§5, "Yeniden başlat"). Yeni yazımlar artık yeni anahtarla yapılır.
+2. Değişikliği uygulayın (§5, "Ortam dosyası değişikliğini uygula"). Yeni yazımlar artık yeni anahtarla yapılır.
 3. Sistem Yöneticisi olarak **Sistem → Parametreler → Özel nitelikli veri şifrelemesi**
    bölümünde **Yeniden şifrele**'ye basın. Sonuçta "Eski anahtarla kalan: 0" görülmelidir.
    Çözülemeyen kayıt varsa eski anahtar **çıkarılmaz**; kan grubu bir sonraki senkronizasyonda
    LOGO'dan güncel anahtarla yeniden yazılır (ADR-0020 §3 anahtar kaybı yolu), sonra iş
    yeniden çalıştırılır.
 4. Bölümde eski anahtarın kayıt sayısı 0 iken eski yuvayı sır dosyasında **boşaltın**
-   (`PERSONAL_DATA_KEY_K1=`) ve yığını yeniden başlatın. Eski değer dosyada tutulmaz (BK-12).
+   (`PERSONAL_DATA_KEY_K1=`) ve değişikliği uygulayın (§5). Eski değer dosyada tutulmaz (BK-12).
    **Önce:** `/opt/dsg-hrms/yedek-*.sql.gz` kopyası varsa yuva, kopya silinene kadar boşaltılmaz;
    kopyadaki değerler eski anahtarla şifrelidir ve geri dönüşte gerekir (§3.6, `KR-144`).
 5. İş, denetim kayıtlarında "Özel nitelikli veri yeniden şifrelendi" güvenlik olayı olarak görünür.
@@ -605,6 +605,18 @@ kod gönderir ve UAT'de **kullanılmaz**.
 | `LogOnly` (varsayılan) | Hiçbir ileti gitmez; gönderim kaydı `Suppressed` yazılır |
 | `AllowList` | Kabul testleri: `NOTIFICATIONS_ALLOWED_RECIPIENTS` yalnızca test yapanların kurumsal e-posta ve `5XXXXXXXXX` telefonları (virgülle) |
 
+**İzin listesi değişince (#423).** Uygulama ortam dosyasını kapsayıcı oluşturulurken okur.
+Dosyayı düzenlemek yetmez:
+
+1. Adresi `.env.uat`'taki `NOTIFICATIONS_ALLOWED_RECIPIENTS`'e ekleyin (değer ekrana yazılmaz).
+2. Değişikliği uygulayın (§5, "Ortam dosyası değişikliğini uygula").
+3. `/health/notifications` yanıtında `correction-notice-recipient` `Healthy` olmalıdır (§10.3).
+   `Degraded` ise `PRM-PRS-02`'deki İK adresi çalışan uygulamanın izin listesinde değildir ve
+   "İK'ya bildir" e-postası `Suppressed / AllowList` kaydedilir.
+
+15.11.2026'da liste dosyada güncellendi ama kapsayıcı 13.11'den beri çalışıyordu; İK'ya
+e-posta gitmedi (Bilgi İşlem provası PKS-07).
+
 ### 10.3 Doğrulama
 
 ```bash
@@ -612,12 +624,14 @@ curl -s https://insankaynaklaritest.duzen.com.tr/health/notifications
 ```
 
 Uç **hiçbir ileti göndermez**: SMTP'de oturum açıp kimlik doğrular, NetGSM'de bakiye ve
-gönderici adını sorgular. Sonuç 5 dakika önbellekte tutulur.
+gönderici adını sorgular. Sonuç 5 dakika önbellekte tutulur. `correction-notice-recipient`
+denetimi `PRM-PRS-02` adresinin çalışan uygulamanın gönderim kipine göre gönderilebilir olup
+olmadığını söyler; adres yanıta yazılmaz (#423).
 
 | Durum | Anlamı |
 |---|---|
 | `Healthy` | Kimlik doğrulaması başarılı; ya da kanal bilinçli olarak tanımlı değil |
-| `Degraded` | Sunucuya ulaşılamadı |
+| `Degraded` | Sunucuya ulaşılamadı; ya da `PRM-PRS-02` adresi izin listesinde değil |
 | `Unhealthy` | Parola, kullanıcı, gönderici adı veya **sunucu sertifikası** hatalı; hiç kimse kod alamaz |
 
 Gönderim kayıtları `notification.delivery` tablosundadır; içerik tutulmaz, alıcı maskelidir.
@@ -792,3 +806,4 @@ curl -sI https://insankaynaklaritest.duzen.com.tr/health/live | grep -i "^date";
 | 2026-11-10 | 1.14 | §11.2: İK rolünün betikle atanması (T4'e kadar), gizlilik taahhüdü onayı ve denetim izi (#383) | Bilgi İşlem |
 | 2026-11-14 | 1.15 | §3.0: `main` atası ve sır dizini koşulları; §3.5: kayıtta A6 sonucu; §4: A6 her kurulumda betikle (#391) | Bilgi İşlem |
 | 2026-11-15 | 1.16 | §3.6 geri dönüş: `rollback-uat.sh`, şema değişen kurulumda otomatik kopya, 7 gün kuralı, şifreli veri; §3.6.1 sınama; §5.1 adım 4 kopya varken eski yuva boşaltılmaz (`KR-144`, #394) | Bilgi İşlem |
+| 2026-11-16 | 1.17 | §5: "Yeniden başlat" (`restart`) yerine "Ortam dosyası değişikliğini uygula" (`up -d`); §5.1 adım 2 ve 4 buna bağlandı; §10.2 izin listesi değişikliği yordamı; §10.3 `correction-notice-recipient` (#423) | Bilgi İşlem |
