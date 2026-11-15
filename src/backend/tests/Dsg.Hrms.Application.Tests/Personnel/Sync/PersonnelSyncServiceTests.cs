@@ -99,6 +99,25 @@ public sealed class PersonnelSyncServiceTests
         await _source.DidNotReceiveWithAnyArgs().GetAllAsync(default);
     }
 
+    /// <summary>
+    /// SYG-KMLK-012, SYG-PERS-011 (#415): sema her calismadan once, okumadan once denetlenir;
+    /// ayri bir gunluk is yoktur. Periyot PRM-ENT-07'dedir.
+    /// </summary>
+    [Theory]
+    [InlineData(SyncTrigger.Scheduled)]
+    [InlineData(SyncTrigger.Manual)]
+    public async Task Schema_is_checked_before_reading_on_every_run(SyncTrigger trigger)
+    {
+        await CreateService().RunAsync(trigger, CancellationToken.None);
+
+        Received.InOrder(() =>
+        {
+            _source.VerifySchemaAsync(Arg.Any<CancellationToken>());
+            _source.GetAllAsync(Arg.Any<CancellationToken>());
+        });
+        await _source.Received(1).VerifySchemaAsync(Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task Every_finished_run_is_handed_to_alerts_after_it_is_saved()
     {

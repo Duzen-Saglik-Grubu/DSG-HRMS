@@ -263,7 +263,7 @@ Karar, bu raporu getiren PR'ın Doğuş Uçanok tarafından onaylanmasıyla kayd
 |---|---|---|---|
 | 1 | SYG-PERS-065'in karşılaştırması kabul oturumunda yapılır | Sonuç §4.4'e ve kabul formuna yazılmadan T1 kabul edilmiş sayılmaz | #398 (kabul planı) |
 | 2 | Üretimde rol üyeleri yeniden atanır | 065 karşılaştırması üretim geçişinde yinelenmeli | TEC.10 geçiş planı (T1 kabulünden sonra) |
-| 3 | SYG-PERS-011 ve SYG-KMLK-012 şema denetimini "üretimde günde bir kez" diye tanımlıyor. Kod denetimi **her senkronizasyon çalışmasından önce**, yani 15 dakikada bir yapıyor (`PersonnelSyncService`); ADR-0003 de her çalışmadan önce yetki denetimini anlatır | Davranış PG-PERS-08'i ("günlük olarak denetlenir") fazlasıyla karşılar ve testler geçer; yalnızca SYG metni koddan farklı. Metin "en az günde bir kez; uygulamada her çalışmadan önce" olarak netleştirilmeli | Ayrı SYG değişiklik talebi (Bilgi İşlem onayı yeter) |
+| 3 | ~~SYG-PERS-011 ve SYG-KMLK-012 şema denetimini "üretimde günde bir kez" diye tanımlıyor. Kod denetimi **her senkronizasyon çalışmasından önce**, yani 15 dakikada bir yapıyor (`PersonnelSyncService`); ADR-0003 de her çalışmadan önce yetki denetimini anlatır | Davranış PG-PERS-08'i ("günlük olarak denetlenir") fazlasıyla karşılar ve testler geçer; yalnızca SYG metni koddan farklı. Metin "en az günde bir kez; uygulamada her çalışmadan önce" olarak netleştirilmeli~~ | **Kapandı (1.1):** iki SYG kodla aynı yazıldı, periyot `PRM-ENT-07`; zamanlanmış ve elle tetiklenen çalışma için test eklendi | #415 |
 | 4 | Rapor `18b7611`'i kapsar, kabul adayını değil | `v0.3.0-rc.1` için güncellenir; G2 yeniden kaydedilir | #399 |
 | 5 | ADR-0011 §6 kapı listesi bayat | G2 tablosu kapıları CI'daki hâliyle saydı (§5) | #413 |
 | 6 | KPÖ ölçümü TLS'siz ve ağ gecikmesiz yapıldı | Pay ≥ 8 kat; kurum ağındaki tarayıcı birkaç on milisaniye ekler | Performans raporu §3.3 |
@@ -285,7 +285,7 @@ Karar, bu raporu getiren PR'ın Doğuş Uçanok tarafından onaylanmasıyla kayd
 | SYG-PERS-008 | "Senkronizasyon durumu" ekranı son çalışmaları sayfalı listeler: başlangıç ve bitiş… | Test | `PersonnelSyncRunsApiTests`, `PersonnelWriteBoundaryTests`, `SyncRunsPage.test.tsx` | ✅ Geçti |
 | SYG-PERS-009 | `personnel.sync.create` izni olan kullanıcı ekrandaki düğmeyle senkronizasyonu… | Test | `AccessControlApiTests`, `PersonnelSyncRunsApiTests`, `SyncRunsPage.test.tsx` | ✅ Geçti |
 | SYG-PERS-010 | Personel listesinde ve kişi kartında "Son senkronizasyon" olarak son başarılı… | Test | `PersonCardPage.test.tsx`, `PersonListPage.test.tsx`, `PersonnelSyncStoreTests`, `SyncFreshness.test.tsx` +1 | ✅ Geçti |
-| SYG-PERS-011 | Şema denetimi T1'in okuduğu beş tabloyu kapsar: `LH_001_FAMILY`, `LH_001_PERIDINF`… | Test | `LogoFieldScopeTests` | ✅ Geçti — kod şemayı her çalışmadan önce denetliyor; metindeki "günde bir kez" ile fark §6 madde 3 |
+| SYG-PERS-011 | Şema denetimi T1'in okuduğu beş tabloyu kapsar: `LH_001_FAMILY`, `LH_001_PERIDINF`… | Test | `LogoFieldScopeTests` | ✅ Geçti — her senkronizasyon çalışmasından önce; metin #415 ile kodla aynı (§6 madde 3) |
 | SYG-PERS-012 | Şema sapması bulunduğunda veya senkronizasyon başarısız olduğunda, parametrede tanımlı… | Test | `NotificationBell.test.tsx`, `PersonnelSyncAlertsTests`, `PersonnelSyncServiceTests`, `PersonnelSyncStoreTests` | ✅ Geçti — #344 metniyle (e-posta da gider) |
 | SYG-PERS-013 | Bir senkronizasyon çalışmasında önce kişi ve istihdam adımı tamamlanır ve kaydedilir… | Test | `PersonnelSyncStoreTests` | ✅ Geçti |
 | SYG-PERS-014 | Fotoğraf yalnızca LOGO'daki özeti (HASHBYTES('SHA2_256', CAST(LDATA AS… | Test | `LogoFieldScopeTests`, `LogoReadOnlyAccessTests`, `PersonnelPhotoSynchronizerTests`, `PersonnelSyncStoreTests` +1 | ✅ Geçti |
@@ -360,3 +360,4 @@ Karar, bu raporu getiren PR'ın Doğuş Uçanok tarafından onaylanmasıyla kayd
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-11-15 | 1.0 | İlk sürüm: T1 doğrulama raporu ve G2 kapı kaydı, `main` @ `18b7611` (#397) | Bilgi İşlem |
+| 2026-11-15 | 1.1 | §6 madde 3 kapandı: SYG-PERS-011 ve SYG-KMLK-012 metni (#415) | Bilgi İşlem |

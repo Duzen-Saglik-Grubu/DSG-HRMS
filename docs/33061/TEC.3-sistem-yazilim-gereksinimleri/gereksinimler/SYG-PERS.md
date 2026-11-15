@@ -38,7 +38,7 @@ CI'da uyarıdır; T1 kabulünde bütün maddeler kanıtlı olmalıdır (#272).
 | Doğrulama — Test | 74 |
 | Doğrulama — İnceleme | 1 |
 | Doğrulama — Analiz | 4 |
-| Parametreye bağlı | 7 |
+| Parametreye bağlı | 8 |
 | Kritik performans ölçütü | 5 |
 
 ---
@@ -270,7 +270,7 @@ dayanıklılık) · Kısıt (tasarım ve gerçekleştirme kısıtı).
 | **SYG-PERS-008** | "Senkronizasyon durumu" ekranı son çalışmaları sayfalı listeler: başlangıç ve bitiş zamanı, süre, sonuç (başarılı / kısmen / başarısız), okunan, eklenen, güncellenen, pasifleşen ve uyarı üretilen kayıt sayıları. Ekran `personnel.sync.view` izniyle açılır. | İşlevsel | PG-PERS-05, PG-PERS-06 | Test | — |
 | **SYG-PERS-009** | `personnel.sync.create` izni olan kullanıcı ekrandaki düğmeyle senkronizasyonu başlatır. Çalışma sürerken ikinci başlatma reddedilir ve ekranda "çalışıyor" görünür. Çalışma bitince sonucu ekrandaki listede görünür. T3'teki `identity.sync.*` izinleri `personnel.sync.*`'a taşınır. | İşlevsel | PG-PERS-05 | Test | — |
 | **SYG-PERS-010** | Personel listesinde ve kişi kartında "Son senkronizasyon" olarak son **başarılı** çalışmanın bitiş zamanı (gün ve saat) gösterilir. Son çalışma başarısızsa yanında bir uyarı işareti görünür. | İşlevsel | PG-PERS-07 | Test | — |
-| **SYG-PERS-011** | Şema denetimi T1'in okuduğu beş tabloyu kapsar: `LH_001_FAMILY`, `LH_001_PERIDINF`, `LH_001_TYPEDEF`, `L_CAPIDIV`, `L_CAPIDEPT`. Denetim CI'da ve üretimde günde bir kez çalışır; beklenen bir kolon yoksa veya türü değiştiyse senkronizasyon başlamaz ve hata kaydedilir (SYG-KMLK-012'nin genişlemesi). | İşlevsel olmayan | PG-PERS-08 | Test | — |
+| **SYG-PERS-011** | Şema denetimi T1'in okuduğu beş tabloyu kapsar: `LH_001_FAMILY`, `LH_001_PERIDINF`, `LH_001_TYPEDEF`, `L_CAPIDIV`, `L_CAPIDEPT`. Denetim CI'da ve üretimde her senkronizasyon çalışmasından önce çalışır (periyot `PRM-ENT-07`, varsayılan 15 dakika; #415); beklenen bir kolon yoksa veya türü değiştiyse senkronizasyon başlamaz ve hata kaydedilir (SYG-KMLK-012'nin genişlemesi). | İşlevsel olmayan | PG-PERS-08 | Test | PRM-ENT-07 |
 | **SYG-PERS-012** | Şema sapması bulunduğunda veya senkronizasyon başarısız olduğunda, parametrede tanımlı roldeki her aktif kullanıcıya uygulama içi bildirim yazılır; kullanıcının LOGO'daki kurumsal adresi varsa e-posta da gönderilir. E-postada kişisel veri yoktur; neden ve senkronizasyon ekranına bağlantı bulunur. Aynı sorun için açık (okunmamış) bildirim varken ne bildirim ne e-posta yazılır. Bu, T3'te Y1'e bırakılan bildirimi T1'in bildirim çekirdeğiyle karşılar (AN-06; #344, `KR-133`, `KR-134`). | İşlevsel | PG-PERS-08 | Test | PRM-BLD-01 |
 | **SYG-PERS-013** | Bir senkronizasyon çalışmasında önce kişi ve istihdam adımı tamamlanır ve kaydedilir; T1'in ek alanları ve fotoğraflar sonra işlenir. Sonraki adımlarda oluşan hata ilk adımı geri almaz; çalışma "kısmen" olarak kaydedilir. Böylece hesabın istihdam bitince kapanma süresi (SYG-KMLK-078) fotoğraf işinden etkilenmez (AN-07). | İşlevsel olmayan | PG-PERS-41 | Test | — |
 | **SYG-PERS-014** | Fotoğraf yalnızca LOGO'daki özeti (`HASHBYTES('SHA2_256', CAST(LDATA AS varbinary(max)))`) değiştiyse okunur; özeti değişmeyen fotoğraf ikinci çalışmada aktarılmaz. Okunan görüntü en fazla 400 piksele küçültülür ve JPEG olarak saklanır; orijinal saklanmaz. LOGO'da silinen fotoğraf HRMS'ten de kaldırılır. | İşlevsel | PG-PERS-23, PG-PERS-41 | Test | — |
@@ -608,3 +608,4 @@ madde `İptal` notuyla kalır.
 | 2026-11-14 | 0.27 | Başlıktaki "Kaynak" satırı: PG değişiklik talepleri #270, #284, #333, #355 (T1 geliştirme sonu denetimi TEC.2-8; #392) | Bilgi İşlem |
 | 2026-11-14 | 0.28 | §5: KPÖ kimliklerinin toplantı taslağından farklı olduğu notu; §6: AN-30 (KPÖ seti taslaktan ayrıldı) ve AN-19…AN-30 için paydaşa geri bildirim kararı (T1 geliştirme sonu denetimi TEC.3-9, TEC.3-10; #392) | Bilgi İşlem |
 | 2026-11-15 | 0.29 | §2.3 ve §7 SMTP satırları: senkronizasyon uyarısı e-postası da (#344 SYG-PERS-012'yi değiştirmişti; bu iki satır güncellenmemişti). Gereksinim değişmedi (T1 entegrasyon raporu, #397) | Bilgi İşlem |
+| 2026-11-15 | 0.30 | SYG-PERS-011: şema denetimi her senkronizasyon çalışmasından önce (periyot `PRM-ENT-07`); davranış değişmedi (değişiklik talebi #415, T1 doğrulama raporu §6 madde 3); §1 parametreye bağlı sayısı +1 | Bilgi İşlem |
