@@ -1,7 +1,9 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/shared/api/problemDetails';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { permissions } from '@/shared/auth/permissions';
 import { renderWithProviders } from '@/test/render';
 import { setSession } from '@/test/session';
@@ -181,6 +183,40 @@ describe('ReferenceDataPage', () => {
 
     expect(deactivate).toHaveBeenCalledWith('relationship-Y001');
     expect(await screen.findByText('“Eşi” pasife alındı.')).toBeInTheDocument();
+  });
+
+  it('ad degisince kart, liste ve tarihce de yenilenir', async () => {
+    // #419: kart ve liste yenilenmedigi icin yeni unvan bir dakika gorunmuyordu (#357 ile ayni sinif).
+    vi.spyOn(referenceApi, 'rename').mockResolvedValue();
+    const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+    const user = userEvent.setup();
+    renderWithProviders(<ReferenceDataPage />);
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Birim Operatörü tanımının adını değiştir' }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Tanımın adını değiştir' });
+    const name = within(dialog).getByRole('textbox', { name: /^Ad/ });
+    await user.clear(name);
+    await user.type(name, 'Birim Sorumlusu');
+    await user.click(within(dialog).getByRole('button', { name: 'Kaydet' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    const invalidated = invalidate.mock.calls.map(([filters]) => filters?.queryKey ?? []);
+    const covers = (key: readonly unknown[]) =>
+      invalidated.some((prefix) => prefix.every((part, i) => part === key[i]));
+    for (const key of [
+      queryKeys.personnel.card('p1'),
+      queryKeys.personnel.me,
+      queryKeys.personnel.list('status=active'),
+      queryKeys.personnel.history('p1', '00001', null),
+      queryKeys.personnel.filterOptions,
+      queryKeys.personnel.emergencyRelationships,
+      queryKeys.personnel.dutyOptions,
+      queryKeys.personnel.quality('missingTitle', 1, 20),
+    ]) {
+      expect(covers(key), key.join('/')).toBe(true);
+    }
   });
 
   it('kan grubu sistem tanimidir; degistirme dugmesi yoktur', async () => {

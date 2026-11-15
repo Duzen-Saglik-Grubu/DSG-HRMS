@@ -149,9 +149,10 @@ public sealed class PersonListApiTests : IClassFixture<Identity.RegistrationApiF
     public async Task Terminated_person_disappears_from_list_and_card_after_the_visibility_period()
     {
         // SYG-PERS-028 (PG-PERS-38, KR-114, KR-126): bos parametre suresizdir; sure son cikistan baslar.
+        // PG-PERS-38 kabul kriteri: parametre bosken 10 yildan ONCE ayrilan kayit gorunur (#420).
         await _fixture.WithDbAsync(async context =>
         {
-            await SetTerminationAsync(context, "00004", Today.AddYears(-3));
+            await SetTerminationAsync(context, "00004", Today.AddYears(-12));
             return await context.SaveChangesAsync();
         });
         var (client, token) = await HrAsync();
@@ -159,13 +160,14 @@ public sealed class PersonListApiTests : IClassFixture<Identity.RegistrationApiF
         {
             var person4 = await PersonIdAsync(4);
             Codes(await ListAsync(client, token, "?status=terminated")).ShouldBe(["00004"]);
+            (await SendAsync(client, $"{Persons}/{person4}", token)).Status.ShouldBe(HttpStatusCode.OK);
 
-            await SetParameterAsync(ParameterCatalog.TerminatedVisibilityYears, "2");
+            await SetParameterAsync(ParameterCatalog.TerminatedVisibilityYears, "10");
 
             (await ListAsync(client, token, "?status=all")).GetProperty("totalCount").GetInt32().ShouldBe(4);
             (await SendAsync(client, $"{Persons}/{person4}", token)).Status.ShouldBe(HttpStatusCode.NotFound);
 
-            await SetParameterAsync(ParameterCatalog.TerminatedVisibilityYears, "5");
+            await SetParameterAsync(ParameterCatalog.TerminatedVisibilityYears, "15");
             (await SendAsync(client, $"{Persons}/{person4}", token)).Status.ShouldBe(HttpStatusCode.OK);
         }
     }
@@ -248,7 +250,9 @@ public sealed class PersonListApiTests : IClassFixture<Identity.RegistrationApiF
     private static async Task SetTerminationAsync(HrmsDbContext context, string registryCode, DateOnly termination)
     {
         var employment = await context.Set<Employment>().Include(e => e.Person).Include(e => e.Company).SingleAsync(e => e.RegistryCode == registryCode);
-        employment.Apply(employment.Person, employment.Company, new EmploymentDetails(employment.HireDate, termination, employment.LogoRef), Today);
+        // Cikis, sentetik ise giristen onceyse giris bir yil oncesine cekilir (ck_employment_termination_after_hire).
+        var hire = employment.HireDate < termination ? employment.HireDate : termination.AddYears(-1);
+        employment.Apply(employment.Person, employment.Company, new EmploymentDetails(hire, termination, employment.LogoRef), Today);
     }
 
     private static async Task<JsonElement> ListAsync(HttpClient client, string token, string query)
