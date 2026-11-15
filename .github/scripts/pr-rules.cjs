@@ -178,9 +178,30 @@ function needsReviewNote(files) {
   return reviewableLines(files) > SIZE_LIMIT;
 }
 
+// --- Ekran degisikliginde yerel deneme (#395) ---
+// T1'deki 5 urun hatasinin 4'u CI'dan gecti ve yerel ortamda gercek veriyle denenince bulundu
+// (#306, #315, #338, #357); ucu test verisinin, ikisi testin yalnizca varligi sinamasinin
+// sonucuydu. On yuz kaynagini degistiren PR'da DoD'daki yerel deneme maddesi ISARETLI olmalidir;
+// ustu cizilip gecilemez. Testler ve uretilen API tipleri kapsam disidir.
+const SCREEN_SOURCE = /^src\/frontend\/dsg-hrms-web\/src\//;
+const NOT_SCREEN = /(\/__tests__\/|\.test\.tsx?$|\/src\/test\/|\/shared\/api\/generated\/)/;
+const LOCAL_TRIAL_ITEM = /yerel ortamda gerçek veriyle denendi/i;
+
+function changesScreens(files) {
+  return (files || []).some((f) => SCREEN_SOURCE.test(f.filename) && !NOT_SCREEN.test(f.filename));
+}
+
+function localTrialMissing(files, prBody) {
+  if (!changesScreens(files)) return false;
+  const item = lf(prBody || '').split('\n').find((l) => LOCAL_TRIAL_ITEM.test(l));
+  return !(item && /^\s*-\s*\[[xX]\]/.test(item));
+}
+
 module.exports = {
   SIZE_LIMIT,
   missingMandatoryDod,
+  changesScreens,
+  localTrialMissing,
   reviewableLines,
   hasSizeJustification,
   needsSizeJustification,

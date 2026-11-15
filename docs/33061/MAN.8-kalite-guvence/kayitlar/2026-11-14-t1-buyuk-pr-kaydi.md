@@ -47,7 +47,7 @@ Uygunsuz 86 PR'ın hepsi CI'dan ve incelemeden geçti; CI şablon yapısını de
 - **Geriye dönük düzeltme yapılmaz.** Birleşmiş PR gövdeleri değiştirilmez: gövde, birleştirme anındaki kanıttır. Bu kayıt, eksikliği ve kapsamını gösterir.
 - **Önlem (#390):**
   - Boyut gerekçesi kendi paragrafı olmalı; şablon metni gerekçe sayılmaz.
-  - PR gövdesi şablonla karşılaştırılır: başlıklar, 26 maddenin tam metni, gerekçeler, izlenebilirlik tablosu.
+  - PR gövdesi şablonla karşılaştırılır: başlıklar, şablondaki bütün maddelerin tam metni (14.11.2026'da 26; 15.11.2026'da yerel deneme maddesiyle 27, #395), gerekçeler, izlenebilirlik tablosu.
   - Büyük PR'ın onayında `İncelenen:` satırı `main`'de denetlenir (`KR-140`).
   - Kuralların hepsi şablonun boş hâliyle de sınanır.
 
@@ -56,3 +56,4 @@ Uygunsuz 86 PR'ın hepsi CI'dan ve incelemeden geçti; CI şablon yapısını de
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-11-14 | 1.0 | İlk kayıt (#390) | Bilgi İşlem |
+| 2026-11-15 | 1.1 | Madde sayısı notu: şablon 27 maddeye çıktı (#395) | Bilgi İşlem |

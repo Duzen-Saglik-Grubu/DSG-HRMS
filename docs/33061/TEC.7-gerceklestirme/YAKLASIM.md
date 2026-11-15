@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.7-YAK
 **Süreç:** TEC.7 — Gerçekleştirme
-**Son güncelleme:** 2026-10-15
+**Son güncelleme:** 2026-11-15
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir. Ayrıca `PA 2.1` için hedef, plan, sorumluluk ve kaynaklar (§1–§4).
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -45,7 +45,7 @@ gerçekleştirmeyle aynı PR'da yazılır, ama kanıt olarak TEC.9'a aittir.
 | 4. Kod ve test | Kodlama kuralları §2.2; testler aynı PR'da; kodda ve testte gereksinim kimliği anılır (ör. `(SYG-KMLK-060)`) | Derleme, test, kapsam, mimari testi |
 | 5. PR | Başlık Conventional Commits; şablon doldurulur (Ne / Neden / Nasıl doğrulandı / Tamamlanma Tanımı); `Closes` veya `Refs`; milestone | CI: başlık, issue bağı, milestone, izlenebilirlik |
 | 6. Belgeler | Matris "Gerçekleştirme" ve "Doğrulama" sütunları, karar defteri, gerekiyorsa ADR aynı PR'da | CI: SYG ↔ test bağı |
-| 7. İnceleme | Onay, birleştirmeden önce PR'a "İnceledim ve onaylıyorum." yorumu olarak yazılır; yalnızca inceleyen yazar (`KR-096`) | `branch-protection-check.yml` `main`'de arar |
+| 7. İnceleme | Ekran değişikliği onaydan önce yerel ortamda gerçek veriyle denenir; neyin denendiği PR'ın "Nasıl doğrulandı?" bölümüne yazılır (#395: T1'deki 5 ürün hatasının 4'ü CI'dan geçip bu denemede bulundu). Onay, birleştirmeden önce PR'a "İnceledim ve onaylıyorum." yorumu olarak yazılır; yalnızca inceleyen yazar (`KR-096`) | PR denetimi: ön yüz kaynağı değişen PR'da tamamlanma tanımındaki yerel deneme maddesi işaretli olmalı (#395). `branch-protection-check.yml` onayı `main`'de arar |
 | 8. Birleştirme | Squash merge; dal silinir; issue kapanır | — |
 
 `main` kırmızıysa yeni özellik birleştirilmez; düzeltme ayrı PR'da yapılır ve
@@ -163,3 +163,4 @@ değiştiren bir değişiklikte gözden geçirilir.
 | 2026-10-05 | 1.1 | §8 madde 1 kapandı: ADR-0016 (#171) | Bilgi İşlem |
 | 2026-10-14 | 1.2 | §2.3 ve §6 (c): etiket listesi `v0.2.0`'a kadar güncellendi (#214) | Bilgi İşlem |
 | 2026-10-15 | 1.3 | §4: matrisin "Gerçekleştirme" sütunu PR numarası, kod ve test bağı CI'da; §7: açık nokta 2–5 kapandı (`KR-111`, #217) | Bilgi İşlem |
+| 2026-11-15 | 1.4 | §2.1 adım 7: ekran değişikliğinde onaydan önce yerel deneme ve CI denetimi (#395; T1 denetimi TEC.7-12) | Bilgi İşlem |
