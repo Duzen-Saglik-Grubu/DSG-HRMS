@@ -4,7 +4,7 @@
 **Süreç:** TEC.3 — Sistem/Yazılım Gereksinimlerinin Tanımlanması
 **Modül:** T3 Kimlik Yönetimi
 **Kaynak:** `TEC.2/paydas-gereksinimleri/PG-KMLK.md` (23.09.2026'da İK onaylı, 56 gereksinim)
-**Son güncelleme:** 2026-10-20
+**Son güncelleme:** 2026-11-15
 **Sahibi:** Bilgi İşlem
 **Onay durumu:** Bilgi İşlem (RACI TEC.3 A); baseline `v0.2.0` (13.10.2026, `KR-105`); değişiklikler PR onayıyla (`KR-096`). İlk sürüm (PR #65) onay yorumu kuralından önce birleşti; onayı geriye dönük onay kaydındadır (MAN.8 `kayitlar/2026-10-04-pr-onay-kaydi.md`).
 
@@ -41,7 +41,7 @@ matrisinin §5 sütunu, §4 ile aynı eşlemeyi göstermelidir.
 | Doğrulama — Gösterim | 3 |
 | Doğrulama — İnceleme | 2 |
 | Doğrulama — Analiz | 3 |
-| Parametreye bağlı | 32 |
+| Parametreye bağlı | 33 |
 | Kritik performans ölçütü | 6 |
 
 ---
@@ -279,7 +279,7 @@ dayanıklılık) · Kısıt (tasarım ve gerçekleştirme kısıtı).
 | **SYG-KMLK-009** | E-posta ve telefon senkronizasyonda normalleştirilir. E-posta: baştaki ve sondaki boşluklar ile satır sonu karakterleri kaldırılır, küçük harfe çevrilir. Telefon: boşluk, CR/LF ve sekme karakterleri kaldırılır, baştaki `0` veya `90` atılır; sonuç 10 hane değilse veya `5` ile başlamıyorsa **geçersiz** sayılır ve uyarı üretilir. | İşlevsel | REQ-KMLK-008, REQ-KMLK-010 | Test | — |
 | **SYG-KMLK-010** | Senkronizasyon hatası sessiz kalmaz: hata kaydedilir, çalışma kaydı "başarısız" olarak işaretlenir ve sistem sağlığı uç noktası bunu gösterir. Sistem yöneticisi rolüne bildirim, Y1 Bildirim Merkezi devreye girdiğinde eklenir. | İşlevsel olmayan | REQ-KMLK-040 | Test | PRM-BLD-01 |
 | **SYG-KMLK-011** | LOGO erişilemez olduğunda sistem **çalışmaya devam eder**; üyelik eşleştirmesi ve hesap işlemleri son başarılı anlık görüntüye göre yapılır. | İşlevsel olmayan | REQ-KMLK-003 | Test | — |
-| **SYG-KMLK-012** | Beklenen LOGO tablo, kolon ve veri tiplerinin varlığı (şema sapması) CI'da entegrasyon testi olarak ve üretimde günde bir kez denetlenir; sapma bulunduğunda senkronizasyon başlamaz ve hata kaydedilir. | İşlevsel olmayan | REQ-KMLK-003 | Test | — |
+| **SYG-KMLK-012** | Beklenen LOGO tablo, kolon ve veri tiplerinin varlığı (şema sapması) CI'da entegrasyon testi olarak ve üretimde **her senkronizasyon çalışmasından önce** (zamanlanmış ve elle tetiklenen) denetlenir; çalışma periyodu `PRM-ENT-07` parametresindedir (varsayılan 15 dakika, 5–120). Sapma bulunduğunda senkronizasyon başlamaz ve hata kaydedilir (#415). | İşlevsel olmayan | REQ-KMLK-003 | Test | PRM-ENT-07 |
 
 ### 4.2 Üyelik
 
@@ -595,3 +595,4 @@ madde `İptal` notuyla kalır.
 | 2026-10-14 | 1.8 | AN-16: KVKK saklama süresi kararı, 10 yıl (`KR-109`, #215) | Bilgi İşlem |
 | 2026-10-15 | 1.9 | Başlığa onay durumu satırı: onaylayan Bilgi İşlem, baseline `v0.2.0`, değişiklik PR onayıyla (TEC.3 YAKLAŞIM §4, `KR-111`, #217) | Bilgi İşlem |
 | 2026-10-20 | 1.10 | §2.2 öğe tablosu genişletildi (dört öğe, katmanlı konumlar, SYG aralıkları); §2.5 SYG → öğe tahsisi (81 madde); §3.1 gerçekleştirme notu: kilit e-posta sayacıdır (tasarım gözden geçirmesi, #234) | Bilgi İşlem |
+| 2026-11-15 | 1.11 | SYG-KMLK-012: şema denetimi "günde bir kez" değil, her senkronizasyon çalışmasından önce (periyot `PRM-ENT-07`); kod T3'ten beri böyle çalışıyor, davranış değişmedi (değişiklik talebi #415, T1 doğrulama raporu §6 madde 3); §1 parametreye bağlı sayısı +1 | Bilgi İşlem |
