@@ -2,7 +2,7 @@
 
 **Durum:** **Kabul Edildi**
 **Tarih:** 2026-10-22
-**Karar defteri karşılığı:** `KR-121`, `KR-125`, `KR-126`, `KR-130`, `KR-128`, `KR-137`, `KR-141`
+**Karar defteri karşılığı:** `KR-121`, `KR-125`, `KR-126`, `KR-130`, `KR-128`, `KR-137`, `KR-141`, `KR-146`
 **İlgili süreç:** TEC.5 (Tasarım Tanımlama)
 **Genişlettiği:** ADR-0007 §2–§3 (kapsam ve uygulama noktası), ADR-0009 §3 (erişim kaydı), ADR-0014 §4 (dışa aktarma)
 **İlgili gereksinimler:** PG-PERS-14, 20, 24–27, 31, 35, 36, 42, 44; `KR-116` madde 3
@@ -150,11 +150,13 @@ eklemek, atama yükünü artırır.
 ### 6. Birden fazla sicili olan kişi
 
 İK kararı (22.10.2026, `KR-126`; B-15). Bugün 13 kişinin aynı anda iki aktif sicili var. Esas sicil
-kuralı 03.11.2026'da revize edildi (`KR-130`, değişiklik talebi #321).
+kuralı 03.11.2026'da revize edildi (`KR-130`, değişiklik talebi #321); 16.11.2026'dan itibaren İK aktif
+sicillerin sırasını kişi bazında değiştirebilir (`KR-146`, değişiklik talebi #424).
 
 | Konu | Kural |
 |---|---|
-| Liste kartı | Kişi bir kez görünür. Kartta **esas sicil** gösterilir: aktif sicillerden **işe giriş tarihi en eski** olan (`KR-130`); aktif sicil yoksa çıkış tarihi en yeni olan. Kişinin LOGO'dan gelen genel bilgileri ve fotoğrafı da bu sicilin kartından alınır. Kartta **"X sicil"** işareti bulunur; X, kişinin sicil sayısıdır |
+| Liste kartı | Kişi bir kez görünür. Kartta **esas sicil** gösterilir: İK aktif sicillere elle sıra verdiyse **ilk sıradaki** (`KR-146`), vermediyse aktif sicillerden **işe giriş tarihi en eski** olan (`KR-130`); aktif sicil yoksa çıkış tarihi en yeni olan. Kişinin LOGO'dan gelen genel bilgileri ve fotoğrafı da bu sicilin kartından alınır. Kartta **"X sicil"** işareti bulunur; X, kişinin sicil sayısıdır |
+| Elle sıra | İK veya Sistem Yöneticisi (`personnel.person.update`) aktif sicilleri sıralar veya varsayılana döner (`KR-146`). Sıra HRMS'te girilen veridir ve LOGO tablolarından ayrı tutulur; senkronizasyon onu yalnızca okur. Ayrılan sicil sıralanmaz, pasifleşen sicil sıradan düşer, sonradan gelen aktif sicil sıralıların ardından gelir. Esas sicili seçen kural tektir (`Employment.InPrimaryOrder`): liste, kart, dışa aktarma, veri kalitesi ve senkronizasyon aynı kuralı kullanır |
 | Filtre | Şube, birim ve ünvan gibi istihdam filtreleri kişinin **herhangi bir** sicilinde eşleşir; "aktif" süzgeci yalnızca aktif sicillere bakar |
 | Aktif / ayrılan | Kişinin **en az bir aktif sicili** varsa kişi aktiftir |
 | Görünür kalma süresi | Ayrılan kişi için süre (PG-PERS-38) **son çıkış tarihinden** başlar |
@@ -213,3 +215,4 @@ ve testlerin bu bileşenlere dayanmasıdır.
 | 2026-10-23 | 1.3 | §4: denetim kayıtları ve parametre izinleri İK'da da (`KR-128`, #278) | Bilgi İşlem |
 | 2026-11-03 | 1.4 | §6: esas sicil, aktif sicillerden işe giriş tarihi en eski olan (`KR-130`, değişiklik talebi #321) | Bilgi İşlem |
 | 2026-11-14 | 1.5 | §4 izin tablosu: izni olan kullanıcı kendi görevini ve acil durum kişilerini girer (`KR-137`, #355; T1 geliştirme sonu denetimi sonrası #389'daki tutarlılık denetimiyle bulundu). §6 sınıflandırması: `KR-130`, `KR-099` (1) kapsamında yerinde genişletmedir. Tersine dönen, bu ADR'nin kapsam ve alan görünürlüğü kararı değil, `KR-126` (4)'teki esas sicil seçimi alt kuralıdır (`KR-141`, #389) | Bilgi İşlem |
+| 2026-11-16 | 1.6 | §6: İK aktif sicillerin sırasını kişi bazında değiştirebilir; ilk sıradaki sicil esas sicildir (`KR-146`, değişiklik talebi #424). Sınıflandırma: `KR-146`, `KR-099` (1) kapsamında yerinde genişletmedir; bu ADR'nin kapsam ve alan görünürlüğü kararı değişmez, `KR-130`'daki esas sicil seçimine elle sıra eklenir | Bilgi İşlem |

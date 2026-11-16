@@ -35,6 +35,8 @@ public sealed class PersonnelWriteBoundaryTests
         ["DELETE api/v1/personnel/persons/{personId:guid}/emergency-contacts/{contactId:guid}/"] = "Acil durum kisisi: HRMS'te girilen alan (KR-112)",
         ["POST api/v1/personnel/persons/{personId:guid}/employments/{registryCode}/duties/"] = "Gorev: HRMS'te girilen alan (KR-112)",
         ["DELETE api/v1/personnel/persons/{personId:guid}/employments/{registryCode}/duties/{dutyId:guid}/"] = "Gorev: HRMS'te girilen alan (KR-112)",
+        ["PUT api/v1/personnel/persons/{personId:guid}/employment-order/"] = "Sicil sirasi: HRMS'te girilen tercih, ayri tabloda (SYG-PERS-080, KR-146)",
+        ["DELETE api/v1/personnel/persons/{personId:guid}/employment-order/"] = "Sicil sirasi: elle sirayi kaldirir; LOGO alani degismez (SYG-PERS-080, KR-146)",
         ["PUT api/v1/personnel/persons/{personId:guid}/marriage/"] = "Evlilik bilgisi: HRMS'te girilen alan (KR-112)",
         ["DELETE api/v1/personnel/persons/{personId:guid}/marriage/"] = "Evlilik bilgisi: HRMS'te girilen alan (KR-112)",
         ["POST api/v1/personnel/encryption/re-encryption/"] = "Kan grubunu degeri degistirmeden yeni anahtarla yeniden sifreler (SYG-PERS-062, KR-138)",
@@ -90,6 +92,17 @@ public sealed class PersonnelWriteBoundaryTests
         // Pozitif kontrol: kural gercek bagimliligi taniyor (bossa hicbir sey denetlenmiyordur).
         dependants.ShouldContain(typeof(PersonnelDetailsSynchronizer).FullName!);
         dependants.Except(allowed).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Synchronization_sees_the_employment_order_only_through_the_store()
+    {
+        // SYG-PERS-080, KR-146: senkronizasyon sicil sirasini esas karti secmek icin okur; siranin
+        // tablosuna yalnizca depo dokunur ve sira akisa salt okunur bir sozlukle gecer. Boylece
+        // senkronizasyon IK'nin verdigi sirayi degistiremez.
+        var dependants = SyncDependantsOn(typeof(EmploymentRank));
+
+        dependants.ShouldBe([typeof(PersonnelSyncStore).FullName!]);
     }
 
     [Fact]

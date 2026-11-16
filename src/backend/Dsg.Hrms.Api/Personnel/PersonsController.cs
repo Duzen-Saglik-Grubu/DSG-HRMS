@@ -506,7 +506,7 @@ public sealed record PersonListItemResponse(
 /// <param name="Email">Kurumsal e-posta; kayitli degilse bos.</param>
 /// <param name="MobilePhone">Cep telefonu; kayitli degilse bos.</param>
 /// <param name="IsSelf">Kart kullanicinin kendisine mi ait.</param>
-/// <param name="Employments">Istihdamlar; once aktifler ise giris tarihi eskiden yeniye, sonra ayrilanlar cikis tarihi yeniden eskiye (ilk eleman esas sicil, KR-130).</param>
+/// <param name="Employments">Istihdamlar, sunucunun sirasiyla (ilk eleman esas sicil; KR-130, KR-146): once aktifler, elle sira verildiyse o sirayla, verilmediyse ise giris tarihi eskiden yeniye; sonra ayrilanlar cikis tarihi yeniden eskiye. Istemci yeniden siralamaz.</param>
 /// <param name="Gender">Cinsiyet; LOGO'da tanimsizsa bos.</param>
 /// <param name="PreviousSurname">Onceki soyadi; yalnizca kadin personelde ve LOGO'da doluysa.</param>
 /// <param name="MaritalStatus">Medeni hal; LOGO'da satiri yoksa bos.</param>
@@ -532,6 +532,9 @@ public sealed record PersonCardResponse(
 {
     /// <summary>Fotografi var mi; varsa <c>/persons/{personId}/photo</c> (kendi kartinda <c>/persons/me/photo</c>) ucundan alinir.</summary>
     public required bool HasPhoto { get; init; }
+
+    /// <summary>Aktif sicillerin sirasi elle verildi mi (SYG-PERS-080); <c>true</c> ise "varsayilana don" anlamlidir.</summary>
+    public required bool IsOrderManual { get; init; }
 
     /// <summary>Evlilik bilgisi (SYG-PERS-036); yalnizca <c>view_sensitive</c> izniyle yazilir, digerlerinde alan yoktur (ADR-0019 §2).</summary>
     /// <remarks>Kisinin kendisi de izni yoksa bu alani almaz.</remarks>
@@ -585,6 +588,7 @@ public sealed record PersonCardResponse(
                 [.. sensitive.EmergencyContacts.Select(EmergencyContactResponse.From)]) : null)
         {
             HasPhoto = card.HasPhoto,
+            IsOrderManual = card.IsOrderManual,
             Marriage = card.Marriage is { } marriage ? MarriageResponse.From(marriage) : null,
         };
     }

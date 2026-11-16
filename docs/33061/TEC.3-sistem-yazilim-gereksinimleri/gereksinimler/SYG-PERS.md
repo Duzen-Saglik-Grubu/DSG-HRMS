@@ -1,11 +1,11 @@
-# SYG-PERS — T1 Personel Yönetimi Sistem/Yazılım Gereksinimleri
+undefined067, 069, 080 |undefined066, 070–071, 080 |undefined070–071, 074, 080 |undefined070–071, 073, 080 |# SYG-PERS — T1 Personel Yönetimi Sistem/Yazılım Gereksinimleri
 
 **Belge kimliği:** TEC.3-SYG-PERS
 **Süreç:** TEC.3 — Sistem/Yazılım Gereksinimlerinin Tanımlanması
 **Modül:** T1 Personel Yönetimi
-**Kaynak:** `TEC.2/paydas-gereksinimleri/PG-PERS.md` (19.10.2026'da İK onaylı, 45 gereksinim; değişiklik talepleri #270, #284, #333, #355)
+**Kaynak:** `TEC.2/paydas-gereksinimleri/PG-PERS.md` (19.10.2026'da İK onaylı, 45 gereksinim; değişiklik talepleri #270, #284, #333, #355, #424)
 **Tasarım:** ADR-0019…ADR-0022 (`KR-121`…`KR-126`); T1 tasarım gözden geçirmesi (`TEC.5-tasarim-tanimlama/raporlar/2026-10-22-t1-tasarim-gozden-gecirme.md`)
-**Son güncelleme:** 2026-11-15
+**Son güncelleme:** 2026-11-16
 **Sahibi:** Bilgi İşlem
 **Onay durumu:** Bilgi İşlem (RACI TEC.3 A); değişiklikler PR onayıyla (`KR-096`). Baseline, T1'in kabul etiketiyle yazılır (`KR-097`, `KR-111`); o zamana kadar geliştirme sürüyor.
 
@@ -28,14 +28,14 @@ CI'da uyarıdır; T1 kabulünde bütün maddeler kanıtlı olmalıdır (#272).
 
 | | |
 |---|---:|
-| Sistem gereksinimi | **79** |
+| Sistem gereksinimi | **80** |
 | Karşılanan paydaş gereksinimi | **45 / 45** |
-| Tür — İşlevsel | 54 |
+| Tür — İşlevsel | 55 |
 | Tür — Performans | 4 |
 | Tür — Arayüz | 1 |
 | Tür — İşlevsel olmayan | 12 |
 | Tür — Kısıt | 8 |
-| Doğrulama — Test | 74 |
+| Doğrulama — Test | 75 |
 | Doğrulama — İnceleme | 1 |
 | Doğrulama — Analiz | 4 |
 | Parametreye bağlı | 8 |
@@ -144,7 +144,7 @@ CI denetler (`doc-consistency-check.mjs` §4). ADR sütunu izlenebilirlik matris
 | SYG-PERS-014 | `M` `L` | `App/Personnel/Sync/ILogoPersonnelSource.cs`, `App/Personnel/Sync/IPersonnelSyncStore.cs`, `App/Personnel/Sync/IPhotoThumbnailer.cs`, `App/Personnel/Sync/PersonnelPhotoSynchronizer.cs` | 0021 |
 | SYG-PERS-015 | `L` `M` | `App/Personnel/Sync/PersonnelSynchronizer.cs`, `Dom/Personnel/Person.cs`; `T/Dsg.Hrms.Api.IntegrationTests/Personnel/PersonListApiTests.cs` | 0005 |
 | SYG-PERS-016 | `U` | `App/Personnel/Quality/DataQualityService.cs`, `App/Personnel/Quality/IDataQualityQuery.cs` | 0003 |
-| SYG-PERS-017 | `E` `U` `M` | `App/Personnel/Cards/PersonCardService.cs`, `Dom/Personnel/Employment.cs`, `FP/components/PersonProfile.tsx`, `FP/display.ts` | 0005 |
+| SYG-PERS-017 | `E` `U` `M` | `App/Personnel/Cards/PersonCardService.cs`, `Dom/Personnel/Employment.cs`, `FP/components/PersonProfile.tsx` | 0005; 0019 |
 | SYG-PERS-018 | `U` `M` `L` | `App/Personnel/History/EmploymentHistoryService.cs`, `App/Personnel/Sync/ILogoPersonnelSource.cs`, `App/Personnel/Sync/PersonnelDetailsSynchronizer.cs`, `App/Personnel/Sync/PersonnelSyncService.cs` | 0021 |
 | SYG-PERS-019 | `P` `U` `M` | `App/Personnel/Duties/DutyService.cs`, `Dom/Personnel/EmploymentAssignment.cs`, `Dom/Personnel/EmploymentDuty.cs`, `Inf/Data/Configurations/EmploymentDutyConfiguration.cs` | 0021; 0022 |
 | SYG-PERS-020 | `E` `P` `U` `S` | `App/Personnel/Access/IPersonnelQuery.cs`, `App/Personnel/History/EmploymentHistoryService.cs`, `Api/Personnel/EmploymentHistoryController.cs`, `FP/api/historyApi.ts` | 0021 |
@@ -207,6 +207,7 @@ CI denetler (`doc-consistency-check.mjs` §4). ADR sütunu izlenebilirlik matris
 | SYG-PERS-077 | — | Ölçüm: `docs/33061/TEC.9-dogrulama/raporlar/2026-11-10-t1-performans-olcumu.md` (KPÖ-PERS-2) | 0021 |
 | SYG-PERS-078 | — | Ölçüm: `docs/33061/TEC.9-dogrulama/raporlar/2026-11-10-t1-performans-olcumu.md` (KPÖ-PERS-3, 4) | 0021 |
 | SYG-PERS-079 | — | Ölçüm: `docs/33061/TEC.9-dogrulama/raporlar/2026-11-10-t1-performans-olcumu.md` (KPÖ-PERS-5) | 0021 |
+| SYG-PERS-080 | `E` `P` `U` `M` | `Dom/Personnel/EmploymentRank.cs`, `App/Personnel/Ranking/EmploymentOrderService.cs`, `Api/Personnel/EmploymentOrderController.cs`, `FP/components/EmploymentOrderDialog.tsx` | 0019; 0021 |
 
 ---
 
@@ -281,12 +282,12 @@ dayanıklılık) · Kısıt (tasarım ve gerçekleştirme kısıtı).
 |---|---|---|---|---|---|
 | **SYG-PERS-015** | Aynı TCKN'ye sahip bütün siciller tek kişiye bağlanır; kişi listede bir kez görünür, kartında her sicil ayrı bir istihdam olarak yer alır (SYG-KMLK-001). | İşlevsel | PG-PERS-09 | Test | — |
 | **SYG-PERS-016** | TCKN'si boş veya geçersiz LOGO kartı kişi olarak oluşturulmaz; kişi listesinde yoktur, veri kalitesi raporunda "TCKN yok" uyarısıyla yer alır (SYG-KMLK-007). | İşlevsel | PG-PERS-10 | Test | — |
-| **SYG-PERS-017** | Birden fazla istihdamı olan kişinin kartında her istihdam bir sekmedir. Sekme başlığında sicil numarası ve durum (Aktif / Ayrılan) yazar. Sıra (`KR-130`): önce aktif istihdamlar işe giriş tarihi eskiden yeniye, sonra ayrılan istihdamlar çıkış tarihi yeniden eskiye; ilk sekme esas sicildir ve kartın başlığı bu sicilin bilgisini gösterir. Tek istihdamlı kişide sekme çubuğu gösterilmez. | İşlevsel | PG-PERS-11 | Test | — |
+| **SYG-PERS-017** | Birden fazla istihdamı olan kişinin kartında her istihdam bir sekmedir. Sekme başlığında sicil numarası ve durum (Aktif / Ayrılan) yazar. Sıra (`KR-130`, `KR-146`): önce aktif istihdamlar — İK sıra verdiyse o sırayla (SYG-PERS-080), vermediyse işe giriş tarihi eskiden yeniye —, sonra ayrılan istihdamlar çıkış tarihi yeniden eskiye; sırayı sunucu verir, ekran yeniden sıralamaz; ilk sekme esas sicildir ve kartın başlığı bu sicilin bilgisini gösterir. Tek istihdamlı kişide sekme çubuğu gösterilmez. | İşlevsel | PG-PERS-11 | Test | — |
 | **SYG-PERS-018** | Firma (#284), şube, birim, ünvan kodu, statü ve SGK meslek bilgisi istihdama bağlı ve tarih aralıklı tutulur (`valid_from` dahil, `valid_to` hariç). Senkronizasyon bir değişiklik gördüğünde açık kaydı o günle kapatır ve yeni kaydı açar. Aynı gün ikinci bir değişiklik görülürse o gün açılmış kayıt güncellenir; sıfır uzunlukta aralık oluşmaz. Geçmiş, T1'in devreye girdiği günden başlar; önceki tarihler için değer tahmin edilmez. İlk kez görülen ve zaten bitmiş bir istihdamda karttaki değer çıkış günündeki değer sayılır ve tek günlük kapalı bir kayıt açılır; bitmiş istihdamda sonradan yapılan LOGO düzeltmesi son kaydı yerinde günceller (AN-19). | İşlevsel | PG-PERS-12 | Test | — |
 | **SYG-PERS-019** | Aynı istihdamda tarih aralıkları çakışamaz ve en fazla bir açık kayıt bulunur; boş veya ters aralık olamaz. Kural veritabanında `EXCLUDE USING gist` kısıtıyla zorlanır: LOGO kaynaklı atamada bütün kayıtlara, HRMS'te girilen görevde silinmemiş kayıtlara (`WHERE deleted_at IS NULL`); kısıt, uygulamanın çalışma rolüyle (`hrms_app`) yapılan eklemede de sınanır. Çakışma hatası (23P01) `409 Conflict` olarak Problem Details biçiminde döner, `500` dönmez. | Kısıt | PG-PERS-12, PG-PERS-43 | Test | — |
 | **SYG-PERS-020** | Kişi kartının her istihdam sekmesinde firma, şube, birim, ünvan ve görev **tarihçesi** başlangıç ve bitiş tarihleriyle listelenir. API, bir tarih verildiğinde o tarihte geçerli firma, şube, birim, ünvan ve görevi döndürür; T1 öncesi bir tarih için "kayıt yok" döner. | İşlevsel | PG-PERS-12 | Test | — |
 | **SYG-PERS-021** | İstihdam bittiğinde (çıkış tarihi senkronize edildiğinde) o istihdamın açık ataması ve açık görevi **çıkış tarihinin ertesi günü** ile kapanır. Çıkış tarihi kaydın başlangıcından önceyse (LOGO'ya geriye dönük girilmiş) kayıt başladığı günün ertesi kapanır; aralık boş olamaz (AN-19). | İşlevsel | PG-PERS-12, PG-PERS-43 | Test | — |
-| **SYG-PERS-022** | Birden fazla sicili olan kişi (`KR-126`, `KR-130`): kişi, en az bir aktif sicili varsa aktiftir. Liste kartı, aktif sicillerden işe giriş tarihi en eski olanın bilgisini gösterir; aktif sicil yoksa çıkış tarihi en yeni olanınkini. Kartta "X sicil" işareti bulunur (X ≥ 2). İstihdam filtreleri kişinin herhangi bir sicilinde eşleşir; "Aktif" süzgeci yalnızca aktif sicillere bakar. Ayrılan kişinin görünür kalma süresi son çıkış tarihinden başlar. | İşlevsel | PG-PERS-09, PG-PERS-13, PG-PERS-16, PG-PERS-38 | Test | — |
+| **SYG-PERS-022** | Birden fazla sicili olan kişi (`KR-126`, `KR-130`, `KR-146`): kişi, en az bir aktif sicili varsa aktiftir. Liste kartı esas sicilin bilgisini gösterir: aktif sicillere sıra verildiyse ilk sıradaki (SYG-PERS-080), verilmediyse işe giriş tarihi en eski aktif sicil; aktif sicil yoksa çıkış tarihi en yeni olan. Kartta "X sicil" işareti bulunur (X ≥ 2). İstihdam filtreleri kişinin herhangi bir sicilinde eşleşir; "Aktif" süzgeci yalnızca aktif sicillere bakar. Ayrılan kişinin görünür kalma süresi son çıkış tarihinden başlar. | İşlevsel | PG-PERS-09, PG-PERS-13, PG-PERS-16, PG-PERS-38 | Test | — |
 
 ### 4.3 Personel listesi
 
@@ -389,6 +390,12 @@ dayanıklılık) · Kısıt (tasarım ve gerçekleştirme kısıtı).
 | **SYG-PERS-077** | Kişi kartı (fotoğraf dahil) aynı yükte 95. yüzdelikte 2 saniyenin altında açılır. | Performans | PG-PERS-39 | Analiz | — |
 | **SYG-PERS-078** | Fotoğrafı değişmeyen bir senkronizasyon çalışması 2 dakikanın altında biter; kişi ve istihdam adımı ayrıca 60 saniyenin altında kalır (SYG-KMLK-078). Fotoğraf özeti sorgusunun LOGO sunucusundaki süresi UAT'de ölçülür ve ADR-0021 §5'e yazılır. | Performans | PG-PERS-41 | Analiz | — |
 | **SYG-PERS-079** | Kan grubu süzgeciyle listelenen sayfa da aynı yükte 95. yüzdelikte 2 saniyenin altında açılır. | Performans | PG-PERS-39 | Analiz | — |
+
+### 4.12 Sicil sırası (değişiklik talebi #424)
+
+| Kimlik | Gereksinim | Tür | Kaynak | Doğrulama | Parametre |
+|---|---|---|---|---|---|
+| **SYG-PERS-080** | Birden fazla aktif sicili olan kişide `personnel.person.update` izni olan kullanıcı (İK, Sistem Yöneticisi) kişi kartından aktif sicillerin sırasını değiştirir; sıra, kişinin aktif sicillerinin tamamını birer kez içermelidir, aksi `422` döner. İlk sıradaki sicil **esas sicildir**: liste kartı ve tablo satırı, kişi kartının ilk sekmesi ve başlığı, dışa aktarmanın istihdam alanları, veri kalitesi raporunun kişi düzeyi satırı ve kişinin LOGO'dan gelen genel bilgileri ile fotoğrafı bu sicilden alınır (`KR-146`). "Varsayılana dön" elle sırayı kaldırır; işe giriş tarihi en eski aktif sicil yeniden esas olur (`KR-130`). Ayrılan sicil sıralanmaz; pasifleşen sicilin sırası yok sayılır; sonradan gelen aktif sicil sıralıların ardından gelir. Sıra HRMS'te ayrı tabloda tutulur, senkronizasyon onu yalnızca okur (SYG-PERS-006). Kart, sıranın elle verildiğini gösterir. Değişiklik denetim izine yazılır. Kapsam dışı kişi kart ile aynı `404`'ü alır. | İşlevsel | PG-PERS-09 | Test | — |
 
 ---
 
@@ -528,7 +535,7 @@ biri bozulursa PR birleştirilemez:
 | `PG-PERS-06` | SYG-PERS-008 |
 | `PG-PERS-07` | SYG-PERS-010 |
 | `PG-PERS-08` | SYG-PERS-011, 012 |
-| `PG-PERS-09` | SYG-PERS-015, 022 |
+| `PG-PERS-09` | SYG-PERS-015, 022, 080 |
 | `PG-PERS-10` | SYG-PERS-016 |
 | `PG-PERS-11` | SYG-PERS-017 |
 | `PG-PERS-12` | SYG-PERS-018, 019, 020, 021 |
@@ -613,3 +620,4 @@ madde `İptal` notuyla kalır.
 | 2026-11-15 | 0.30 | SYG-PERS-011: şema denetimi her senkronizasyon çalışmasından önce (periyot `PRM-ENT-07`); davranış değişmedi (değişiklik talebi #415, T1 doğrulama raporu §6 madde 3); §1 parametreye bağlı sayısı +1 | Bilgi İşlem |
 | 2026-11-15 | 0.31 | AN-03 ve AN-30: T1 kabul planındaki teyit maddelerine (T-10, T-11) bağlandı (#398) | Bilgi İşlem |
 | 2026-11-15 | 0.32 | SYG-PERS-031: tablo sıralaması Ad ve Soyad sütunlarıyla sınırlı (metin uygulamadan genişti); AN-31, kabul planı T-14 (#420) | Bilgi İşlem |
+| 2026-11-16 | 0.33 | **Değişiklik talebi #424** (İK onayı 16.11.2026): SYG-PERS-080 eklendi (§4.12, elle sicil sırası); SYG-PERS-017 ve 022 esas sicilde elle sırayı anar (`KR-146`); §1 sayılar, §2.5 tahsis, §8 | Bilgi İşlem |

@@ -175,6 +175,9 @@ public sealed record EmploymentRecord(
 
     /// <summary>Istihdamin guncel gorevi (acik kayit, yoksa en son kayit); girilmediyse <c>null</c>.</summary>
     public DutyRecord? CurrentDuty { get; init; }
+
+    /// <summary>Elle verilen sicil sirasi (1 esas; #424, SYG-PERS-080); verilmediyse <c>null</c>.</summary>
+    public int? Rank { get; init; }
 }
 
 /// <summary>Bir gorev donemi (SYG-PERS-042).</summary>

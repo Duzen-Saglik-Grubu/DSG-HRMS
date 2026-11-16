@@ -224,11 +224,13 @@ public sealed class PersonnelSynchronizer
 
     private static PersonGroup BuildPersonGroup(List<Card> cards, DateOnly today, Context context)
     {
-        // Esas kart (KR-130): aktif kartlardan ise giris tarihi en eski olan; aktif kart
-        // yoksa ise giris tarihi en yeni olan. Esitlikte daha buyuk LOGO referansi (daha
-        // yeni kart) kazanir; siralama belirlenimcidir, her calismada ayni kart secilir.
+        // Esas kart (KR-130, KR-146): aktif kartlara IK elle sira verdiyse ilk siradaki; yoksa
+        // aktif kartlardan ise giris tarihi en eski olan; aktif kart yoksa ise giris tarihi en
+        // yeni olan. Esitlikte daha buyuk LOGO referansi (daha yeni kart) kazanir; siralama
+        // belirlenimcidir, her calismada ayni kart secilir.
         var primary = cards
             .OrderByDescending(c => Employment.IsActiveOn(c.Record.TerminationDate, today))
+            .ThenBy(c => Employment.IsActiveOn(c.Record.TerminationDate, today) && context.RankByCode.TryGetValue(c.Record.RegistryCode, out var rank) ? rank : int.MaxValue)
             .ThenBy(c => Employment.IsActiveOn(c.Record.TerminationDate, today) ? c.Record.HireDate.DayNumber : -c.Record.HireDate.DayNumber)
             .ThenByDescending(c => c.Record.LogoRef)
             .First();
@@ -445,6 +447,9 @@ public sealed class PersonnelSynchronizer
             CompaniesByFirm = snapshot.Companies.ToDictionary(c => c.LogoFirmNumber);
             PersonsByNationalId = snapshot.Persons.ToDictionary(p => p.NationalId, StringComparer.Ordinal);
             EmploymentsByCode = snapshot.Employments.ToDictionary(e => e.RegistryCode, StringComparer.Ordinal);
+            RankByCode = snapshot.Employments
+                .Where(e => snapshot.Ranks.ContainsKey(e.Id))
+                .ToDictionary(e => e.RegistryCode, e => snapshot.Ranks[e.Id], StringComparer.Ordinal);
         }
 
         public DateOnly Today { get; }
@@ -454,6 +459,9 @@ public sealed class PersonnelSynchronizer
         public Dictionary<string, Person> PersonsByNationalId { get; }
 
         public Dictionary<string, Employment> EmploymentsByCode { get; }
+
+        /// <summary>Elle sicil sirasi, sicil koduna gore (#424).</summary>
+        public Dictionary<string, int> RankByCode { get; }
 
         public List<Company> NewCompanies { get; } = [];
 

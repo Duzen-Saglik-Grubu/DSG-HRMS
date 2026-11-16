@@ -216,6 +216,29 @@ public sealed class PersonnelSynchronizerTests
     }
 
     [Fact]
+    public void Manually_ranked_active_card_wins_over_the_earliest_hire()
+    {
+        // #424, KR-146: IK sirayi degistirdiyse kisinin LOGO'dan gelen bilgileri ilk siradaki sicilden gelir.
+        LogoPersonnelRecord[] cards =
+        [
+            Card("00001", NationalId(1), logoRef: 1, lastName: "Ilk", hireDate: new DateOnly(2014, 2, 1)),
+            Card("00002", NationalId(1), logoRef: 2, lastName: "Ikinci", hireDate: new DateOnly(2023, 6, 1)),
+        ];
+        var first = Run(cards);
+        var person = first.NewPersons.Single();
+        person.LastName.ShouldBe("Ilk");
+
+        foreach (var (employment, id) in first.NewEmployments.OrderBy(e => e.RegistryCode, StringComparer.Ordinal).Select((e, i) => (e, i + 1L)))
+        {
+            typeof(Dsg.Hrms.Domain.Common.Entity).GetProperty(nameof(Dsg.Hrms.Domain.Common.Entity.Id))!.SetValue(employment, id);
+        }
+
+        Run(cards, After(first) with { Ranks = new Dictionary<long, int> { [2] = 1, [1] = 2 } });
+
+        person.LastName.ShouldBe("Ikinci");
+    }
+
+    [Fact]
     public void Without_an_active_card_the_most_recent_card_wins()
     {
         var outcome = Run(

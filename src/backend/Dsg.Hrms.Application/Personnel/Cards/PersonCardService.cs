@@ -18,7 +18,7 @@ namespace Dsg.Hrms.Application.Personnel.Cards;
 /// <param name="Email">Kurumsal e-posta; kayitli degilse bos.</param>
 /// <param name="MobilePhone">Cep telefonu; kayitli degilse bos.</param>
 /// <param name="IsSelf">Kart kullanicinin kendisine mi ait.</param>
-/// <param name="Employments">Istihdamlar; esas sicil onde (SYG-PERS-017, <c>Employment.InPrimaryOrder</c>).</param>
+/// <param name="Employments">Istihdamlar; esas sicil onde, elle sira verildiyse o sirayla (SYG-PERS-017, 080; <c>Employment.InPrimaryOrder</c>).</param>
 /// <param name="Gender">Cinsiyet.</param>
 /// <param name="PreviousSurname">Onceki soyadi; yalnizca kadin personelde ve LOGO'da doluysa.</param>
 /// <param name="MaritalStatus">Medeni hal.</param>
@@ -47,6 +47,12 @@ public sealed record PersonCard(
 {
     /// <summary>Kisinin fotografi var mi; yoksa bas harfler gosterilir (SYG-PERS-040).</summary>
     public bool HasPhoto { get; init; }
+
+    /// <summary>
+    /// Aktif sicillerin sirasi elle verildi mi (#424, SYG-PERS-080). <c>true</c> ise kartta
+    /// "varsayilana don" secenegi anlamlidir.
+    /// </summary>
+    public bool IsOrderManual { get; init; }
 
     /// <summary>
     /// Evlilik bolumu; yalnizca <c>view_sensitive</c> izni olana, kisinin kendisi dahil degil
@@ -189,7 +195,7 @@ public sealed class PersonCardService
             record.Email,
             record.MobilePhone,
             viewer.IsSelf(record.Id),
-            [.. Employment.InPrimaryOrder(record.Employments, e => (e.IsActive, e.HireDate, e.TerminationDate, e.RegistryCode))
+            [.. Employment.InPrimaryOrder(record.Employments, e => (e.IsActive, e.HireDate, e.TerminationDate, e.RegistryCode), e => e.Rank)
                 .Select(e => new EmploymentCard(
                     e.RegistryCode,
                     e.CompanyName,
@@ -206,6 +212,7 @@ public sealed class PersonCardService
             sensitive)
         {
             HasPhoto = record.HasPhoto,
+            IsOrderManual = record.Employments.Any(e => e.IsActive && e.Rank is not null),
             Marriage = PersonFieldVisibility.CanSeeMarriage(viewer)
                 ? new MarriageCard(record.Marriage, viewer.Has(Permissions.PersonUpdate) && record.Profile.MaritalStatus == MaritalStatus.Married)
                 : null,

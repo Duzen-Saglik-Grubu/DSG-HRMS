@@ -1832,6 +1832,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/personnel/persons/{personId}/employment-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Aktif sicilleri verilen siraya koyar; ilk sicil esas sicil olur (SYG-PERS-080). */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    personId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EmploymentOrderRequest"];
+                    "text/json": components["schemas"]["EmploymentOrderRequest"];
+                    "application/*+json": components["schemas"]["EmploymentOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description Sira kaydedildi. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Sira bos. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Yetki yok (`personnel.person.update`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Kisi yok ya da kapsam disi. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Sira kisinin aktif sicillerinin tamamini birer kez icermiyor ya da kisinin birden fazla aktif sicili yok. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Elle sirayi kaldirir; varsayilan kural gecerli olur (SYG-PERS-080, `KR-130`). */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    personId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Varsayilan siraya donuldu (sira zaten varsayilansa da). */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Yetki yok (`personnel.person.update`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Kisi yok ya da kapsam disi. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/personnel/persons/{personId}/marriage": {
         parameters: {
             query?: never;
@@ -5316,6 +5454,11 @@ export interface components {
             /** @description Gorev donemleri, yeniden eskiye; silinmis kayitlar yoktur. */
             duties: components["schemas"]["DutyResponse"][];
         };
+        /** @description Sicil sirasi istegi. */
+        EmploymentOrderRequest: {
+            /** @description Kisinin aktif sicillerinin tamami, esas sicil once. */
+            registryCodes: string[];
+        };
         /**
          * @description Calisma durumu suzgeci.
          * @enum {unknown}
@@ -5779,7 +5922,7 @@ export interface components {
             mobilePhone: null | string;
             /** @description Kart kullanicinin kendisine mi ait. */
             isSelf: boolean;
-            /** @description Istihdamlar; once aktifler ise giris tarihi eskiden yeniye, sonra ayrilanlar cikis tarihi yeniden eskiye (ilk eleman esas sicil, KR-130). */
+            /** @description Istihdamlar, sunucunun sirasiyla (ilk eleman esas sicil; KR-130, KR-146): once aktifler, elle sira verildiyse o sirayla, verilmediyse ise giris tarihi eskiden yeniye; sonra ayrilanlar cikis tarihi yeniden eskiye. Istemci yeniden siralamaz. */
             employments: components["schemas"]["EmploymentCardResponse"][];
             gender: null | components["schemas"]["GenderKind"];
             /** @description Onceki soyadi; yalnizca kadin personelde ve LOGO'da doluysa. */
@@ -5790,6 +5933,8 @@ export interface components {
             sensitive: null | components["schemas"]["SensitiveResponse"];
             /** @description Fotografi var mi; varsa `/persons/{personId}/photo` (kendi kartinda `/persons/me/photo`) ucundan alinir. */
             hasPhoto: boolean;
+            /** @description Aktif sicillerin sirasi elle verildi mi (SYG-PERS-080); `true` ise "varsayilana don" anlamlidir. */
+            isOrderManual: boolean;
             marriage?: null | components["schemas"]["MarriageResponse"];
         };
         /**

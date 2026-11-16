@@ -22,6 +22,7 @@ using Dsg.Hrms.Application.Personnel.Listing;
 using Dsg.Hrms.Application.Personnel.Marriage;
 using Dsg.Hrms.Application.Personnel.Protection;
 using Dsg.Hrms.Application.Personnel.Quality;
+using Dsg.Hrms.Application.Personnel.Ranking;
 using Dsg.Hrms.Application.Personnel.Sync;
 using Dsg.Hrms.Application.Reference;
 using Dsg.Hrms.Application.Settings;
@@ -188,9 +189,11 @@ public static class InfrastructureRegistration
         services.AddSingleton<IReportWriter, ExcelReportWriter>();
         services.AddSingleton<IReportWriter, PdfReportWriter>();
 
-        // Gorev girisi (SYG-PERS-042).
+        // Gorev girisi (SYG-PERS-042) ve elle sicil sirasi (SYG-PERS-080).
         services.AddScoped<IDutyStore, DutyStore>();
         services.AddScoped<DutyService>();
+        services.AddScoped<IEmploymentRankStore, EmploymentRankStore>();
+        services.AddScoped<EmploymentOrderService>();
         services.AddScoped<EmploymentHistoryService>();
         services.AddScoped<IEmergencyContactStore, EmergencyContactStore>();
         services.AddScoped<EmergencyContactService>();

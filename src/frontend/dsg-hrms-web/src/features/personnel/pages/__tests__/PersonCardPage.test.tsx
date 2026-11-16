@@ -11,10 +11,10 @@ import { routes } from '@/shared/routes';
 import { setSession } from '@/test/session';
 import { dutiesApi } from '../../api/dutiesApi';
 import { emergencyContactsApi } from '../../api/emergencyContactsApi';
+import { employmentOrderApi } from '../../api/employmentOrderApi';
 import { historyApi } from '../../api/historyApi';
 import { personsApi, type EmploymentCard, type PersonCard } from '../../api/personsApi';
 import { personPhotosApi } from '@/shared/api/personPhotos';
-import { orderEmployments } from '../../display';
 import { PersonCardPage } from '../PersonCardPage';
 import { ProfilePage } from '../ProfilePage';
 
@@ -63,13 +63,15 @@ function person(overrides: Partial<PersonCard> = {}): PersonCard {
     email: 'ayse.demir@duzen.com.tr',
     mobilePhone: null,
     isSelf: false,
-    employments: [ENDED, ACTIVE],
+    // Sunucunun sirasi (KR-130): ilk eleman esas sicil.
+    employments: [ACTIVE, ENDED],
     gender: 'female',
     previousSurname: 'KAYA',
     maritalStatus: 'married',
     educationName: 'Lisans',
     sensitive: { address: 'Kızılay Mah. 1', bloodGroup: 'A Rh+', emergencyContacts: [] },
     hasPhoto: false,
+    isOrderManual: false,
     ...overrides,
   };
 }
@@ -276,28 +278,99 @@ describe('PersonCardPage', () => {
     expect(await screen.findByText('Kişi bulunamadı')).toBeInTheDocument();
   });
 
-  it('istihdam sirasi: aktifler ise giris eskiden yeniye, ayrilanlar cikis yeniden eskiye', () => {
-    // KR-130: ilk sekme esas sicildir.
-    const older = { ...ACTIVE, registryCode: 'A', hireDate: '2019-01-01' };
-    const newer = { ...ACTIVE, registryCode: 'B', hireDate: '2022-01-01' };
-    const endedLater = { ...ENDED, registryCode: 'C', terminationDate: '2023-06-30' };
+  it('sekmeler sunucunun sirasiyla gosterilir; ekran yeniden siralamaz (KR-146)', async () => {
+    // Elle sira verilmis kiside esas sicil, ise giris tarihi daha yeni olan sicil olabilir.
+    const newer = { ...ACTIVE, registryCode: '00031', hireDate: '2024-01-01' };
+    vi.spyOn(personsApi, 'card').mockResolvedValue(
+      person({ employments: [newer, ACTIVE, ENDED], isOrderManual: true }),
+    );
+    renderAt('/personnel/p-1');
 
-    expect(orderEmployments([ENDED, newer, endedLater, older]).map((e) => e.registryCode)).toEqual([
-      'A',
-      'B',
-      'C',
-      '00004',
+    const tabs = await screen.findAllByRole('tab');
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      '00031 · Aktif',
+      '00012 · Aktif',
+      '00004 · Ayrıldı',
     ]);
+    expect(screen.getByText('Sıra elle verildi')).toBeInTheDocument();
   });
 
-  it('ayni giris tarihli aktiflerde sicil kodu kucuk olan once gelir', () => {
-    const second = { ...ACTIVE, registryCode: '00007', hireDate: '2020-01-01' };
-    const first = { ...ACTIVE, registryCode: '00003', hireDate: '2020-01-01' };
+  describe('sicil sirasi (SYG-PERS-080)', () => {
+    const second = { ...ACTIVE, registryCode: '00031', hireDate: '2024-01-01' };
 
-    expect(orderEmployments([second, first]).map((e) => e.registryCode)).toEqual([
-      '00003',
-      '00007',
-    ]);
+    it('izni olmayan veya tek aktif sicilli kiside dugme yok', async () => {
+      vi.spyOn(personsApi, 'card').mockResolvedValue(person({ employments: [ACTIVE, second] }));
+      const { unmount } = renderAt('/personnel/p-1');
+      await screen.findAllByRole('tab');
+      expect(screen.queryByRole('button', { name: 'Sicil sırası' })).not.toBeInTheDocument();
+      unmount();
+
+      await setSession({
+        status: 'authenticated',
+        permissions: [permissions.personView, permissions.personUpdate],
+      });
+      vi.spyOn(personsApi, 'card').mockResolvedValue(person({ employments: [ACTIVE, ENDED] }));
+      renderAt('/personnel/p-1');
+      await screen.findAllByRole('tab');
+      expect(screen.queryByRole('button', { name: 'Sicil sırası' })).not.toBeInTheDocument();
+    });
+
+    it('IK sicili yukari tasir ve kaydeder; kart yeniden okunur', async () => {
+      await setSession({
+        status: 'authenticated',
+        permissions: [permissions.personView, permissions.personUpdate],
+      });
+      const card = vi
+        .spyOn(personsApi, 'card')
+        .mockResolvedValue(person({ employments: [ACTIVE, second, ENDED] }));
+      const arrange = vi.spyOn(employmentOrderApi, 'arrange').mockResolvedValue();
+      const user = userEvent.setup();
+      renderAt('/personnel/p-1');
+
+      await user.click(await screen.findByRole('button', { name: 'Sicil sırası' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Sicil sırası' });
+      // Ayrilan sicil siralanmaz; yalnizca aktifler listelenir.
+      expect(within(dialog).queryByText(/00004/)).not.toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: 'Sırayı kaydet' })).toBeDisabled();
+      expect(
+        within(dialog).queryByRole('button', { name: 'Varsayılana dön' }),
+      ).not.toBeInTheDocument();
+
+      await user.click(within(dialog).getByRole('button', { name: '00031 sicilini yukarı taşı' }));
+      expect(within(dialog).getByText('1. 00031 · Esas sicil')).toBeInTheDocument();
+      await user.click(within(dialog).getByRole('button', { name: 'Sırayı kaydet' }));
+
+      await waitFor(() => expect(arrange).toHaveBeenCalledWith('p-1', ['00031', '00012']));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(card).toHaveBeenCalledTimes(2);
+    });
+
+    it('elle siralanmis kiside varsayilana donulur; sunucu hatasi pencerede gosterilir', async () => {
+      await setSession({
+        status: 'authenticated',
+        permissions: [permissions.personView, permissions.personUpdate],
+      });
+      vi.spyOn(personsApi, 'card').mockResolvedValue(
+        person({ employments: [second, ACTIVE], isOrderManual: true }),
+      );
+      const reset = vi
+        .spyOn(employmentOrderApi, 'reset')
+        .mockRejectedValueOnce(
+          new ApiError({ message: 'Bağlantı kesildi', status: 503, isNetworkError: false }),
+        )
+        .mockResolvedValueOnce();
+      const user = userEvent.setup();
+      renderAt('/personnel/p-1');
+
+      await user.click(await screen.findByRole('button', { name: 'Sicil sırası' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Sicil sırası' });
+      await user.click(within(dialog).getByRole('button', { name: 'Varsayılana dön' }));
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent('Bağlantı kesildi');
+
+      await user.click(within(dialog).getByRole('button', { name: 'Varsayılana dön' }));
+      await waitFor(() => expect(reset).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
   });
 });
 

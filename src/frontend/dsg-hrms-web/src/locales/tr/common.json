@@ -930,6 +930,22 @@
         "validFrom": "Başlangıç tarihi"
       },
       "optionsFailed": "Görev listesi yüklenemedi; pencereyi kapatıp yeniden açın."
+    },
+    "order": {
+      "open": "Sicil sırası",
+      "manual": "Sıra elle verildi",
+      "title": "Sicil sırası",
+      "text": "İlk sıradaki sicil esas sicildir: personel listesindeki kart, bu kartın ilk sekmesi, dışa aktarma ve kişinin LOGO'dan gelen genel bilgileri bu sicilden alınır. Ayrılan siciller sıralanmaz.",
+      "listLabel": "Aktif siciller",
+      "item": "{{position}}. {{registryCode}}",
+      "primaryItem": "{{position}}. {{registryCode}} · Esas sicil",
+      "itemDetail": "{{company}} · İşe giriş {{hireDate}}",
+      "up": "Yukarı taşı",
+      "down": "Aşağı taşı",
+      "upNamed": "{{registryCode}} sicilini yukarı taşı",
+      "downNamed": "{{registryCode}} sicilini aşağı taşı",
+      "save": "Sırayı kaydet",
+      "reset": "Varsayılana dön"
     }
   },
   "home": {
