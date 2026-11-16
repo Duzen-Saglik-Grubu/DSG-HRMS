@@ -1840,6 +1840,14 @@ namespace Dsg.Hrms.Infrastructure.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("public_id");
 
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Synchronization")
+                        .HasColumnName("source");
+
                     b.Property<string>("StatusCode")
                         .HasColumnType("text")
                         .HasColumnName("status_code");
@@ -1892,6 +1900,8 @@ namespace Dsg.Hrms.Infrastructure.Data.Migrations
                     b.ToTable("employment_assignment", "personnel", t =>
                         {
                             t.HasCheckConstraint("ck_employment_assignment_range", "valid_to IS NULL OR valid_to > valid_from");
+
+                            t.HasCheckConstraint("ck_employment_assignment_source", "source = 'Synchronization' OR (source = 'LogoHistory' AND valid_to IS NOT NULL)");
                         });
                 });
 

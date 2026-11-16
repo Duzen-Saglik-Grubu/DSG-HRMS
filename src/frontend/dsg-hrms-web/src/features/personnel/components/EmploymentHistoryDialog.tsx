@@ -34,8 +34,10 @@ interface EmploymentHistoryDialogProps {
 
 /**
  * Istihdam tarihcesi (PG-PERS-12; SYG-PERS-020): atama (firma, sube, birim, unvan) ve gorev
- * donemleri, yeniden eskiye. "Tarihteki durum" verilirse yalnizca o tarihte gecerli donemler
- * gosterilir; T1 oncesi bir tarih icin kayit yoktur, deger tahmin edilmez (ADR-0021 §2).
+ * donemleri, yeniden eskiye. Atama donemleri ise giris tarihinden baslar; HRMS oncesi LOGO
+ * gorevlendirme gecmisindendir ve yalnizca degisiklik ayri donem olur (#425, KR-147). LOGO'da
+ * unvan kaydi olmayan donemde "LOGO'da kayit yok" yazar. "Tarihteki durum" verilirse yalnizca o
+ * tarihte gecerli donemler gosterilir; deger tahmin edilmez (ADR-0021 §2).
  */
 export function EmploymentHistoryDialog({
   personId,
@@ -127,7 +129,10 @@ function HistoryTables({ history }: { history: EmploymentHistory }) {
                     <TableCell>{period.companyName}</TableCell>
                     <TableCell>{period.branchName ?? '—'}</TableCell>
                     <TableCell>{period.departmentName ?? '—'}</TableCell>
-                    <TableCell>{period.titleName ?? '—'}</TableCell>
+                    <TableCell>
+                      {period.titleName ??
+                        (period.titleNotInLogo ? t('personnel.history.titleNotInLogo') : '—')}
+                    </TableCell>
                     <TableCell>{displayDate(period.validFrom)}</TableCell>
                     <TableCell>
                       <PeriodEnd validTo={period.validTo} />

@@ -1765,9 +1765,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Istihdamin atama (firma, sube, birim, unvan) ve gorev donemleri, yeniden eskiye. Tarih
-         *     verilirse yalnizca o tarihte gecerli donemler doner; T1 oncesi bir tarih icin listeler
-         *     bostur ("kayit yok").
+         * Istihdamin atama (firma, sube, birim, unvan) ve gorev donemleri, yeniden eskiye. Atama
+         *     donemleri ise giris tarihinden baslar; HRMS oncesi donemler LOGO gorevlendirme gecmisindendir
+         *     ve yalnizca degisiklik ayri donem olarak gorunur (#425). Tarih verilirse yalnizca o tarihte
+         *     gecerli donemler doner; ise giristen once bir tarih icin listeler bostur ("kayit yok").
          */
         get: {
             parameters: {
@@ -5161,6 +5162,8 @@ export interface components {
             departmentName: null | string;
             /** @description Unvan (referans veri); karsiligi yoksa bos. */
             titleName: null | string;
+            /** @description Donem LOGO gecmisinden ve LOGO'da unvan kaydi yok (2020 oncesi); ekranda "LOGO'da kayit yok". */
+            titleNotInLogo: boolean;
         };
         /**
          * @description Denetim kaydi turu.

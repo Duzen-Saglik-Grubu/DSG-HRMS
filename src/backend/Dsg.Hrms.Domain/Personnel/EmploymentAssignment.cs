@@ -13,9 +13,10 @@ namespace Dsg.Hrms.Domain.Personnel;
 /// <c>EXCLUDE USING gist</c> kisitiyla zorlar (SYG-PERS-019).
 /// </para>
 /// <para>
-/// Kaynak LOGO'dur ve LOGO yalnizca bugunku degeri verir. Gecmis, T1'in devreye girdigi gunden
-/// baslar; onceki donemler icin deger uydurulmaz. Gecis kurallari
-/// <see cref="AssignmentTimeline"/>'dadir.
+/// Kaynak LOGO'dur. Senkronizasyon kartin bugunku degerini izler ve degisiklikte donem acar
+/// (<see cref="AssignmentTimeline"/>). HRMS'in ilk kaydindan onceki donemler, ise giris
+/// tarihinden baslayarak LOGO'nun gorevlendirme gecmisinden bir kez aktarilir
+/// (<see cref="AssignmentHistory"/>, #425, <c>KR-147</c>); deger uydurulmaz.
 /// </para>
 /// </remarks>
 public sealed class EmploymentAssignment : Entity, IAuditable
@@ -60,6 +61,10 @@ public sealed class EmploymentAssignment : Entity, IAuditable
     [AuditVisible("SGK meslek adi resmi bir tanimdir; kisiyi tek basina tanimlamaz")]
     public string? OccupationName { get; private set; }
 
+    /// <summary>Donemin kaynagi: senkronizasyon veya LOGO gorevlendirme gecmisi (#425).</summary>
+    [AuditVisible("Donemin nereden geldigi; aktarilan gecmisin denetlenebilmesi icin gorunmelidir")]
+    public AssignmentSource Source { get; private set; }
+
     /// <inheritdoc />
     public DateTimeOffset CreatedAt { get; set; }
 
@@ -86,6 +91,13 @@ public sealed class EmploymentAssignment : Entity, IAuditable
     {
         var assignment = new EmploymentAssignment { EmploymentId = employmentId, ValidFrom = from, ValidTo = to };
         assignment.Set(values);
+        return assignment;
+    }
+
+    internal static EmploymentAssignment FromHistory(long employmentId, DateOnly from, DateOnly to, AssignmentValues values)
+    {
+        var assignment = Open(employmentId, from, to, values);
+        assignment.Source = AssignmentSource.LogoHistory;
         return assignment;
     }
 
@@ -127,7 +139,8 @@ public sealed record AssignmentValues(
 /// <remarks>
 /// <list type="bullet">
 /// <item><b>Gun siniri:</b> "bugun" Europe/Istanbul takvim gunudur; cagiran verir.</item>
-/// <item><b>Ilk gorulme, aktif istihdam:</b> kayit bugunden baslar. T1 oncesi icin kayit yoktur.</item>
+/// <item><b>Ilk gorulme, aktif istihdam:</b> kayit bugunden baslar. Oncesi LOGO gecmisinden
+/// doldurulur (<see cref="AssignmentHistory"/>); bu sinif yalnizca senkronizasyon kayitlarini gorur.</item>
 /// <item><b>Ilk gorulme, bitmis istihdam:</b> LOGO karti cikistan sonra donar; karttaki deger cikis
 /// gunundeki deger sayilir ve tek gunluk kapali bir kayit acilir (cikis gunu, ertesi gun haric).
 /// Kartta istihdamin son bilinen nitelikleri bu yuzden gorunur.</item>
@@ -208,5 +221,98 @@ public static class AssignmentTimeline
 
         last.Set(values);
         return (null, true);
+    }
+}
+
+/// <summary>Bir donemin kaynagi (#425, <c>KR-147</c>).</summary>
+public enum AssignmentSource
+{
+    /// <summary>Senkronizasyon kartin bugunku degerini gorup acti.</summary>
+    Synchronization = 0,
+
+    /// <summary>HRMS'in ilk kaydindan onceki donem; LOGO gorevlendirme gecmisinden aktarildi.</summary>
+    LogoHistory = 1,
+}
+
+/// <summary>
+/// LOGO gorevlendirme gecmisinin bir satiri, HRMS kimliklerine cevrilmis (#425).
+/// </summary>
+/// <param name="From">Baslangic (dahil).</param>
+/// <param name="LastDay">Son gun (dahil, LOGO'daki gibi); acik satirda <c>null</c>.</param>
+/// <param name="Values">Firma, sube, birim ve unvan; statu ve SGK meslek bos (LOGO gecmisini tutmaz).</param>
+public sealed record AssignmentHistoryEntry(DateOnly From, DateOnly? LastDay, AssignmentValues Values);
+
+/// <summary>
+/// HRMS'in ilk kaydindan onceki donemleri LOGO gorevlendirme gecmisinden doldurur (#425,
+/// <c>KR-147</c>; ADR-0021 §2; SYG-PERS-018).
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><b>Aralik:</b> ise giris tarihinden, istihdamin en eski senkronizasyon kaydinin
+/// baslangicina kadar. Bu sinirdan sonrasi senkronizasyonundur; aktarilan donem onunla
+/// cakismaz.</item>
+/// <item><b>Bir kez:</b> istihdamda LOGO gecmisinden gelmis kayit varsa yeniden aktarilmaz.
+/// Senkronizasyon kaydi yoksa (kart henuz islenmediyse) bir sey yapilmaz.</item>
+/// <item><b>Yalnizca degisiklik:</b> firma, sube, birim ve unvani ayni olan ardisik satirlar tek
+/// donem olur. LOGO her bordro islemi icin satir acabilir; tarihce yalnizca degisikligi
+/// gosterir.</item>
+/// <item><b>Statu ve SGK meslek:</b> LOGO gecmisini tutmaz; aktarilan donemde bostur, tahmin
+/// edilmez.</item>
+/// <item><b>Ust uste binen satir:</b> sonraki satir oncekinin bittigi gunden baslatilir;
+/// bos aralik olusursa atlanir.</item>
+/// </list>
+/// </remarks>
+public static class AssignmentHistory
+{
+    /// <summary>Eklenecek gecmis donemleri doner; eklenecek bir sey yoksa bos liste.</summary>
+    /// <param name="employment">Istihdam (kimligi ve ise giris tarihi).</param>
+    /// <param name="existing">Istihdamin butun kayitlari; bu calismada eklenen senkronizasyon kaydi dahil.</param>
+    /// <param name="entries">LOGO gecmisinin satirlari; sira onemsizdir.</param>
+    public static IReadOnlyList<EmploymentAssignment> Backfill(
+        Employment employment,
+        IReadOnlyList<EmploymentAssignment> existing,
+        IReadOnlyList<AssignmentHistoryEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(employment);
+        ArgumentNullException.ThrowIfNull(existing);
+        ArgumentNullException.ThrowIfNull(entries);
+
+        if (entries.Count == 0 || existing.Any(a => a.Source == AssignmentSource.LogoHistory))
+        {
+            return [];
+        }
+
+        var live = existing.Where(a => a.Source == AssignmentSource.Synchronization).ToList();
+        if (live.Count == 0)
+        {
+            return [];
+        }
+
+        var boundary = live.Min(a => a.ValidFrom);
+        var periods = new List<(DateOnly From, DateOnly To, AssignmentValues Values)>();
+        var cursor = employment.HireDate;
+
+        foreach (var entry in entries.OrderBy(e => e.From).ThenBy(e => e.LastDay ?? DateOnly.MaxValue))
+        {
+            var from = entry.From > cursor ? entry.From : cursor;
+            var to = entry.LastDay is { } last && last < boundary ? last.AddDays(1) : boundary;
+            if (from >= to)
+            {
+                continue;
+            }
+
+            if (periods.Count > 0 && periods[^1].To == from && periods[^1].Values == entry.Values)
+            {
+                periods[^1] = (periods[^1].From, to, entry.Values);
+            }
+            else
+            {
+                periods.Add((from, to, entry.Values));
+            }
+
+            cursor = to;
+        }
+
+        return [.. periods.Select(p => EmploymentAssignment.FromHistory(employment.Id, p.From, p.To, p.Values))];
     }
 }

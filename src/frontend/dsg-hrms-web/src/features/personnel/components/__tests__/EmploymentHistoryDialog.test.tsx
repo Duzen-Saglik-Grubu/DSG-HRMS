@@ -17,6 +17,7 @@ const HISTORY: EmploymentHistory = {
       branchName: 'Kızılay',
       departmentName: 'Biyokimya',
       titleName: 'Uzman',
+      titleNotInLogo: false,
     },
     {
       validFrom: '2026-01-10',
@@ -25,6 +26,17 @@ const HISTORY: EmploymentHistory = {
       branchName: 'Merkez',
       departmentName: 'Biyokimya',
       titleName: null,
+      titleNotInLogo: false,
+    },
+    {
+      // #425: HRMS oncesi donem LOGO gecmisinden; LOGO'da unvan kaydi yok (2020 oncesi).
+      validFrom: '2015-03-01',
+      validTo: '2026-01-10',
+      companyName: 'Düzen Laboratuvarlar',
+      branchName: 'Merkez',
+      departmentName: 'Mikrobiyoloji',
+      titleName: null,
+      titleNotInLogo: true,
     },
   ],
   duties: [{ id: 'd-1', name: 'Biyolog', validFrom: '2026-01-10', validTo: '2026-03-01' }],
@@ -54,7 +66,7 @@ describe('EmploymentHistoryDialog', () => {
 
     const assignments = await screen.findByRole('table', { name: 'Firma, şube, birim ve ünvan' });
     expect(assignments).toBeInTheDocument();
-    const [current, previous] = rows('Firma, şube, birim ve ünvan');
+    const [current, previous, imported] = rows('Firma, şube, birim ve ünvan');
     expect(current).toHaveTextContent('Kızılay');
     expect(current).toHaveTextContent('01.06.2026');
     expect(current).toHaveTextContent('Devam ediyor');
@@ -64,6 +76,9 @@ describe('EmploymentHistoryDialog', () => {
     expect(previous).toHaveTextContent('31.05.2026');
     // Karsiligi olmayan unvan bos isaretiyle.
     expect(within(previous!).getAllByRole('cell')[3]).toHaveTextContent('—');
+    // Ilk donem ise giris tarihinden; LOGO'da unvan kaydi yoksa bunu soyler (#425).
+    expect(imported).toHaveTextContent('01.03.2015');
+    expect(within(imported!).getAllByRole('cell')[3]).toHaveTextContent("LOGO'da kayıt yok");
 
     const [duty] = rows('Görev');
     expect(duty).toHaveTextContent('Biyolog');
@@ -71,7 +86,7 @@ describe('EmploymentHistoryDialog', () => {
   });
 
   it('tarih secilince o tarihte gecerli donemleri ister; kayit yoksa soyler', async () => {
-    // ADR-0021 §2: T1 oncesi bir tarih icin kayit yoktur, deger tahmin edilmez.
+    // ADR-0021 §2: ise giristen once bir tarih icin kayit yoktur, deger tahmin edilmez.
     const get = vi
       .spyOn(historyApi, 'get')
       .mockImplementation((_, __, date) => Promise.resolve(date ? EMPTY : HISTORY));

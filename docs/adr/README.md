@@ -85,7 +85,7 @@ değildir.
 | [ADR-0018](ADR-0018-ortamlarin-verisi.md) | Ortamların Verisi | Kabul Edildi | 2026-10-14 (1.0) | Yerel geliştirme ve UAT gerçek personel verisiyle; CI sentetik (`KR-108`) |
 | [ADR-0019](ADR-0019-personel-verisine-erisim-kapsam-ve-alan-gorunurlugu.md) | Personel Verisine Erişim: Kapsam ve Alan Görünürlüğü | Kabul Edildi | 2026-11-16 (1.6) | `All`/`Self` kapsam, kapsamlı sorgu, tek görünürlük politikası (yanıt, filtre, dışa aktarma); liste erişim kaydında kişi kimlikleri (`KR-121`) |
 | [ADR-0020](ADR-0020-ozel-nitelikli-verinin-sifrelenmesi.md) | Özel Nitelikli Verinin Şifrelenmesi | Kabul Edildi | 2026-11-14 (1.6) | Kan grubu AES-256-GCM, ayrı anahtar, AAD, blind index yok; yerelde senkronize edilmez (`KR-122`) |
-| [ADR-0021](ADR-0021-t1-veri-modeli-genislemesi.md) | T1 Veri Modeli Genişlemesi | Kabul Edildi | 2026-11-14 (1.7) | Kaynağa göre tablo ayrımı, tarih aralıklı atama ve görev, fotoğraf özeti ve küçük hâli, Türkçe karaktersiz arama (`KR-123`) |
+| [ADR-0021](ADR-0021-t1-veri-modeli-genislemesi.md) | T1 Veri Modeli Genişlemesi | Kabul Edildi | 2026-11-16 (1.8) | Kaynağa göre tablo ayrımı, tarih aralıklı atama ve görev (HRMS öncesi LOGO geçmişinden), fotoğraf özeti ve küçük hâli, Türkçe karaktersiz arama (`KR-123`) |
 | [ADR-0022](ADR-0022-t1-yatay-cekirdekler.md) | T1'de Kurulan Yatay Çekirdekler | Kabul Edildi | 2026-11-14 (1.8) | Referans veri, denetim kaydı görüntüleme, İK'ya bildir ve uygulama içi bildirim, dışa aktarma, parametreler (`KR-124`) |
 | [ADR-0023](ADR-0023-pdf-raporlarinin-skiasharp-ile-uretilmesi.md) | PDF Raporlarının SkiaSharp ile Üretilmesi | Kabul Edildi | 2026-11-14 (1.0) | PDFsharp/MigraDoc AGPL-3.0'a geçti; PDF SkiaSharp ile, Noto Sans gömülü; SixLabors.Fonts 1.x'e sabit (`KR-131`) |
 
@@ -140,3 +140,4 @@ değerlendirilmelidir:
 | 2026-11-14 | 0.15 | ADR-0023 eklendi (`KR-131`, `KR-141`); ADR-0001 ve 0014 durumları; dizin 17 ADR'de geçmişle eşitlendi; kural 2'ye sınıflandırma kalıbı ve CI denetimi (T1 geliştirme sonu denetimi TEC.5-9, TEC.5-10; #389) | Bilgi İşlem |
 | 2026-11-15 | 0.16 | ADR-0011 son değişikliği: §6 kapı listesi güncellendi ve CI denetimine bağlandı (#413) | Bilgi İşlem |
 | 2026-11-16 | 0.17 | ADR-0019 son değişikliği: §6 elle sicil sırası (`KR-146`, #424) | Bilgi İşlem |
+| 2026-11-16 | 0.18 | ADR-0021 1.8: HRMS öncesi dönemler LOGO görevlendirme geçmişinden (`KR-147`, #425) | Bilgi İşlem |

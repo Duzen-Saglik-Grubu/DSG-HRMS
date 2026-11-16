@@ -217,6 +217,63 @@ public sealed class PersonnelDetailsSynchronizerTests
         nothing.NewSensitive.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void Periods_before_the_first_record_are_imported_from_logo_history()
+    {
+        // #425, KR-147: HRMS'in ilk kaydindan oncesi ise giris tarihinden LOGO gecmisiyle doldurulur.
+        // Firma 0 satiri LOGO'nun cikis sonrasi satiridir; HRMS'te firmasi olmadigi icin atlanir.
+        var employment = WithId(Employ(Person(1), "00001", 10, hire: new DateOnly(2015, 1, 1)), 1);
+        var branches = Branches();
+
+        var (added, changed) = PersonnelDetailsSynchronizer.SynchronizeAssignments(
+            AssignmentDetails(5, [
+                History(new DateOnly(2015, 1, 1), new DateOnly(2020, 12, 31), branch: 4, title: null),
+                History(new DateOnly(2021, 1, 1), null, branch: 5, title: "1"),
+                History(Today.AddDays(1), null, branch: 0, title: null, firm: 0),
+            ]),
+            Snapshot([], [employment], branches: branches),
+            Today);
+
+        changed.ShouldBe(1);
+        added.Select(a => (a.Source, a.ValidFrom, a.ValidTo, a.BranchId, a.TitleCode)).ShouldBe([
+            (AssignmentSource.Synchronization, Today, null, 50L, "1"),
+            (AssignmentSource.LogoHistory, new DateOnly(2015, 1, 1), new DateOnly(2021, 1, 1), 40L, null),
+            (AssignmentSource.LogoHistory, new DateOnly(2021, 1, 1), Today, 50L, "1"),
+        ], ignoreOrder: false);
+        added.Where(a => a.Source == AssignmentSource.LogoHistory).ShouldAllBe(a => a.StatusCode == null && a.CompanyId == 1);
+    }
+
+    [Fact]
+    public void Synchronization_does_not_touch_imported_history()
+    {
+        // Ayrilan sicilde LOGO degisikligi senkronizasyonun son kaydini gunceller; aktarilan gecmise dokunmaz.
+        var employment = WithId(Employ(Person(1), "00001", 10, hire: new DateOnly(2015, 1, 1), terminated: Today.AddDays(-30)), 1);
+        var branches = Branches();
+        var history = AssignmentDetails(5, [History(new DateOnly(2015, 1, 1), Today.AddDays(-30), branch: 4, title: "1")]);
+
+        var (first, _) = PersonnelDetailsSynchronizer.SynchronizeAssignments(history, Snapshot([], [employment], branches: branches), Today);
+        var imported = first.Single(a => a.Source == AssignmentSource.LogoHistory);
+
+        var (second, changed) = PersonnelDetailsSynchronizer.SynchronizeAssignments(
+            AssignmentDetails(4, history.History),
+            Snapshot([], [employment], branches: branches) with { Assignments = first },
+            Today);
+
+        second.ShouldBeEmpty();
+        changed.ShouldBe(1);
+        first.Single(a => a.Source == AssignmentSource.Synchronization).BranchId.ShouldBe(40);
+        (imported.ValidFrom, imported.ValidTo, imported.BranchId).ShouldBe((new DateOnly(2015, 1, 1), Today.AddDays(-30), (long?)40));
+    }
+
+    private static LogoAssignmentHistoryRecord History(DateOnly from, DateOnly? lastDay, short branch, string? title, short firm = 1) =>
+        new(10, from, lastDay, firm, branch, null, title);
+
+    private static LogoPersonnelDetails AssignmentDetails(short branch, IReadOnlyList<LogoAssignmentHistoryRecord> history) =>
+        new([], [], [], [new LogoAssignmentRecord(10, 1, branch, null, "1", "A", "2511.01", "Programci")]) { History = history };
+
+    private static List<Branch> Branches() =>
+        [WithId(Branch.FromLogo(1, 4, "Merkez", "Izmir"), 40), WithId(Branch.FromLogo(1, 5, "Sube", "Izmir"), 50)];
+
     private static LogoProfileRecord Profile(int logoRef, short? sex = 1, string? previousSurname = null, short? marital = 2, string? education = null, string? address = null) =>
         new(logoRef, sex, previousSurname, marital, education, address);
 
@@ -236,6 +293,7 @@ public sealed class PersonnelDetailsSynchronizerTests
     {
         var employment = Employment.Create(person, _company, code, new EmploymentDetails(hire ?? new DateOnly(2020, 1, 1), terminated, logoRef), Today);
         typeof(Employment).GetProperty(nameof(Employment.PersonId))!.SetValue(employment, person.Id);
+        typeof(Employment).GetProperty(nameof(Employment.CompanyId))!.SetValue(employment, _company.Id);
         return employment;
     }
 

@@ -28,9 +28,10 @@ public sealed class EmploymentHistoryController : ControllerBase
     }
 
     /// <summary>
-    /// Istihdamin atama (firma, sube, birim, unvan) ve gorev donemleri, yeniden eskiye. Tarih
-    /// verilirse yalnizca o tarihte gecerli donemler doner; T1 oncesi bir tarih icin listeler
-    /// bostur ("kayit yok").
+    /// Istihdamin atama (firma, sube, birim, unvan) ve gorev donemleri, yeniden eskiye. Atama
+    /// donemleri ise giris tarihinden baslar; HRMS oncesi donemler LOGO gorevlendirme gecmisindendir
+    /// ve yalnizca degisiklik ayri donem olarak gorunur (#425). Tarih verilirse yalnizca o tarihte
+    /// gecerli donemler doner; ise giristen once bir tarih icin listeler bostur ("kayit yok").
     /// </summary>
     /// <param name="personId">Kisinin dis kimligi.</param>
     /// <param name="registryCode">Sicil numarasi.</param>
@@ -76,19 +77,21 @@ public sealed record EmploymentHistoryResponse(
 /// <param name="BranchName">Sube.</param>
 /// <param name="DepartmentName">Birim.</param>
 /// <param name="TitleName">Unvan (referans veri); karsiligi yoksa bos.</param>
+/// <param name="TitleNotInLogo">Donem LOGO gecmisinden ve LOGO'da unvan kaydi yok (2020 oncesi); ekranda "LOGO'da kayit yok".</param>
 public sealed record AssignmentPeriodResponse(
     DateOnly ValidFrom,
     DateOnly? ValidTo,
     string CompanyName,
     string? BranchName,
     string? DepartmentName,
-    string? TitleName)
+    string? TitleName,
+    bool TitleNotInLogo)
 {
     /// <summary>Donem kaydindan yanit uretir.</summary>
     public static AssignmentPeriodResponse From(AssignmentRecord record)
     {
         ArgumentNullException.ThrowIfNull(record);
 
-        return new(record.ValidFrom, record.ValidTo, record.CompanyName, record.BranchName, record.DepartmentName, record.TitleName);
+        return new(record.ValidFrom, record.ValidTo, record.CompanyName, record.BranchName, record.DepartmentName, record.TitleName, record.TitleNotInLogo);
     }
 }

@@ -42,6 +42,12 @@ public static class LogoSchema
     /// <summary>Birimler.</summary>
     public const string DepartmentTable = "L_CAPIDEPT";
 
+    /// <summary>
+    /// Gorevlendirme gecmisi (#425, <c>KR-147</c>). Tabloda ucret sutunlari da vardir; yalnizca
+    /// asagidaki tarih, firma, sube, birim ve unvan sutunlari okunur.
+    /// </summary>
+    public const string AssignmentTable = "LH_001_ASSIGN";
+
     /// <summary>Iletisim turu: adres.</summary>
     public const short AddressType = 1;
 
@@ -62,7 +68,7 @@ public static class LogoSchema
 
     /// <summary>Okunan tablolar; yetki ve sema denetimi bu listeyle yapilir.</summary>
     public static IReadOnlyList<string> Tables { get; } =
-        [PersonTable, ContactTable, FirmTable, FamilyTable, IdentityInfoTable, TypeDefinitionTable, DivisionTable, DepartmentTable];
+        [PersonTable, ContactTable, FirmTable, FamilyTable, IdentityInfoTable, TypeDefinitionTable, DivisionTable, DepartmentTable, AssignmentTable];
 
     /// <summary>Beklenen kolonlar ve veri tipleri.</summary>
     public static IReadOnlyList<ExpectedColumn> Columns { get; } =
@@ -113,6 +119,15 @@ public static class LogoSchema
         new(DepartmentTable, "FIRMNR", "smallint"),
         new(DepartmentTable, "NR", "smallint"),
         new(DepartmentTable, "NAME", "varchar"),
+        new(AssignmentTable, "LREF", "int"),
+        new(AssignmentTable, "PERREF", "int"),
+        new(AssignmentTable, "LNNR", "smallint"),
+        new(AssignmentTable, "BEGDATE", "datetime"),
+        new(AssignmentTable, "ENDDATE", "datetime"),
+        new(AssignmentTable, "FIRMNR", "smallint"),
+        new(AssignmentTable, "LOCNR", "smallint"),
+        new(AssignmentTable, "DEPTNR", "smallint"),
+        new(AssignmentTable, "PERTITLE", "varchar"),
     ];
 }
 

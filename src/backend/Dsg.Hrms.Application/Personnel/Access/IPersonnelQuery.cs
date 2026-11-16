@@ -212,4 +212,11 @@ public sealed record AssignmentRecord(
     string? TitleName,
     string? StatusCode,
     string? OccupationCode,
-    string? OccupationName);
+    string? OccupationName)
+{
+    /// <summary>
+    /// Donem LOGO gecmisinden aktarildi ve LOGO'da unvan kaydi yok (2020 oncesi; #425). Ekranda
+    /// "LOGO'da kayit yok" yazar; bos unvan "tanimsiz" anlamina gelmez.
+    /// </summary>
+    public bool TitleNotInLogo { get; init; }
+}

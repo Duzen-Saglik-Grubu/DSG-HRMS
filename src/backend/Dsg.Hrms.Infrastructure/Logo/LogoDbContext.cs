@@ -57,6 +57,9 @@ public sealed class LogoDbContext : DbContext
     /// <summary>Birimler.</summary>
     public DbSet<LogoDepartment> Departments => Set<LogoDepartment>();
 
+    /// <summary>Gorevlendirme gecmisi (yalnizca tarih, firma, sube, birim ve unvan; ucret yok).</summary>
+    public DbSet<LogoAssignment> Assignments => Set<LogoAssignment>();
+
     /// <inheritdoc />
     public override int SaveChanges() => throw new InvalidOperationException(ReadOnlyMessage);
 
@@ -170,6 +173,21 @@ public sealed class LogoDbContext : DbContext
             department.Property(d => d.FirmNumber).HasColumnName("FIRMNR");
             department.Property(d => d.Number).HasColumnName("NR");
             department.Property(d => d.Name).HasColumnName("NAME");
+        });
+
+        modelBuilder.Entity<LogoAssignment>(assignment =>
+        {
+            assignment.ToTable(LogoSchema.AssignmentTable);
+            assignment.HasKey(a => a.LogicalRef);
+            assignment.Property(a => a.LogicalRef).HasColumnName("LREF");
+            assignment.Property(a => a.PersonRef).HasColumnName("PERREF");
+            assignment.Property(a => a.LineNumber).HasColumnName("LNNR");
+            assignment.Property(a => a.BeginDate).HasColumnName("BEGDATE");
+            assignment.Property(a => a.EndDate).HasColumnName("ENDDATE");
+            assignment.Property(a => a.FirmNumber).HasColumnName("FIRMNR");
+            assignment.Property(a => a.BranchNumber).HasColumnName("LOCNR");
+            assignment.Property(a => a.DepartmentNumber).HasColumnName("DEPTNR");
+            assignment.Property(a => a.TitleCode).HasColumnName("PERTITLE");
         });
     }
 }
@@ -349,4 +367,38 @@ public sealed class LogoDepartment
 
     /// <summary>Ad.</summary>
     public string? Name { get; init; }
+}
+
+/// <summary>
+/// LOGO gorevlendirme gecmisi satiri (<c>LH_001_ASSIGN</c>; #425). Tablodaki ucret sutunlari
+/// burada YOKTUR ve eklenemez (<c>LogoFieldScopeTests</c>).
+/// </summary>
+public sealed class LogoAssignment
+{
+    /// <summary>Satir kimligi.</summary>
+    public int LogicalRef { get; init; }
+
+    /// <summary>Kartin <c>LREF</c>'i.</summary>
+    public int? PersonRef { get; init; }
+
+    /// <summary>Kart icindeki satir numarasi; ayni gun baslayan satirlarin sirasi.</summary>
+    public short? LineNumber { get; init; }
+
+    /// <summary>Baslangic.</summary>
+    public DateTime? BeginDate { get; init; }
+
+    /// <summary>Son gun (dahil); acik satirda bos.</summary>
+    public DateTime? EndDate { get; init; }
+
+    /// <summary>Firma numarasi; 0 LOGO'nun cikis sonrasi actigi satirdir.</summary>
+    public short? FirmNumber { get; init; }
+
+    /// <summary>Sube numarasi (firma icinde).</summary>
+    public short? BranchNumber { get; init; }
+
+    /// <summary>Birim numarasi (firma icinde).</summary>
+    public short? DepartmentNumber { get; init; }
+
+    /// <summary>Unvan kodu (<c>PERTITLE</c>; kartin <c>TITLE</c>'i ile ayni kod); 2020 oncesi bos.</summary>
+    public string? TitleCode { get; init; }
 }

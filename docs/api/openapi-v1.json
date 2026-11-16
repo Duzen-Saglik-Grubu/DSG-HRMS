@@ -1874,7 +1874,7 @@
         "tags": [
           "EmploymentHistory"
         ],
-        "summary": "Istihdamin atama (firma, sube, birim, unvan) ve gorev donemleri, yeniden eskiye. Tarih\nverilirse yalnizca o tarihte gecerli donemler doner; T1 oncesi bir tarih icin listeler\nbostur (\"kayit yok\").",
+        "summary": "Istihdamin atama (firma, sube, birim, unvan) ve gorev donemleri, yeniden eskiye. Atama\ndonemleri ise giris tarihinden baslar; HRMS oncesi donemler LOGO gorevlendirme gecmisindendir\nve yalnizca degisiklik ayri donem olarak gorunur (#425). Tarih verilirse yalnizca o tarihte\ngecerli donemler doner; ise giristen once bir tarih icin listeler bostur (\"kayit yok\").",
         "parameters": [
           {
             "name": "personId",
@@ -5904,7 +5904,8 @@
           "companyName",
           "branchName",
           "departmentName",
-          "titleName"
+          "titleName",
+          "titleNotInLogo"
         ],
         "type": "object",
         "properties": {
@@ -5945,6 +5946,10 @@
               "string"
             ],
             "description": "Unvan (referans veri); karsiligi yoksa bos."
+          },
+          "titleNotInLogo": {
+            "type": "boolean",
+            "description": "Donem LOGO gecmisinden ve LOGO'da unvan kaydi yok (2020 oncesi); ekranda \"LOGO'da kayit yok\"."
           }
         },
         "description": "Bir atama donemi."

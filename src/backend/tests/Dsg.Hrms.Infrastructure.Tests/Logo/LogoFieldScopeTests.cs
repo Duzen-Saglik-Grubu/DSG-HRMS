@@ -64,6 +64,17 @@ public sealed class LogoFieldScopeTests
         "L_CAPIDEPT.FIRMNR",        // firma
         "L_CAPIDEPT.NR",            // birim numarasi
         "L_CAPIDEPT.NAME",          // birim adi
+
+        // Gorevlendirme gecmisi (#425, KR-147, SYG-PERS-018); ucret sutunlari okunmaz
+        "LH_001_ASSIGN.LREF",       // baglanti
+        "LH_001_ASSIGN.PERREF",     // baglanti (karta)
+        "LH_001_ASSIGN.LNNR",       // ayni gun baslayan satirlarin sirasi
+        "LH_001_ASSIGN.BEGDATE",    // donem baslangici
+        "LH_001_ASSIGN.ENDDATE",    // donemin son gunu
+        "LH_001_ASSIGN.FIRMNR",     // firma
+        "LH_001_ASSIGN.LOCNR",      // sube numarasi
+        "LH_001_ASSIGN.DEPTNR",     // birim numarasi
+        "LH_001_ASSIGN.PERTITLE",   // unvan kodu
     ];
 
     [Fact]
@@ -96,6 +107,26 @@ public sealed class LogoFieldScopeTests
         columns.ShouldNotContain(c => c.Contains("RELIG", StringComparison.OrdinalIgnoreCase) || c.Contains("HEALTH", StringComparison.OrdinalIgnoreCase));
         LogoSchema.Tables.ShouldNotContain(t => t.Contains("HEALTH", StringComparison.OrdinalIgnoreCase));
         LogoSchema.Columns.ShouldNotContain(c => c.Column.Contains("RELIG", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void Assignment_history_never_reads_a_wage_column()
+    {
+        // #425: LH_001_ASSIGN ucret sutunlari da tasir. Yalnizca tarih, firma, sube, birim ve unvan
+        // okunur; ucretle ilgili bir sutun adi eslemede ve sema denetiminde olamaz.
+        using var context = new LogoDbContext(new DbContextOptionsBuilder<LogoDbContext>()
+            .UseSqlServer("Server=model-only;Database=model-only")
+            .Options);
+
+        string[] wageHints = ["WAGE", "SALARY", "NET", "GROSS", "BRUT", "UCRET", "PAY", "AMOUNT", "TOTAL"];
+        var columns = context.Model.GetEntityTypes()
+            .Where(e => e.GetTableName() == LogoSchema.AssignmentTable)
+            .SelectMany(e => e.GetProperties().Select(p => p.GetColumnName()))
+            .Concat(LogoSchema.Columns.Where(c => c.Table == LogoSchema.AssignmentTable).Select(c => c.Column))
+            .ToList();
+
+        columns.ShouldNotBeEmpty();
+        columns.ShouldNotContain(c => wageHints.Any(h => c.Contains(h, StringComparison.OrdinalIgnoreCase)));
     }
 
     [Fact]

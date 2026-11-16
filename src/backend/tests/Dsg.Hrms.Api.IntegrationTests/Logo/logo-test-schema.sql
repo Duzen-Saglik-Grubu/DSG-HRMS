@@ -80,3 +80,18 @@ CREATE TABLE L_CAPIDEPT (
     NR          smallint     NULL,
     NAME        varchar(61)  NULL
 );
+
+-- Gorevlendirme gecmisi (#425). Gercek tabloda ucret sutunlari da vardir; WAGE burada
+-- okunmadigini gostermek icindir.
+CREATE TABLE LH_001_ASSIGN (
+    LREF      int          NOT NULL PRIMARY KEY,
+    PERREF    int          NULL,
+    LNNR      smallint     NULL,
+    BEGDATE   datetime     NULL,
+    ENDDATE   datetime     NULL,
+    FIRMNR    smallint     NULL,
+    LOCNR     smallint     NULL,
+    DEPTNR    smallint     NULL,
+    PERTITLE  varchar(5)   NULL,
+    WAGE      float        NULL
+);

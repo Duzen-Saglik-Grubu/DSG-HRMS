@@ -11,9 +11,10 @@ namespace Dsg.Hrms.Application.Personnel.History;
 public sealed record EmploymentHistory(IReadOnlyList<AssignmentRecord> Assignments, IReadOnlyList<DutyRecord> Duties);
 
 /// <summary>
-/// Istihdam tarihcesi ve tarihli sorgu (PG-PERS-12; SYG-PERS-020). Bir tarih verilirse yalnizca
-/// o tarihte gecerli donemler doner; T1 oncesi bir tarih icin listeler bostur, deger tahmin
-/// edilmez (ADR-0021 §2).
+/// Istihdam tarihcesi ve tarihli sorgu (PG-PERS-12; SYG-PERS-020). Atama donemleri ise giris
+/// tarihinden baslar: HRMS oncesi LOGO gorevlendirme gecmisinden gelir, ardisik ayni donemler tek
+/// donem gorunur (#425, <c>KR-147</c>). Bir tarih verilirse yalnizca o tarihte gecerli donemler
+/// doner; deger tahmin edilmez (ADR-0021 §2).
 /// </summary>
 /// <remarks>
 /// <para>

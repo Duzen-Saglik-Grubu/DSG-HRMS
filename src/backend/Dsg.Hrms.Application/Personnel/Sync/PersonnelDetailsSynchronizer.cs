@@ -140,6 +140,8 @@ public static class PersonnelDetailsSynchronizer
         ArgumentNullException.ThrowIfNull(snapshot);
 
         var records = details.Assignments.GroupBy(a => a.LogoRef).ToDictionary(g => g.Key, g => g.First());
+        var history = details.History.ToLookup(h => h.LogoRef);
+        var companies = snapshot.Companies.ToDictionary(c => c.LogoFirmNumber, c => c.Id);
         var branches = snapshot.Branches.ToDictionary(b => (b.CompanyId, b.LogoNumber), b => b.Id);
         var departments = snapshot.Departments.ToDictionary(d => (d.CompanyId, d.LogoNumber), d => d.Id);
         var existing = snapshot.Assignments.ToLookup(a => a.EmploymentId);
@@ -169,16 +171,57 @@ public static class PersonnelDetailsSynchronizer
                 record.OccupationCode,
                 record.OccupationName);
 
-            var (newRecord, didChange) = AssignmentTimeline.Apply(employment, [.. existing[employment.Id]], values, today);
+            var rows = existing[employment.Id].ToList();
+            var (newRecord, didChange) = AssignmentTimeline.Apply(
+                employment, [.. rows.Where(a => a.Source == AssignmentSource.Synchronization)], values, today);
             if (newRecord is not null)
             {
                 added.Add(newRecord);
+                rows.Add(newRecord);
             }
 
-            changed += didChange ? 1 : 0;
+            // HRMS'in ilk kaydindan oncesi LOGO gecmisinden bir kez doldurulur (#425, KR-147).
+            var backfill = AssignmentHistory.Backfill(employment, rows, HistoryEntries(history[employment.LogoRef], companies, branches, departments));
+            added.AddRange(backfill);
+
+            changed += didChange || backfill.Count > 0 ? 1 : 0;
         }
 
         return (added, changed);
+    }
+
+    /// <summary>
+    /// LOGO gecmisini HRMS kimliklerine cevirir. Firmasi HRMS'te olmayan satir (0: LOGO'nun cikis
+    /// sonrasi satiri) atlanir; tanimsiz sube veya birim bos kalir.
+    /// </summary>
+    private static List<AssignmentHistoryEntry> HistoryEntries(
+        IEnumerable<LogoAssignmentHistoryRecord> records,
+        Dictionary<short, long> companies,
+        Dictionary<(long, short), long> branches,
+        Dictionary<(long, short), long> departments)
+    {
+        var entries = new List<AssignmentHistoryEntry>();
+        foreach (var record in records)
+        {
+            if (!companies.TryGetValue(record.FirmNumber, out var company))
+            {
+                continue;
+            }
+
+            entries.Add(new AssignmentHistoryEntry(
+                record.From,
+                record.LastDay,
+                new AssignmentValues(
+                    company,
+                    record.BranchNumber is { } b && branches.TryGetValue((company, b), out var branchId) ? branchId : null,
+                    record.DepartmentNumber is { } d && departments.TryGetValue((company, d), out var departmentId) ? departmentId : null,
+                    record.TitleCode,
+                    StatusCode: null,
+                    OccupationCode: null,
+                    OccupationName: null)));
+        }
+
+        return entries;
     }
 
     /// <summary>LOGO kodlarini alan modeline cevirir.</summary>
