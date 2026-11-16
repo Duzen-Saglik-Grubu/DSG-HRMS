@@ -92,6 +92,9 @@ public sealed record PersonnelSnapshot(
 {
     /// <summary>Kullanici hesaplari (SYG-KMLK-054, 056).</summary>
     public IReadOnlyList<UserAccount> Accounts { get; init; } = [];
+
+    /// <summary>Elle sicil sirasi, istihdamin ic kimligine gore (#424, <c>KR-146</c>); esas kartin secimi icin.</summary>
+    public IReadOnlyDictionary<long, int> Ranks { get; init; } = new Dictionary<long, int>();
 }
 
 /// <summary>Senkronizasyon sonucu HRMS veritabanina yazilamadiginda firlatilir.</summary>

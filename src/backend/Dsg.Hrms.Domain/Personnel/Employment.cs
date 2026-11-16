@@ -88,37 +88,57 @@ public sealed class Employment : Entity, IAuditable
         terminationDate is null || terminationDate.Value >= today;
 
     /// <summary>
-    /// Kisinin esas istihdami: aktif istihdamlardan ise giris tarihi en eski olan; aktif yoksa
-    /// cikis tarihi en yeni olan (ADR-0019 §6, <c>KR-130</c>). Liste karti ve kisinin LOGO'dan
-    /// gelen genel bilgileri bu istihdamin kartindan alinir.
+    /// Kisinin esas istihdami (ADR-0019 §6, <c>KR-130</c>, <c>KR-146</c>): aktif istihdamlara elle
+    /// sira verildiyse ilk siradaki; verilmediyse ise giris tarihi en eski aktif istihdam; aktif
+    /// yoksa cikis tarihi en yeni olan. Liste karti ve kisinin LOGO'dan gelen genel bilgileri bu
+    /// istihdamin kartindan alinir.
     /// </summary>
     /// <remarks>
     /// Ayni giris tarihli iki aktif istihdamda sicil kodu kucuk olan secilir; secim her
     /// cagrida aynidir.
     /// </remarks>
+    /// <param name="employments">Kisinin istihdamlari.</param>
+    /// <param name="ranks">Elle sira, istihdamin ic kimligine gore (<see cref="EmploymentRank"/>); yoksa bos.</param>
     /// <returns>Istihdam yoksa <c>null</c>.</returns>
-    public static Employment? Primary(IEnumerable<Employment> employments) =>
-        InPrimaryOrder(employments, e => (e.IsActive, e.HireDate, e.TerminationDate, e.RegistryCode)).FirstOrDefault();
+    public static Employment? Primary(IEnumerable<Employment> employments, IReadOnlyDictionary<long, int> ranks) =>
+        InPrimaryOrder(employments, e => (e.IsActive, e.HireDate, e.TerminationDate, e.RegistryCode), e => ranks.TryGetValue(e.Id, out var rank) ? rank : null)
+            .FirstOrDefault();
 
     /// <summary>
-    /// Istihdamlari esas istihdam onde olacak sekilde siralar (SYG-PERS-017, <c>KR-130</c>):
-    /// once aktifler ise giris tarihi eskiden yeniye, sonra ayrilanlar cikis tarihi yeniden eskiye.
-    /// Kisi kartindaki sekmeler bu siradadir; ilk eleman her zaman <see cref="Primary"/> olur.
+    /// Istihdamlari esas istihdam onde olacak sekilde siralar (SYG-PERS-017, <c>KR-130</c>,
+    /// <c>KR-146</c>): once elle sira verilmis aktifler o sirayla, sonra sirasi olmayan aktifler ise
+    /// giris tarihi eskiden yeniye, sonra ayrilanlar cikis tarihi yeniden eskiye. Kisi kartindaki
+    /// sekmeler bu siradadir; ilk eleman her zaman <see cref="Primary"/> olur.
     /// </summary>
     /// <remarks>
-    /// Kural tek yerde kalsin diye istihdamin kendisi yerine okuma modelleri de (kisi karti)
-    /// <paramref name="key"/> ile ayni siralamayi kullanir.
+    /// <para>
+    /// Kural tek yerde kalsin diye istihdamin kendisi yerine okuma modelleri de (kisi karti,
+    /// senkronizasyondaki LOGO kartlari) <paramref name="key"/> ile ayni siralamayi kullanir.
+    /// </para>
+    /// <para>
+    /// Ayrilan istihdamin sirasi yok sayilir: sicil pasiflesince siradan duser. Sirasi olmayan yeni
+    /// aktif sicil, sirasi verilmis sicillerin ardindan gelir.
+    /// </para>
     /// </remarks>
+    /// <param name="employments">Siralanacaklar.</param>
+    /// <param name="key">Varsayilan kuralin alanlari.</param>
+    /// <param name="rank">Elle sira (1 esas); verilmediyse veya <c>null</c> donerse varsayilan kural.</param>
     public static IEnumerable<T> InPrimaryOrder<T>(
         IEnumerable<T> employments,
-        Func<T, (bool IsActive, DateOnly HireDate, DateOnly? TerminationDate, string RegistryCode)> key)
+        Func<T, (bool IsActive, DateOnly HireDate, DateOnly? TerminationDate, string RegistryCode)> key,
+        Func<T, int?>? rank = null)
     {
         ArgumentNullException.ThrowIfNull(employments);
         ArgumentNullException.ThrowIfNull(key);
 
         return employments
-            .Select(e => (Item: e, Key: key(e)))
+            .Select(e =>
+            {
+                var k = key(e);
+                return (Item: e, Key: k, Rank: k.IsActive ? rank?.Invoke(e) : null);
+            })
             .OrderByDescending(x => x.Key.IsActive)
+            .ThenBy(x => x.Rank ?? int.MaxValue)
             .ThenBy(x => x.Key.IsActive ? x.Key.HireDate.DayNumber : -(x.Key.TerminationDate ?? x.Key.HireDate).DayNumber)
             .ThenByDescending(x => x.Key.HireDate)
             .ThenBy(x => x.Key.RegistryCode, StringComparer.Ordinal)

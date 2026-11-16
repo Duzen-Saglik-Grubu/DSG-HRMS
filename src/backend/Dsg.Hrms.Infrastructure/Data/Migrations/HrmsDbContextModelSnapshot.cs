@@ -1977,6 +1977,66 @@ namespace Dsg.Hrms.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Dsg.Hrms.Domain.Personnel.EmploymentRank", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("EmploymentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("employment_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("public_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_employment_rank");
+
+                    b.HasIndex("EmploymentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_employment_rank_employment_id");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_employment_rank_public_id");
+
+                    b.ToTable("employment_rank", "personnel", t =>
+                        {
+                            t.HasCheckConstraint("ck_employment_rank_position", "position >= 1");
+                        });
+                });
+
             modelBuilder.Entity("Dsg.Hrms.Domain.Personnel.Person", b =>
                 {
                     b.Property<long>("Id")
@@ -3202,6 +3262,16 @@ namespace Dsg.Hrms.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_employment_duty_employment_employment_id");
+                });
+
+            modelBuilder.Entity("Dsg.Hrms.Domain.Personnel.EmploymentRank", b =>
+                {
+                    b.HasOne("Dsg.Hrms.Domain.Personnel.Employment", null)
+                        .WithMany()
+                        .HasForeignKey("EmploymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_employment_rank_employment_employment_id");
                 });
 
             modelBuilder.Entity("Dsg.Hrms.Domain.Personnel.PersonMarriage", b =>

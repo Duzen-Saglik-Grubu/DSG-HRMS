@@ -1949,6 +1949,158 @@
         }
       }
     },
+    "/api/v1/personnel/persons/{personId}/employment-order": {
+      "put": {
+        "tags": [
+          "EmploymentOrder"
+        ],
+        "summary": "Aktif sicilleri verilen siraya koyar; ilk sicil esas sicil olur (SYG-PERS-080).",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmploymentOrderRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmploymentOrderRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmploymentOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Sira kaydedildi.",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "400": {
+            "description": "Sira bos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok (`personnel.person.update`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kisi yok ya da kapsam disi.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Sira kisinin aktif sicillerinin tamamini birer kez icermiyor ya da kisinin birden fazla aktif sicili yok.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "EmploymentOrder"
+        ],
+        "summary": "Elle sirayi kaldirir; varsayilan kural gecerli olur (SYG-PERS-080, `KR-130`).",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Varsayilan siraya donuldu (sira zaten varsayilansa da).",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok (`personnel.person.update`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kisi yok ya da kapsam disi.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/personnel/persons/{personId}/marriage": {
       "put": {
         "tags": [
@@ -6514,6 +6666,22 @@
         },
         "description": "Istihdam tarihcesi."
       },
+      "EmploymentOrderRequest": {
+        "required": [
+          "registryCodes"
+        ],
+        "type": "object",
+        "properties": {
+          "registryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Kisinin aktif sicillerinin tamami, esas sicil once."
+          }
+        },
+        "description": "Sicil sirasi istegi."
+      },
       "EmploymentStatusKind": {
         "enum": [
           "active",
@@ -7524,7 +7692,8 @@
           "maritalStatus",
           "educationName",
           "sensitive",
-          "hasPhoto"
+          "hasPhoto",
+          "isOrderManual"
         ],
         "type": "object",
         "properties": {
@@ -7586,7 +7755,7 @@
             "items": {
               "$ref": "#/components/schemas/EmploymentCardResponse"
             },
-            "description": "Istihdamlar; once aktifler ise giris tarihi eskiden yeniye, sonra ayrilanlar cikis tarihi yeniden eskiye (ilk eleman esas sicil, KR-130)."
+            "description": "Istihdamlar, sunucunun sirasiyla (ilk eleman esas sicil; KR-130, KR-146): once aktifler, elle sira verildiyse o sirayla, verilmediyse ise giris tarihi eskiden yeniye; sonra ayrilanlar cikis tarihi yeniden eskiye. Istemci yeniden siralamaz."
           },
           "gender": {
             "oneOf": [
@@ -7638,6 +7807,10 @@
           "hasPhoto": {
             "type": "boolean",
             "description": "Fotografi var mi; varsa `/persons/{personId}/photo` (kendi kartinda `/persons/me/photo`) ucundan alinir."
+          },
+          "isOrderManual": {
+            "type": "boolean",
+            "description": "Aktif sicillerin sirasi elle verildi mi (SYG-PERS-080); `true` ise \"varsayilana don\" anlamlidir."
           },
           "marriage": {
             "oneOf": [
@@ -9163,6 +9336,9 @@
     },
     {
       "name": "EmploymentHistory"
+    },
+    {
+      "name": "EmploymentOrder"
     },
     {
       "name": "Marriage"

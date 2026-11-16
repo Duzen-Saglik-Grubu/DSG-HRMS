@@ -67,7 +67,7 @@ public sealed class DataQualityQuery(HrmsDbContext context, IDateTimeProvider cl
                 employments.TryGetValue(w.RegistryCode, out var e) ? e.Subject : new DataQualitySubject(w.RegistryCode, null, null, null, null, null, null))));
         }
 
-        // Kisi duzeyi: esas istihdamin satirinda, kisi basina bir kez (KR-130).
+        // Kisi duzeyi: esas istihdamin satirinda, kisi basina bir kez (KR-130, KR-146).
         foreach (var primary in PrimaryPerPerson(employments.Values))
         {
             if (primary.Email is null && primary.MobilePhone is null)
@@ -127,7 +127,7 @@ public sealed class DataQualityQuery(HrmsDbContext context, IDateTimeProvider cl
     private static IEnumerable<ActiveEmployment> PrimaryPerPerson(IEnumerable<ActiveEmployment> employments) =>
         employments
             .GroupBy(e => e.PersonDbId)
-            .Select(g => Employment.InPrimaryOrder(g, e => (true, e.HireDate, null, e.Subject.RegistryCode)).First());
+            .Select(g => Employment.InPrimaryOrder(g, e => (true, e.HireDate, null, e.Subject.RegistryCode), e => e.Rank).First());
 
     /// <summary>Aktif istihdamlar, guncel nitelikleri ve gorev durumuyla; sicil koduna gore.</summary>
     private async Task<Dictionary<string, ActiveEmployment>> ActiveEmploymentsAsync(CancellationToken cancellationToken)
@@ -179,6 +179,12 @@ public sealed class DataQualityQuery(HrmsDbContext context, IDateTimeProvider cl
                 .ConfigureAwait(false))
             .ToHashSet();
 
+        var ranks = await context.Set<EmploymentRank>()
+            .AsNoTracking()
+            .Where(r => ids.Contains(r.EmploymentId))
+            .ToDictionaryAsync(r => r.EmploymentId, r => r.Position, cancellationToken)
+            .ConfigureAwait(false);
+
         return rows.ToDictionary(
             r => r.RegistryCode,
             r =>
@@ -192,7 +198,10 @@ public sealed class DataQualityQuery(HrmsDbContext context, IDateTimeProvider cl
                     withDuty.Contains(r.Id),
                     r.Email,
                     r.MobilePhone,
-                    r.IsEmailShared);
+                    r.IsEmailShared)
+                {
+                    Rank = ranks.TryGetValue(r.Id, out var rank) ? rank : null,
+                };
             },
             StringComparer.Ordinal);
     }
@@ -213,5 +222,9 @@ public sealed class DataQualityQuery(HrmsDbContext context, IDateTimeProvider cl
         bool HasCurrentDuty,
         string? Email,
         string? MobilePhone,
-        bool IsEmailShared);
+        bool IsEmailShared)
+    {
+        /// <summary>Elle sicil sirasi (#424); verilmediyse <c>null</c>.</summary>
+        public int? Rank { get; init; }
+    }
 }

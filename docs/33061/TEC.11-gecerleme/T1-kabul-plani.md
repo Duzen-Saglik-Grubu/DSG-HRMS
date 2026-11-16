@@ -5,7 +5,7 @@
 **Modül:** T1 Personel Yönetimi
 **Ölçüt:** `PG-PERS` 1.9: 45 onaylı paydaş gereksinimi ve kabul kriterleri (İK onayı 19.10.2026; PG-PERS-45 20.10.2026)
 **Hazırlayan:** Bilgi İşlem · **Gözden geçirecek ve kabul kararını verecek:** İK
-**Son güncelleme:** 2026-11-16 · **Durum:** **Taslak 0.3.** Plan–kod–gereksinim karşılaştırması yapıldı (#419, #420). Bilgi İşlem provası 15.11.2026'da yapıldı: 13 senaryo uygulandı; 2 farklılık (PKS-05: UAT #419'dan önceki sürümdeydi; PKS-07: #423) ve 2 değişiklik talebi (PKS-01: #424; PKS-03: #425). İK gözden geçirmesi ve İK ön denemesi bekleniyor (#399)
+**Son güncelleme:** 2026-11-16 · **Durum:** **Taslak 0.4.** Plan–kod–gereksinim karşılaştırması yapıldı (#419, #420). Bilgi İşlem provası 15.11.2026'da yapıldı: 13 senaryo uygulandı; 2 farklılık (PKS-05: UAT #419'dan önceki sürümdeydi; PKS-07: #423) ve 2 değişiklik talebi (PKS-01: #424; PKS-03: #425). İK iki talebi 16.11.2026'da kabulden önce yapılmak üzere onayladı; #424 T-15 olarak eklendi. İK gözden geçirmesi ve İK ön denemesi bekleniyor (#399)
 
 > **Kimlikler:** T3 planındaki `KS-` ve `KG-` kimlikleri izlenebilirlik matrisinin T3
 > satırlarında kullanılıyor. T1'de karışmasın diye senaryolar `PKS-`, kanıt gösterimleri
@@ -102,13 +102,15 @@ yalnızca gözlemler. Kullanıcı takılırsa gözlem notu düşülür.
 2. Sayfalar arasında geçer; sayfa boyutunu değiştirir.
 3. Görünümü tabloya çevirir, Ad veya Soyad sütununa göre artan ve azalan sıralar, sonra kart görünümüne döner.
 4. Fotoğrafı olmayan bir kişinin kartına bakar.
+5. Birden fazla aktif sicili olan bir kişinin kartını açar. "Sicil sırası"na basar, ikinci sicili ilk sıraya taşır ve kaydeder. Listeye dönüp kişinin kartına bakar. Sonra aynı pencerede "Varsayılana dön"e basar (T-15).
 
 **Beklenen:**
 - Liste kart ızgarasıyla ve **24 kartla** açılır. Kartta fotoğraf, ad soyad, sicil, şube / birim ve ünvan / görev vardır.
 - Yalnızca aktif çalışanlar gelir. Toplam kayıt sayısı ve son senkronizasyon zamanı görünür.
 - Liste varsayılan olarak ada göre sıralıdır. Tablo görünümünde Ad ve Soyad sütunları sıralanır; diğer sütunlar sıralanmaz (T-14).
 - Fotoğrafı olmayan kişide ad-soyad baş harfleri görünür.
-- Çok sicilli kişi listede **bir kez** görünür. Karttaki şube ve birim, esas sicilden (işe giriş tarihi en eski aktif sicil) gelir ve "X sicil" işareti vardır (T-03).
+- Çok sicilli kişi listede **bir kez** görünür. Karttaki şube ve birim, esas sicilden gelir ve "X sicil" işareti vardır. Sıra verilmemişse esas sicil, işe giriş tarihi en eski aktif sicildir (T-03).
+- Sıra değiştirilince kişi kartının ilk sekmesi ve listedeki kart ilk sıradaki sicili gösterir; kartta "Sıra elle verildi" yazar. Ayrılan sicil pencerede yer almaz. "Varsayılana dön" işe giriş tarihi en eski aktif sicili yeniden esas yapar. Değişiklik "Denetim kayıtları"nda görünür (T-15).
 
 **Kapsadığı gereksinimler:** PG-PERS-07, 09, 13, 16, 17, 23, 35
 
@@ -229,7 +231,7 @@ yalnızca gözlemler. Kullanıcı takılırsa gözlem notu düşülür.
 
 **Beklenen:**
 - Alanlar seçilebilir. Excel'de seçilen alanlar düz liste olarak, PDF'te fotoğraflı gelir.
-- Her satır bir kişidir; istihdam alanları esas sicilden gelir (T-12).
+- Her satır bir kişidir; istihdam alanları esas sicilden gelir (T-12). Sırası elle verilmiş kişide bu, ilk sıradaki sicildir (T-15).
 - Aktarım "Denetim kayıtları"nda görünür (PKS-12).
 
 **Kapsadığı gereksinimler:** PG-PERS-30, 42
@@ -317,8 +319,8 @@ ve testlerdedir.
 
 ### 6.2 İK'nın teyit edeceği maddeler
 
-**Değişiklik talepleri (T-01…T-09).** Onaylı gereksinimler T1 geliştirmesi sırasında dokuz
-talepte değişti (onaylayan rol kaydı:
+**Değişiklik talepleri (T-01…T-09, T-15).** Onaylı gereksinimler T1 geliştirmesi sırasında dokuz
+talepte, Bilgi İşlem provasından sonra bir talepte daha değişti (onaylayan rol kaydı:
 `TEC.2-paydas-ihtiyac-ve-gereksinimleri/kayitlar/2026-11-14-t1-degisiklik-talebi-onay-kaydi.md`).
 Talepler kabulde senaryoda gösterilir; İK yeni davranışı teyit eder.
 
@@ -326,13 +328,14 @@ Talepler kabulde senaryoda gösterilir; İK yeni davranışı teyit eder.
 |---|---|---|---|
 | T-01 | Çalışma şekli kapsamdan çıkarıldı (PG-PERS-12) | İK, 22.10.2026 | PKS-03 |
 | T-02 | Firma da tarih aralıklı tutulur (PG-PERS-12) | İK, 24.10.2026 | PKS-03 |
-| T-03 | Çok sicilli kişide esas sicil: işe giriş tarihi en eski **aktif** sicil; liste ve kart onun şube ve birimini gösterir (`KR-130`) | Bilgi İşlem 03.11; İK geriye dönük 14.11.2026 | PKS-01, PKS-09 |
+| T-03 | Çok sicilli kişide esas sicil: sıra verilmemişse işe giriş tarihi en eski **aktif** sicil; liste ve kart onun şube ve birimini gösterir (`KR-130`; elle sıra T-15) | Bilgi İşlem 03.11; İK geriye dönük 14.11.2026 | PKS-01, PKS-09 |
 | T-04 | Düzeltme talebi bildirimi Sistem Yöneticisine de gider (PG-PERS-37) | Bilgi İşlem 04.11; İK geriye dönük 14.11.2026 | PKS-07 |
 | T-05 | Senkronizasyon uyarısı uygulama içine ek olarak e-postayla da gider (SYG-PERS-012) | Bilgi İşlem, 05.11.2026 | PKG-03 |
 | T-06 | Acil durum kişisinin yakınlığı serbest metin değil, referans veriden seçilir (SYG-PERS-043) | Bilgi İşlem, 05.11.2026 | PKS-04, PKS-05 |
 | T-07 | Pasif referans tanımı yeniden aktif edilebilir (SYG-PERS-072) | Bilgi İşlem, 06.11.2026 | PKS-05 |
 | T-08 | Giriş izni olan kullanıcı kendi görevini ve acil durum kişilerini girebilir (PG-PERS-44) | Bilgi İşlem 06.11; İK geriye dönük 14.11.2026 | PKS-04 |
 | T-09 | Özel nitelikli verinin yeniden şifrelenmesi yalnızca Sistem Yöneticisinde; İK rolünde yok (`KR-138`) | Bilgi İşlem, 08.11.2026 | PKS-13 |
+| T-15 | Çok sicilli kişide İK aktif sicillerin sırasını kişi bazında değiştirir; ilk sıradaki sicil esas sicildir, "Varsayılana dön" T-03'teki kurala döndürür (PG-PERS-09, `KR-146`, #424) | İK, 16.11.2026 (kabulden önce yapılması istendi) | PKS-01, PKS-09 |
 
 **Bilgi İşlem'in yorumları (T-10…T-14).** Onaylı gereksinimler bu noktalarda ayrıntı
 vermiyordu; yorum SYG-PERS §6'dadır. İK farklı karar verirse değişiklik kabul öncesinde veya
@@ -414,13 +417,13 @@ olarak yeniden denenir" notu düşülür.
 - **Koşullu kabul:** Karşılanmayan bir Zorunlu gereksinim veya uygun çıkmayan PİN-01 için İK gerekçeli koşul ve tarih belirler.
 - **Ret:** Koşul belirlenemiyorsa.
 - **"Olmalı" gereksinimler (07, 15, 16, 18, 23, 31, 33, 39, 41):** Karşılanmayanlar forma yazılır ve iş listesine alınır.
-- **T-01…T-14:** İK her biri için "Uygun" veya "Değiştirilsin" yazar. "Değiştirilsin" denen madde için değişiklik talebi açılır; İK kabulü bu talebe bağlayıp bağlamayacağını formda belirtir.
+- **T-01…T-15:** İK her biri için "Uygun" veya "Değiştirilsin" yazar. "Değiştirilsin" denen madde için değişiklik talebi açılır; İK kabulü bu talebe bağlayıp bağlamayacağını formda belirtir.
 
 Karar `docs/sablonlar/kabul-formu.md` şablonuyla kayda geçer. Formda şunlar yer alır:
 - sürüm etiketi;
 - PİN-01 sonucu (yalnızca sayı);
 - PG-PERS-24 ve 34'ün T2'ye kaldığının gösterildiği;
-- T-01…T-14 için İK'nın kararı.
+- T-01…T-15 için İK'nın kararı.
 
 ---
 
@@ -439,3 +442,4 @@ Kabul kararından önce düzeltilmesi gerekenler İK ile birlikte belirlenir.
 | 2026-11-15 | 0.1 | İlk taslak: 13 senaryo, 11 kanıt gösterimi, PİN-01, teyit maddeleri T-01…T-13; 45 gereksinimin kapsamı (#398) | Bilgi İşlem |
 | 2026-11-15 | 0.2 | Plan–kod–gereksinim karşılaştırması (#399): PKS-01 sıralama Ad/Soyad; PKS-03/04 geçmiş tarih sorgusu; PKS-05 kartın hemen değişmesi (#419) ve pasif tanımın gözlenmesi; PKS-07 talep kutusu, pasif alan ve önerilen değerin silinmesi; PKS-08 yana kaydırma kapsamı ve süzgeç paneli; PKS-09'daki görünürlük maddesi PKG-09'a; PKS-10 arama adımı; PKS-13 bir dakikalık önbellek. PKG-12 (10 yıl, #420), T-14 (sıralama, AN-31). §2 örnek kişi sayımı; §4 `PRM-PRS-02` girildi. §2 İK kullanıcısının görevleri ve §7 notu düzeltildi | Bilgi İşlem |
 | 2026-11-16 | 0.3 | Bilgi İşlem provasının sonucu (durum satırı); §4: `PRM-PRS-02` maddesi ikiye ayrıldı, izin listesi çalışan uygulamanın sağlık ucuyla doğrulanır (#423) | Bilgi İşlem |
+| 2026-11-16 | 0.4 | Değişiklik talebi #424 (İK onayı 16.11.2026): T-15; PKS-01 5. adım ve beklenenler, PKS-09 esas sicil notu; T-03 metni sırası verilmemiş kişiye daraltıldı | Bilgi İşlem |

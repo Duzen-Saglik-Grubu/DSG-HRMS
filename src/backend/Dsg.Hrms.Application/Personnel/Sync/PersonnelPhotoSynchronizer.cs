@@ -42,7 +42,7 @@ public static class PersonnelPhotoSynchronizer
 
         foreach (var personId in snapshot.PersonIds)
         {
-            var primary = Employment.Primary(employmentsByPerson[personId]);
+            var primary = Employment.Primary(employmentsByPerson[personId], snapshot.Ranks);
             var hash = primary is null ? null : hashByCard.GetValueOrDefault(primary.LogoRef);
             var existing = photoByPerson.GetValueOrDefault(personId);
 
@@ -127,7 +127,11 @@ public static class PersonnelPhotoSynchronizer
 public sealed record PersonnelPhotoSnapshot(
     IReadOnlyList<long> PersonIds,
     IReadOnlyList<Employment> Employments,
-    IReadOnlyList<PersonPhoto> Photos);
+    IReadOnlyList<PersonPhoto> Photos)
+{
+    /// <summary>Elle sicil sirasi, istihdamin ic kimligine gore (#424, <c>KR-146</c>); esas kartin secimi icin.</summary>
+    public IReadOnlyDictionary<long, int> Ranks { get; init; } = new Dictionary<long, int>();
+}
 
 /// <summary>Ozet karsilastirmasinin sonucu.</summary>
 /// <param name="ToFetch">Goruntusu okunacak kartlar: kart <c>LREF</c>'i ve kisinin ic kimligi.</param>

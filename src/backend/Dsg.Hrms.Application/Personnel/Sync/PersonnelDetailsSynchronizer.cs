@@ -87,7 +87,7 @@ public static class PersonnelDetailsSynchronizer
 
         foreach (var person in snapshot.Persons)
         {
-            var primary = Employment.Primary(employmentsByPerson[person.Id]);
+            var primary = Employment.Primary(employmentsByPerson[person.Id], snapshot.Ranks);
             if (primary is null || !profiles.TryGetValue(primary.LogoRef, out var profile))
             {
                 continue;
@@ -233,6 +233,9 @@ public sealed record PersonnelDetailsSnapshot(
     /// veya cozulemeyen deger listede yoktur.
     /// </summary>
     public IReadOnlyDictionary<long, short> BloodGroups { get; init; } = new Dictionary<long, short>();
+
+    /// <summary>Elle sicil sirasi, istihdamin ic kimligine gore (#424, <c>KR-146</c>); esas kartin secimi icin.</summary>
+    public IReadOnlyDictionary<long, int> Ranks { get; init; } = new Dictionary<long, int>();
 }
 
 /// <summary>T1 adiminin sonucu.</summary>

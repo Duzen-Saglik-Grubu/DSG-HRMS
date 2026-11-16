@@ -123,6 +123,7 @@ public sealed class PersonCardApiTests : IClassFixture<Identity.RegistrationApiF
     {
         // SYG-PERS-052: yanita eklenen her alan bilincli bir karardir; korumali alanlar
         // (adres, kan grubu, acil durum, evlilik) ayri tablolarla ve gorunurluk testleriyle gelir.
+        // isOrderManual kisisel veri tasimaz; yalnizca sicil sirasinin elle verildigini soyler (SYG-PERS-080).
         await GrantRoleAsync(1, Role.HrIdentityOperationsCode);
         using var client = _fixture.CreateClient();
         var token = await SignInAsync(client);
@@ -131,7 +132,7 @@ public sealed class PersonCardApiTests : IClassFixture<Identity.RegistrationApiF
 
         card.EnumerateObject().Select(p => p.Name).ShouldBe(
             ["personId", "firstName", "lastName", "nationalId", "isNationalIdMasked", "birthDate", "age", "email", "mobilePhone", "isSelf", "employments",
-             "gender", "previousSurname", "maritalStatus", "educationName", "sensitive", "hasPhoto", "marriage"]);
+             "gender", "previousSurname", "maritalStatus", "educationName", "sensitive", "hasPhoto", "isOrderManual", "marriage"]);
         card.GetProperty("sensitive").EnumerateObject().Select(p => p.Name).ShouldBe(["address", "bloodGroup", "emergencyContacts"]);
         // SYG-PERS-036: evlilik bolumu yalnizca view_sensitive ile (ADR-0019 §2; MarriageApiTests).
         card.GetProperty("marriage").EnumerateObject().Select(p => p.Name).ShouldBe(["marriageDate", "allowanceReceived", "editable"]);

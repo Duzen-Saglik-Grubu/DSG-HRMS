@@ -1,16 +1,20 @@
 import { useState, type ReactNode } from 'react';
 import { Alert, Box, Button, Chip, Grid, Paper, Stack, Tab, Tabs, Typography } from '@mui/material';
 import FeedbackOutlined from '@mui/icons-material/FeedbackOutlined';
+import SwapVertRounded from '@mui/icons-material/SwapVertRounded';
 import HistoryRounded from '@mui/icons-material/HistoryRounded';
 import { alpha } from '@mui/material/styles';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { EmploymentCard, PersonCard } from '../api/personsApi';
-import { displayDate, joinParts, orderEmployments } from '../display';
+import { queryKeys } from '@/shared/api/queryKeys';
+import { displayDate, joinParts } from '../display';
 import { permissions } from '@/shared/auth/permissions';
 import { usePermission } from '@/shared/auth/usePermission';
 import { PersonAvatar } from '@/shared/components/PersonAvatar';
 import { DutyField } from './DutyField';
 import { EmploymentHistoryDialog } from './EmploymentHistoryDialog';
+import { EmploymentOrderDialog } from './EmploymentOrderDialog';
 import { MarriageActions } from './MarriageActions';
 import { EmergencyContacts } from './EmergencyContacts';
 import { ReportToHrDialog } from './ReportToHrDialog';
@@ -23,7 +27,8 @@ import { SyncFreshness } from './SyncFreshness';
  */
 export function PersonProfile({ person }: { person: PersonCard }) {
   const { t } = useTranslation();
-  const employments = orderEmployments(person.employments);
+  // Sira sunucudadir (KR-130, KR-146): ilk eleman esas sicildir; istemci yeniden siralamaz.
+  const employments = person.employments;
   const primary = employments[0];
   const [reporting, setReporting] = useState(false);
   const [sent, setSent] = useState(false);
@@ -81,6 +86,7 @@ export function PersonProfile({ person }: { person: PersonCard }) {
             personId={person.personId}
             employments={employments}
             canAssignDuty={canEdit}
+            isOrderManual={person.isOrderManual}
           />
         </Grid>
       </Grid>
@@ -332,23 +338,71 @@ function Employments({
   personId,
   employments,
   canAssignDuty,
+  isOrderManual,
 }: {
   personId: string;
   employments: EmploymentCard[];
-  /** Gorev girisi (SYG-PERS-042; `personnel.person.update`). */
+  /** Gorev girisi ve sicil sirasi (SYG-PERS-042, 080; `personnel.person.update`). */
   canAssignDuty: boolean;
+  /** Aktif sicillerin sirasi elle verilmis mi (SYG-PERS-080). */
+  isOrderManual: boolean;
 }) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [index, setIndex] = useState(0);
+  const [ordering, setOrdering] = useState(false);
   const current = employments[Math.min(index, employments.length - 1)];
+  const active = employments.filter((employment) => employment.isActive);
+  // Sira yalnizca birden fazla aktif sicilde anlamlidir (SYG-PERS-080).
+  const canOrder = canAssignDuty && active.length > 1;
 
   return (
     <Paper variant="outlined" component="section" aria-label={t('personnel.card.sections.work')}>
-      <Box sx={{ px: 2.5, pt: 2.5, pb: employments.length > 1 ? 0 : 2 }}>
-        <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700 }}>
+      <Box
+        sx={{
+          px: 2.5,
+          pt: 2.5,
+          pb: employments.length > 1 ? 0 : 2,
+          display: 'flex',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 1,
+        }}
+      >
+        <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, flexGrow: 1 }}>
           {t('personnel.card.sections.work')}
         </Typography>
+        {isOrderManual && active.length > 1 ? (
+          <Chip size="small" variant="outlined" label={t('personnel.order.manual')} />
+        ) : null}
+        {canOrder ? (
+          <Button
+            size="small"
+            startIcon={<SwapVertRounded />}
+            onClick={() => setOrdering(true)}
+            sx={{ minHeight: 44 }}
+          >
+            {t('personnel.order.open')}
+          </Button>
+        ) : null}
       </Box>
+      {ordering ? (
+        <EmploymentOrderDialog
+          personId={personId}
+          employments={active}
+          isManual={isOrderManual}
+          onClose={() => setOrdering(false)}
+          onSaved={async () => {
+            setOrdering(false);
+            setIndex(0);
+            // Esas sicil kartta, Profilim'de ve listede degisir (#357 dersi: iki kart anahtari da).
+            await Promise.all([
+              queryClient.invalidateQueries({ queryKey: queryKeys.personnel.cards }),
+              queryClient.invalidateQueries({ queryKey: queryKeys.personnel.persons }),
+            ]);
+          }}
+        />
+      ) : null}
       {employments.length > 1 ? (
         <Tabs
           value={index}

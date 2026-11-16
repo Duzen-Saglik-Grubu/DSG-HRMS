@@ -141,7 +141,7 @@ public sealed class PersonnelSyncStore : IPersonnelSyncStore, IAsyncDisposable
             var employments = await context.Set<Employment>().ToListAsync(cancellationToken).ConfigureAwait(false);
             var accounts = await context.Set<UserAccount>().ToListAsync(cancellationToken).ConfigureAwait(false);
 
-            return new PersonnelSnapshot(companies, persons, employments) { Accounts = accounts };
+            return new PersonnelSnapshot(companies, persons, employments) { Accounts = accounts, Ranks = await RanksAsync(cancellationToken).ConfigureAwait(false) };
         }
 
         public void Add(IEnumerable<Company> companies, IEnumerable<Person> persons, IEnumerable<Employment> employments)
@@ -194,6 +194,7 @@ public sealed class PersonnelSyncStore : IPersonnelSyncStore, IAsyncDisposable
                 Assignments = assignments,
                 Duties = duties,
                 BloodGroups = BloodGroups(persons, sensitive),
+                Ranks = await RanksAsync(cancellationToken).ConfigureAwait(false),
             };
         }
 
@@ -243,10 +244,17 @@ public sealed class PersonnelSyncStore : IPersonnelSyncStore, IAsyncDisposable
             var employments = await context.Set<Employment>().ToListAsync(cancellationToken).ConfigureAwait(false);
             var photos = await context.Set<PersonPhoto>().ToListAsync(cancellationToken).ConfigureAwait(false);
 
-            return new PersonnelPhotoSnapshot(personIds, employments, photos);
+            return new PersonnelPhotoSnapshot(personIds, employments, photos) { Ranks = await RanksAsync(cancellationToken).ConfigureAwait(false) };
         }
 
         public void AddPhotos(IEnumerable<PersonPhoto> photos) => context.Set<PersonPhoto>().AddRange(photos);
+
+        // Elle sicil sirasi (#424). Senkronizasyon bu tabloyu yalnizca okur; yazmaz (SYG-PERS-006).
+        private async Task<Dictionary<long, int>> RanksAsync(CancellationToken cancellationToken) =>
+            await context.Set<EmploymentRank>()
+                .AsNoTracking()
+                .ToDictionaryAsync(r => r.EmploymentId, r => r.Position, cancellationToken)
+                .ConfigureAwait(false);
 
         public void RemovePhotos(IEnumerable<PersonPhoto> photos) => context.Set<PersonPhoto>().RemoveRange(photos);
 

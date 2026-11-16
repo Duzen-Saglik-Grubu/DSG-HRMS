@@ -12,7 +12,24 @@ namespace Dsg.Hrms.Application.Tests.Personnel.Sync;
 /// </summary>
 public sealed class PersonnelDetailsSynchronizerTests
 {
+    private static readonly Dictionary<long, int> NoRanks = [];
+
     private readonly Company _company = WithId(Company.FromLogo(1, "Duzen Laboratuvarlar"), 1);
+
+    [Fact]
+    public void Profile_comes_from_the_manually_ranked_card()
+    {
+        // #424, KR-146: IK sirayi degistirdiyse kisinin genel bilgileri ilk siradaki sicilden gelir.
+        var person = Person(1);
+        var older = WithId(Employ(person, "00001", logoRef: 10, hire: new DateOnly(2015, 1, 1)), 1);
+        var newer = WithId(Employ(person, "00002", logoRef: 20, hire: new DateOnly(2022, 1, 1)), 2);
+
+        PersonnelDetailsSynchronizer.Synchronize(
+            Details(Profile(10, education: "Lise"), Profile(20, education: "Lisans")),
+            Snapshot([person], [older, newer]) with { Ranks = new Dictionary<long, int> { [2] = 1, [1] = 2 } });
+
+        person.EducationName.ShouldBe("Lisans");
+    }
 
     [Fact]
     public void Profile_comes_from_the_primary_employment_card()
@@ -38,7 +55,7 @@ public sealed class PersonnelDetailsSynchronizerTests
         var later = Employ(person, "00001", logoRef: 10, hire: new DateOnly(2021, 3, 1));
         var earlier = Employ(person, "00009", logoRef: 90, hire: new DateOnly(2016, 9, 1));
 
-        Employment.Primary([later, earlier]).ShouldBe(earlier);
+        Employment.Primary([later, earlier], NoRanks).ShouldBe(earlier);
     }
 
     [Fact]
@@ -48,7 +65,7 @@ public sealed class PersonnelDetailsSynchronizerTests
         var second = Employ(person, "00007", logoRef: 70, hire: new DateOnly(2020, 1, 1));
         var first = Employ(person, "00003", logoRef: 30, hire: new DateOnly(2020, 1, 1));
 
-        Employment.Primary([second, first]).ShouldBe(first);
+        Employment.Primary([second, first], NoRanks).ShouldBe(first);
     }
 
     [Fact]
@@ -58,7 +75,7 @@ public sealed class PersonnelDetailsSynchronizerTests
         var first = Employ(person, "00001", logoRef: 10, hire: new DateOnly(2010, 1, 1), terminated: new DateOnly(2018, 1, 1));
         var last = Employ(person, "00002", logoRef: 20, hire: new DateOnly(2012, 1, 1), terminated: new DateOnly(2025, 1, 1));
 
-        Employment.Primary([first, last]).ShouldBe(last);
+        Employment.Primary([first, last], NoRanks).ShouldBe(last);
     }
 
     [Fact]

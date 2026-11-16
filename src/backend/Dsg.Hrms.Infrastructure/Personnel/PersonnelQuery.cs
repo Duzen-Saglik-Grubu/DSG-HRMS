@@ -53,15 +53,16 @@ public sealed class PersonnelQuery(HrmsDbContext context, ISystemParameters para
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
         var byPerson = employments.ToLookup(e => e.PersonId);
+        var ranks = await RanksAsync([.. employments.Select(e => e.Id)], cancellationToken).ConfigureAwait(false);
         var withPhoto = (await context.Set<PersonPhoto>()
             .Where(photo => personIds.Contains(photo.PersonId))
             .Select(photo => photo.PersonId)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false)).ToHashSet();
 
-        // Kartta gosterilen esas istihdam (KR-126); nitelikleri yalnizca bu sayfa icin okunur.
+        // Kartta gosterilen esas istihdam (KR-130, KR-146); nitelikleri yalnizca bu sayfa icin okunur.
         var primaries = page
-            .Select(p => (p.Id, Primary: Employment.Primary(byPerson[p.Id])))
+            .Select(p => (p.Id, Primary: Employment.Primary(byPerson[p.Id], ranks)))
             .Where(x => x.Primary is not null)
             .ToDictionary(x => x.Id, x => x.Primary!);
         long[] primaryIds = [.. primaries.Values.Select(e => e.Id)];
@@ -135,9 +136,10 @@ public sealed class PersonnelQuery(HrmsDbContext context, ISystemParameters para
             .Where(e => personIds.Contains(e.PersonId))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false)).ToLookup(e => e.PersonId);
+        var ranks = await RanksAsync([.. employments.SelectMany(g => g).Select(e => e.Id)], cancellationToken).ConfigureAwait(false);
 
         var primaries = people
-            .Select(p => (p.Id, Primary: Employment.Primary(employments[p.Id])))
+            .Select(p => (p.Id, Primary: Employment.Primary(employments[p.Id], ranks)))
             .Where(x => x.Primary is not null)
             .ToDictionary(x => x.Id, x => x.Primary!);
         long[] primaryIds = [.. primaries.Values.Select(e => e.Id)];
@@ -607,11 +609,25 @@ public sealed class PersonnelQuery(HrmsDbContext context, ISystemParameters para
         long[] ids = [.. record.Employments.Select(e => e.Id)];
         var current = await CurrentAssignmentsAsync(ids, cancellationToken).ConfigureAwait(false);
         var duties = await CurrentDutiesAsync(ids, cancellationToken).ConfigureAwait(false);
+        var ranks = await RanksAsync(ids, cancellationToken).ConfigureAwait(false);
         return record with
         {
-            Employments = [.. record.Employments.Select(e => e with { Current = current.GetValueOrDefault(e.Id), CurrentDuty = duties.GetValueOrDefault(e.Id) })],
+            Employments = [.. record.Employments.Select(e => e with
+            {
+                Current = current.GetValueOrDefault(e.Id),
+                CurrentDuty = duties.GetValueOrDefault(e.Id),
+                Rank = ranks.TryGetValue(e.Id, out var rank) ? rank : null,
+            })],
         };
     }
+
+    /// <summary>Elle verilen sicil sirasi, istihdamin ic kimligine gore (#424, KR-146).</summary>
+    private async Task<Dictionary<long, int>> RanksAsync(long[] employmentIds, CancellationToken cancellationToken) =>
+        await context.Set<EmploymentRank>()
+            .AsNoTracking()
+            .Where(r => employmentIds.Contains(r.EmploymentId))
+            .ToDictionaryAsync(r => r.EmploymentId, r => r.Position, cancellationToken)
+            .ConfigureAwait(false);
 
     /// <summary>
     /// Her istihdamin guncel donemi: acik kayit, yoksa en son kayit (SYG-PERS-038). Bitmis
