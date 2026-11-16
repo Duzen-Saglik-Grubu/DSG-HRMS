@@ -266,7 +266,25 @@ public sealed partial class LogoPersonnelSource : ILogoPersonnelSource
                     Trimmed(occupation?.Description));
             }).ToList();
 
-            return new LogoPersonnelDetails(profiles, divisions, departments, assignments);
+            // Gorevlendirme gecmisi (#425, KR-147): yalnizca tarih, firma, sube, birim ve unvan.
+            // Firma 0 satirlar LOGO'nun cikisin ertesi gunu actigi bos satirlardir; okunmaz.
+            var history = await _context.Assignments
+                .Where(a => a.PersonRef != null && a.BeginDate != null && a.FirmNumber != null && a.FirmNumber != 0)
+                .OrderBy(a => a.PersonRef).ThenBy(a => a.BeginDate).ThenBy(a => a.LineNumber).ThenBy(a => a.LogicalRef)
+                .Select(a => new { PersonRef = a.PersonRef!.Value, BeginDate = a.BeginDate!.Value, a.EndDate, FirmNumber = a.FirmNumber!.Value, a.BranchNumber, a.DepartmentNumber, a.TitleCode })
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+            return new LogoPersonnelDetails(profiles, divisions, departments, assignments)
+            {
+                History = [.. history.Select(h => new LogoAssignmentHistoryRecord(
+                    h.PersonRef,
+                    DateOnly.FromDateTime(h.BeginDate),
+                    ToDate(h.EndDate),
+                    h.FirmNumber,
+                    h.BranchNumber,
+                    h.DepartmentNumber,
+                    Trimmed(h.TitleCode)))],
+            };
         }).ConfigureAwait(false);
     }
 

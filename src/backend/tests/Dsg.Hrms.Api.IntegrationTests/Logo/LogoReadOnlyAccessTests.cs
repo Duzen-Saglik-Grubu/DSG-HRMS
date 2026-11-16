@@ -88,6 +88,7 @@ public sealed class LogoReadOnlyAccessTests : IAsyncLifetime
     [InlineData("DELETE FROM LH_001_PERSON WHERE LREF = 1")]
     [InlineData("UPDATE LH_001_CONTACT SET EXP1 = 'x@duzen.com.tr' WHERE LREF = 10")]
     [InlineData("INSERT INTO L_CAPIFIRM (NR, NAME) VALUES (99, 'Yeni Firma')")]
+    [InlineData("UPDATE LH_001_ASSIGN SET WAGE = 0")]
     public async Task Read_only_login_cannot_write(string statement)
     {
         // KR-003: LOGO'ya yazma, guncelleme ve silme KESINLIKLE yapilamaz.
@@ -249,6 +250,14 @@ public sealed class LogoReadOnlyAccessTests : IAsyncLifetime
             new LogoAssignmentRecord(1, 1, BranchNumber: 0, DepartmentNumber: 7, TitleCode: "1", StatusCode: "A", OccupationCode: "2511.01", OccupationName: "Programci"));
         details.Assignments.Single(a => a.LogoRef == 2).ShouldBe(
             new LogoAssignmentRecord(2, 2, null, null, null, null, null, null));
+
+        // #425, KR-147: gorevlendirme gecmisi; yalnizca tarih, firma, sube, birim ve unvan. Ucret okunmaz.
+        commands.ShouldAllBe(command => !command.Contains("WAGE", StringComparison.OrdinalIgnoreCase));
+        details.History.ShouldBe([
+            new LogoAssignmentHistoryRecord(1, new DateOnly(2020, 1, 1), new DateOnly(2023, 5, 31), 1, 0, 7, null),
+            new LogoAssignmentHistoryRecord(1, new DateOnly(2023, 6, 1), null, 1, 0, 7, "1"),
+            new LogoAssignmentHistoryRecord(2, new DateOnly(2019, 5, 1), new DateOnly(2024, 6, 30), 2, 1, null, null),
+        ]);
     }
 
     [Fact]
@@ -356,6 +365,15 @@ public sealed class LogoReadOnlyAccessTests : IAsyncLifetime
                 (2, 2, 1, '   ', NULL);
             INSERT INTO L_CAPIDEPT (LOGICALREF, FIRMNR, NR, NAME) VALUES
                 (1, 1, 7, 'Bilgi Islem');
+
+            -- Gorevlendirme gecmisi (#425): ayni gun baslayan satirlarda LNNR sirasi; firma 0 satiri
+            -- (LOGO'nun cikis sonrasi satiri) okunmaz; ucret (WAGE) hicbir sorguya girmez.
+            INSERT INTO LH_001_ASSIGN (LREF, PERREF, LNNR, BEGDATE, ENDDATE, FIRMNR, LOCNR, DEPTNR, PERTITLE, WAGE) VALUES
+                (900, 1, 2, '2023-06-01', NULL, 1, 0, 7, ' 1 ', 50000),
+                (901, 1, 1, '2020-01-01', '2023-05-31', 1, 0, 7, '', 40000),
+                (902, 2, 1, '2019-05-01', '2024-06-30', 2, 1, NULL, NULL, 30000),
+                (903, 2, 2, '2024-07-01', NULL, 0, 0, 0, NULL, NULL),
+                (904, NULL, 1, '2020-01-01', NULL, 1, 0, 7, NULL, NULL);
             """);
         await ExecuteAsync(AdminConnection(Database), sql);
     }

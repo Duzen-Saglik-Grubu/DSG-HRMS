@@ -26,11 +26,24 @@ public sealed class EmploymentAssignmentConfiguration : IEntityTypeConfiguration
         {
             // Bos veya ters aralik olamaz (valid_to haric ust sinirdir).
             table.HasCheckConstraint("ck_employment_assignment_range", "valid_to IS NULL OR valid_to > valid_from");
+
+            // LOGO gecmisinden aktarilan donem her zaman kapalidir; acik donemi yalnizca senkronizasyon tutar (#425).
+            table.HasCheckConstraint(
+                "ck_employment_assignment_source",
+                "source = 'Synchronization' OR (source = 'LogoHistory' AND valid_to IS NOT NULL)");
         });
 
         builder.HasKey(assignment => assignment.Id);
         builder.Ignore(assignment => assignment.Values);
         builder.Ignore(assignment => assignment.IsOpen);
+
+        // Mevcut kayitlarin tamami senkronizasyonundur; varsayilan deger migration'da onlari doldurur.
+        builder.Property(assignment => assignment.Source)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .HasDefaultValue(AssignmentSource.Synchronization)
+            .HasSentinel((AssignmentSource)(-1))
+            .IsRequired();
 
         builder.HasIndex(assignment => new { assignment.EmploymentId, assignment.ValidFrom });
 

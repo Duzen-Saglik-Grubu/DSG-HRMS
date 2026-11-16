@@ -654,15 +654,22 @@ public sealed class PersonnelQuery(HrmsDbContext context, ISystemParameters para
         if (asOf is { } day)
         {
             // Donem [baslangic, bitis): bitis haric (ADR-0021 §2).
-            assignments = assignments.Where(a => a.ValidFrom <= day && (a.ValidTo == null || day < a.ValidTo));
             duties = duties.Where(d => d.ValidFrom <= day && (d.ValidTo == null || day < d.ValidTo));
         }
 
+        // Atama donemleri once birlestirilir, sonra tarihe gore suzulur: tarihli sorgu, tarihcede
+        // gorunen donemi doner (#425).
         var assignmentRows = await AssignmentRows(assignments).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var periods = AssignmentPeriods.Collapse(assignmentRows.Select(r => r.Record));
+        if (asOf is { } date)
+        {
+            periods = [.. periods.Where(p => p.ValidFrom <= date && (p.ValidTo == null || date < p.ValidTo))];
+        }
+
         var dutyRows = await DutyRows(duties).ToListAsync(cancellationToken).ConfigureAwait(false);
 
         return new EmploymentHistory(
-            [.. assignmentRows.Select(r => r.Record).OrderByDescending(r => r.ValidFrom)],
+            [.. periods.OrderByDescending(r => r.ValidFrom)],
             [.. dutyRows.Select(r => r.Record).OrderByDescending(r => r.ValidFrom)]);
     }
 
@@ -681,7 +688,10 @@ public sealed class PersonnelQuery(HrmsDbContext context, ISystemParameters para
                 a.EmploymentId,
                 new AssignmentRecord(
                     a.ValidFrom, a.ValidTo, c.Name, b.Name, b.City, d.Name,
-                    a.TitleCode, t.Name, a.StatusCode, a.OccupationCode, a.OccupationName));
+                    a.TitleCode, t.Name, a.StatusCode, a.OccupationCode, a.OccupationName)
+                {
+                    TitleNotInLogo = a.Source == AssignmentSource.LogoHistory && a.TitleCode == null,
+                });
 
     /// <summary>Gorev donemlerini adlariyla okur; silinmis kayitlar sorgu suzgeciyle disarida kalir.</summary>
     private IQueryable<DutyRow> DutyRows(IQueryable<EmploymentDuty> duties) =>

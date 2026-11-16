@@ -96,7 +96,31 @@ public sealed record LogoPersonnelDetails(
     IReadOnlyList<LogoProfileRecord> Profiles,
     IReadOnlyList<LogoUnitRecord> Branches,
     IReadOnlyList<LogoUnitRecord> Departments,
-    IReadOnlyList<LogoAssignmentRecord> Assignments);
+    IReadOnlyList<LogoAssignmentRecord> Assignments)
+{
+    /// <summary>
+    /// Kartlarin gorevlendirme gecmisi (#425, <c>KR-147</c>): firma, sube, birim ve unvan
+    /// donemleri. Ucret ve diger alanlar okunmaz.
+    /// </summary>
+    public IReadOnlyList<LogoAssignmentHistoryRecord> History { get; init; } = [];
+}
+
+/// <summary>Bir kartin gorevlendirme gecmisinden bir satir; ham LOGO degerleriyle (#425).</summary>
+/// <param name="LogoRef">Kartin <c>LREF</c>'i.</param>
+/// <param name="From">Baslangic.</param>
+/// <param name="LastDay">Son gun (dahil); acik satirda <c>null</c>.</param>
+/// <param name="FirmNumber">Firma numarasi; 0 gelen satir (LOGO'nun cikis sonrasi satiri) okunmaz.</param>
+/// <param name="BranchNumber">Sube numarasi.</param>
+/// <param name="DepartmentNumber">Birim numarasi.</param>
+/// <param name="TitleCode">Unvan kodu; 2020 oncesi satirlarda bos.</param>
+public sealed record LogoAssignmentHistoryRecord(
+    int LogoRef,
+    DateOnly From,
+    DateOnly? LastDay,
+    short FirmNumber,
+    short? BranchNumber,
+    short? DepartmentNumber,
+    string? TitleCode);
 
 /// <summary>Bir kartin bugunku istihdam nitelikleri; ham LOGO degerleriyle.</summary>
 /// <param name="LogoRef">Kartin <c>LREF</c>'i.</param>

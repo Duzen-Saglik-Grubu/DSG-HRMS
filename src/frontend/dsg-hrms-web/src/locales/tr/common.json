@@ -911,6 +911,7 @@
       "noPeriod": "Kayıt yok",
       "noRecord": "Bu sicil için tarihçe kaydı yok.",
       "noRecordOnDate": "Bu tarih için kayıt yok.",
+      "titleNotInLogo": "LOGO'da kayıt yok",
       "close": "Kapat"
     },
     "duty": {

@@ -62,10 +62,19 @@ public sealed class EmploymentHistoryApiTests : IClassFixture<Identity.Registrat
             status.ShouldBe(HttpStatusCode.OK);
             body.GetProperty("date").ValueKind.ShouldBe(JsonValueKind.Null);
             var assignments = body.GetProperty("assignments").EnumerateArray().ToList();
-            assignments.Select(a => a.GetProperty("branchName").GetString()).ShouldBe(["Kızılay", "Merkez"]);
+            assignments.Select(a => a.GetProperty("branchName").GetString()).ShouldBe(["Kızılay", "Merkez", "Kızılay"]);
             assignments[0].GetProperty("validTo").ValueKind.ShouldBe(JsonValueKind.Null);
-            assignments[1].GetProperty("validFrom").GetString().ShouldBe("2026-01-10");
+
+            // #425: LOGO gecmisinin son donemi HRMS'in ilk donemiyle ayni; tarihcede tek donem.
+            assignments[1].GetProperty("validFrom").GetString().ShouldBe("2025-01-01");
             assignments[1].GetProperty("validTo").GetString().ShouldBe("2026-06-01");
+            assignments[1].GetProperty("titleNotInLogo").GetBoolean().ShouldBeFalse();
+
+            // Ilk donem ise giris tarihinden baslar; LOGO'da unvan kaydi olmayan donem isaretli.
+            assignments[2].GetProperty("validFrom").GetString().ShouldBe("2020-01-01");
+            assignments[2].GetProperty("validTo").GetString().ShouldBe("2025-01-01");
+            assignments[2].GetProperty("titleName").ValueKind.ShouldBe(JsonValueKind.Null);
+            assignments[2].GetProperty("titleNotInLogo").GetBoolean().ShouldBeTrue();
             assignments[1].GetProperty("companyName").GetString().ShouldBe("Duzen Laboratuvarlar");
             assignments[1].GetProperty("departmentName").GetString().ShouldBe("Biyokimya");
 
@@ -85,10 +94,13 @@ public sealed class EmploymentHistoryApiTests : IClassFixture<Identity.Registrat
     [InlineData("2026-04-01", "Merkez", "Yazılım Uzmanı")]
     [InlineData("2026-06-01", "Kızılay", null)]
     [InlineData("2026-05-31", "Merkez", null)]
+    [InlineData("2026-01-09", "Merkez", null)]
+    [InlineData("2021-03-01", "Kızılay", null)]
     public async Task Date_query_returns_the_values_valid_on_that_day(string date, string branch, string? duty)
     {
         // PG-PERS-12 kabul olcutu: gecmis bir tarihte gecerli firma, sube, birim, unvan ve gorev.
-        // Bitis haric: 01.06'da yeni sube gecerlidir; silinmis gorevin donemi bostur.
+        // Bitis haric: 01.06'da yeni sube gecerlidir; silinmis gorevin donemi bostur. HRMS oncesi
+        // tarihler LOGO gecmisinden yanit alir (#425).
         var (client, token) = await HrAsync();
         using (client)
         {
@@ -103,14 +115,14 @@ public sealed class EmploymentHistoryApiTests : IClassFixture<Identity.Registrat
     }
 
     [Fact]
-    public async Task Date_before_T1_has_no_record_and_an_invalid_date_is_a_400()
+    public async Task Date_before_the_hire_date_has_no_record_and_an_invalid_date_is_a_400()
     {
-        // ADR-0021 §2: T1 oncesi bir tarih icin "kayit yok"; deger tahmin edilmez.
+        // ADR-0021 §2 (#425): ise giristen once bir tarih icin "kayit yok"; deger tahmin edilmez.
         var (client, token) = await HrAsync();
         using (client)
         {
             var person = await PersonIdAsync(3);
-            var (status, body) = await SendAsync(client, $"{History(person)}?date=2026-01-09", token);
+            var (status, body) = await SendAsync(client, $"{History(person)}?date=2019-12-31", token);
 
             status.ShouldBe(HttpStatusCode.OK);
             body.GetProperty("assignments").GetArrayLength().ShouldBe(0);
@@ -165,6 +177,13 @@ public sealed class EmploymentHistoryApiTests : IClassFixture<Identity.Registrat
             context.Add(first!);
             var (second, _) = AssignmentTimeline.Apply(employment, [first!], new AssignmentValues(employment.CompanyId, kizilay.Id, department.Id, "2", "A", null, null), new DateOnly(2026, 6, 1));
             context.Add(second!);
+
+            // #425, KR-147: HRMS'in ilk kaydindan (10.01.2026) oncesi LOGO gecmisinden. Son LOGO donemi
+            // HRMS'in ilk donemiyle ayni (Merkez, unvan 2); 2025 oncesinde LOGO'da unvan yok.
+            context.AddRange(AssignmentHistory.Backfill(employment, [first!, second!], [
+                new AssignmentHistoryEntry(new DateOnly(2019, 6, 1), new DateOnly(2024, 12, 31), new AssignmentValues(employment.CompanyId, kizilay.Id, department.Id, null, null, null, null)),
+                new AssignmentHistoryEntry(new DateOnly(2025, 1, 1), null, new AssignmentValues(employment.CompanyId, merkez.Id, department.Id, "2", null, null, null)),
+            ]));
 
             var biologist = ReferenceDefinition.Create(ReferenceType.Duty, $"T{Guid.NewGuid():N}"[..10], "Biyolog", 90);
             var engineer = ReferenceDefinition.Create(ReferenceType.Duty, $"T{Guid.NewGuid():N}"[..10], "Yazılım Uzmanı", 91);
