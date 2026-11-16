@@ -1,6 +1,6 @@
 // Belge tutarliligi denetimi (MAN.6 / TEC.3; #214, denetim A-06 ve TEC.3-7)
 //
-// Alti kural denetlenir; 3-6 sonradan eklendi, ayrintisi kendi bolumunde:
+// Yedi kural denetlenir; 3-7 sonradan eklendi, ayrintisi kendi bolumunde:
 //   1. "Son guncelleme" basligi, degisiklik gecmisinin en yeni satirindan eski olamaz
 //      (harita bolum 4.4, MAN.6 YAKLASIM bolum 2.1). docs/ altindaki her .md dosyasinda, hem
 //      basinda "**Son guncelleme:** YYYY-AA-GG" hem sonunda "Degisiklik Gecmisi"
@@ -14,6 +14,7 @@
 //   5. PG §2 degisiklik talebi sayisi degisiklik gecmisiyle ayni (#392).
 //   6. ADR-0011 §6 kalite kapilari listesi is akislariyla ayni: is akislari, cagirdiklari
 //      betikler ve npm esigi listede (#413).
+//   7. Yordamlar "docker compose ... restart" yazmaz: restart ortam dosyasini yeniden okumaz (#423).
 //
 // Neden otomatik? 13.10.2026 modul sonu denetiminde 13 belgenin basligi gecmisin
 // gerisindeydi ve SYG bolum 1 sayimlari iki degisiklik talebi sonrasinda bayatti. Yazili
@@ -334,6 +335,20 @@ function checkGateList(adrText, workflows) {
   return [...new Set(errors)];
 }
 
+// ------------------------------------------------------------------ 7. compose restart yasagi (#423)
+//
+// "docker compose restart" kapsayiciyi yeniden olusturmaz; ortam dosyasindaki degisiklik
+// (izin listesi, anahtar yuvasi) uygulanmaz. UAT runbook'u 15.11.2026'ya kadar "Yeniden
+// baslat" icin bunu yaziyordu; izin listesi guncellendigi halde IK'ya e-posta gitmedi (#423) ve
+// anahtar dondurme yordami (§5.1) yeni anahtari yuklemeyecekti. Dogrusu "up -d": yapilandirmasi
+// degisen kapsayiciyi yeniden olusturur.
+const RESTART = /docker compose\b[^\n`|]*\srestart\b/;
+
+function checkComposeRestart(files) {
+  return files.filter(({ text }) => RESTART.test(text))
+    .map(({ path }) => `${path}: "docker compose ... restart" ortam dosyasını yeniden okumaz; "up -d" yazın`);
+}
+
 // ------------------------------------------------------------------ calistir
 
 function markdownFiles() {
@@ -520,6 +535,27 @@ if (!adrFiles.length) {
       } else {
         console.log(`✓ ADR-0011 §6: ${workflows.length} iş akışı, çağırdıkları betikler ve npm eşiği listede`);
       }
+    }
+  }
+}
+
+// --- 7. compose restart yasagi (#423)
+{
+  const scripts = existsSync(join(ROOT, 'docker'))
+    ? readdirSync(join(ROOT, 'docker')).filter((f) => f.endsWith('.sh')).map((f) => ({ path: `docker/${f}`, text: read(join(ROOT, 'docker', f)) }))
+    : [];
+  const files = [...docs, ...scripts];
+  // Once denetimin kendisi: runbook'taki eski satir yakalanmali.
+  const probe = checkComposeRestart([{ path: 'sinama.md', text: '| Yeniden başlat | `docker compose -f compose.uat.yml --env-file /opt/x/.env.uat restart` |' }]);
+  if (probe.length !== 1) {
+    fail('compose restart denetimi kendi sınamasını geçemedi');
+  } else {
+    const errors = checkComposeRestart(files);
+    if (errors.length) {
+      fail(`compose restart: ${errors.length} dosya (#423)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ compose restart: ${files.length} belge ve betikte yok; ortam değişikliği "up -d" ile uygulanır`);
     }
   }
 }

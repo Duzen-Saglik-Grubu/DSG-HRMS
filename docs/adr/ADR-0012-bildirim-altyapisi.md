@@ -87,7 +87,8 @@ Hata kodlarının tamamı ve her biri için "yeniden denenecek mi" kararı
 | Kural | Değer |
 |---|---|
 | Zaman aşımı | 10 saniye |
-| Yeniden deneme | Yalnızca geçici hatalarda (ağ, 5xx), üstel geri çekilme, en fazla 2 kez |
+| Yeniden deneme | Yalnızca geçici hatalarda (ağ, 5xx), üstel geri çekilme, en fazla 2 kez (2 ve 10 saniye) |
+| Ertelenmiş deneme (#422) | Yalnızca **işlemsel olmayan** iletilerde (senkronizasyon uyarısı, "İK'ya bildir"): hızlı denemeler geçici hatayla biterse ileti 1, 5 ve 15 dakika sonra yeniden kuyruğa alınır; sonuç son turdan sonra tek kayıt olarak yazılır. Kodlar ertelenmez (SYG-KMLK-079) |
 | Kalıcı hatada | Yeniden denenmez; kayıt altına alınır |
 | Yapılandırma hatası (`30`, `40`) | Yöneticiye bildirim üretir |
 | Kütüphane | `Microsoft.Extensions.Http.Resilience` |
@@ -95,6 +96,13 @@ Hata kodlarının tamamı ve her biri için "yeniden denenecek mi" kararı
 **Bildirim gönderimi ana işlemi bloke etmez.** İzin talebi kaydedilirken SMS
 gönderilemezse talep yine de kaydedilir; bildirim kuyruğa alınır ve yeniden denenir.
 Bildirim başarısızlığı iş işleminin başarısızlığı değildir.
+
+**Ertelenmiş denemenin gerekçesi (#422).** Senkronizasyon uyarısı tam da ağ kesintisinde
+üretilir. LOGO'ya ulaşılamayan kesinti SMTP sunucusunu da etkileyebilir ve 12 saniyeden uzun sürebilir.
+15.11.2026'da uyarı e-postası üç denemeden sonra kayboldu; kesinti 15 dakikadan kısa sürmüştü.
+Toplam ~21 dakikalık bekleme senkronizasyon periyodunu (`PRM-ENT-07`, varsayılan 15 dakika)
+aşar. Bekleme dağıtıcıyı durdurmaz; kodlar arkada beklemez. Ertelenen ileti de bellektedir:
+uygulama kapanırsa kaybolur ve gönderim kaydına `deferred-lost` sonucuyla yazılır.
 
 ### 6. Gönderim kaydı
 
@@ -192,4 +200,5 @@ ibarettir.
 | 2026-09-27 | 0.3 | §3: gönderen adresi ve görünen ad (Düzen İK Sistemi) yazıldı (#85) | Bilgi İşlem |
 | 2026-10-22 | 0.4 | §4: uygulama içi bildirim ve kalıcı kuyruk henüz yok; bellek içi kuyruğun sınırları (#246) | Bilgi İşlem |
 | 2026-10-22 | 0.5 | §4: uygulama içi bildirim çekirdeği T1'de (`KR-124`, ADR-0022) | Bilgi İşlem |
+| 2026-11-16 | 0.7 | §5: işlemsel olmayan iletilerde ertelenmiş deneme (#422) | Bilgi İşlem |
 | 2026-11-14 | 0.6 | Başlık: değişiklik geçmişinde anılan `KR-082`, `KR-083`, `KR-124` "Karar defteri karşılığı" satırına eklendi (T1 geliştirme sonu denetimi TEC.5-9, #389) | Bilgi İşlem |

@@ -5,7 +5,7 @@
 **Modül:** T1 Personel Yönetimi
 **Ölçüt:** `PG-PERS` 1.9: 45 onaylı paydaş gereksinimi ve kabul kriterleri (İK onayı 19.10.2026; PG-PERS-45 20.10.2026)
 **Hazırlayan:** Bilgi İşlem · **Gözden geçirecek ve kabul kararını verecek:** İK
-**Son güncelleme:** 2026-11-15 · **Durum:** **Taslak 0.2.** Plan–kod–gereksinim karşılaştırması yapıldı (#419, #420). İK gözden geçirmesi, İK ön denemesi ve Bilgi İşlem'in ekranda provası bekleniyor (#399)
+**Son güncelleme:** 2026-11-16 · **Durum:** **Taslak 0.3.** Plan–kod–gereksinim karşılaştırması yapıldı (#419, #420). Bilgi İşlem provası 15.11.2026'da yapıldı: 13 senaryo uygulandı; 2 farklılık (PKS-05: UAT #419'dan önceki sürümdeydi; PKS-07: #423) ve 2 değişiklik talebi (PKS-01: #424; PKS-03: #425). İK gözden geçirmesi ve İK ön denemesi bekleniyor (#399)
 
 > **Kimlikler:** T3 planındaki `KS-` ve `KG-` kimlikleri izlenebilirlik matrisinin T3
 > satırlarında kullanılıyor. T1'de karışmasın diye senaryolar `PKS-`, kanıt gösterimleri
@@ -81,7 +81,8 @@ Kabul oturumu ancak aşağıdakilerin tamamı sağlanınca yapılır:
 - [ ] **Bilgi İşlem provası:** Her senaryo ekranda bir kez denendi; her beklenen sonuç gereksinimin kabul kriteriyle karşılaştırıldı; örnek kişilerin varlığı sayıyla doğrulandı (#399)
 - [ ] Kabul adayı sürüm **etiketlendi** ve UAT'ye bu etiketten kuruldu; dağıtım kaydında A6 geçti (#399)
 - [ ] Katılımcılar İK tarafından belirlendi; listede olmayanların adresi ve telefonu UAT izin listesine eklendi
-- [x] İK'nın düzeltme talebi e-posta adresi `PRM-PRS-02`'ye girildi ve UAT izin listesinde (15.11.2026: parametrede 1 adres, izin listesinde 1/1; adres depoya yazılmaz)
+- [x] İK'nın düzeltme talebi e-posta adresi `PRM-PRS-02`'ye girildi (15.11.2026; adres depoya yazılmaz)
+- [ ] `PRM-PRS-02` adresi **çalışan uygulamanın** izin listesinde: `/health/notifications` yanıtında `correction-notice-recipient` `Healthy`. Ortam dosyasına bakmak yetmez; kapsayıcı dosyayı oluşturulurken okur (#423). `v0.3.0-rc.1` kurulumunda dağıtım sonrası denetim bunu sınar
 - [ ] Katılımcılara kısa kullanım notu verildi (`T1-kullanim-notu.md`)
 - [ ] Kabul formu hazır: Word taslağı İK belge setinde (A10). Oturumda doldurulan form, `kayitlar/<tarih>-t1-kabul-formu.md` kaydı ve üst verisi temizlenmiş Word kopyası olarak depoya alınır (`KR-107`)
 - [ ] Bilinen açık `[HATA]` kaydı yok veya her biri kabul öncesinde İK'ya bildirildi
@@ -437,3 +438,4 @@ Kabul kararından önce düzeltilmesi gerekenler İK ile birlikte belirlenir.
 |---|---|---|---|
 | 2026-11-15 | 0.1 | İlk taslak: 13 senaryo, 11 kanıt gösterimi, PİN-01, teyit maddeleri T-01…T-13; 45 gereksinimin kapsamı (#398) | Bilgi İşlem |
 | 2026-11-15 | 0.2 | Plan–kod–gereksinim karşılaştırması (#399): PKS-01 sıralama Ad/Soyad; PKS-03/04 geçmiş tarih sorgusu; PKS-05 kartın hemen değişmesi (#419) ve pasif tanımın gözlenmesi; PKS-07 talep kutusu, pasif alan ve önerilen değerin silinmesi; PKS-08 yana kaydırma kapsamı ve süzgeç paneli; PKS-09'daki görünürlük maddesi PKG-09'a; PKS-10 arama adımı; PKS-13 bir dakikalık önbellek. PKG-12 (10 yıl, #420), T-14 (sıralama, AN-31). §2 örnek kişi sayımı; §4 `PRM-PRS-02` girildi. §2 İK kullanıcısının görevleri ve §7 notu düzeltildi | Bilgi İşlem |
+| 2026-11-16 | 0.3 | Bilgi İşlem provasının sonucu (durum satırı); §4: `PRM-PRS-02` maddesi ikiye ayrıldı, izin listesi çalışan uygulamanın sağlık ucuyla doğrulanır (#423) | Bilgi İşlem |

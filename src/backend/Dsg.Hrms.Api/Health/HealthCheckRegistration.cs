@@ -1,8 +1,10 @@
 using System.Text.Json;
 using Dsg.Hrms.Application.Common.Configuration;
 using Dsg.Hrms.Application.Notifications;
+using Dsg.Hrms.Application.Settings;
 using Dsg.Hrms.Domain.Notifications;
 using Dsg.Hrms.Infrastructure.Configuration;
+using Dsg.Hrms.Infrastructure.Notifications;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
@@ -55,7 +57,17 @@ public static class HealthCheckRegistration
                 timeout: TimeSpan.FromSeconds(5))
             .AddCheck<PersonnelSyncHealthCheck>("personnel-sync", tags: [SyncTag])
             .Add(ChannelCheck("email", NotificationChannel.Email))
-            .Add(ChannelCheck("sms", NotificationChannel.Sms));
+            .Add(ChannelCheck("sms", NotificationChannel.Sms))
+            .Add(new Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration(
+                "correction-notice-recipient",
+                provider =>
+                {
+                    var options = provider.GetRequiredService<NotificationOptions>();
+                    return new CorrectionNoticeRecipientHealthCheck(
+                        provider.GetRequiredService<ISystemParameters>(), options.DeliveryMode != DeliveryMode.LogOnly, options.Permits);
+                },
+                failureStatus: null,
+                tags: [NotificationsTag]));
 
         return services;
     }
