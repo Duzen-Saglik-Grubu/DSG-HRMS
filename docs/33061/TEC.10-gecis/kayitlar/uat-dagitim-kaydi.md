@@ -24,6 +24,11 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 > birleşen `f312510` ile birebir aynıdır. Dağıtım betiği dağıtılan commit'in `main`'de olduğunu
 > denetlemiyordu (T1 denetimi YB-04, #391).
 >
+> **`44731d7` (16.11.2026):** İK ön denemesi için `main` kuruldu (#399). İlk çalıştırma kurulumu
+> tamamladı, ancak doğrulamada `/health/ready`'yi tek denemede istedi, `502` aldı ve satırı yazmadan
+> durdu; API bir saniye sonra sağlıklıydı (#430). Betik yeniden çalıştırıldı (şema aynı, kopya
+> alınmadı); tablodaki satır ikinci çalıştırmanındır. Kurulum öncesi kopya ilk çalıştırmada alındı.
+>
 > **Notlar tablonun üstündedir:** betik satırı dosyanın sonuna ekler; tablonun altına yazılan not
 > tabloyu böler (T1 denetimi A-16, YB-05).
 
@@ -36,3 +41,4 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 | 2026-10-12T19:51:46Z | v0.2.0-rc.5 | `149f6ee` | Doğuş Uçanok | — |
 | 2026-10-21T11:33:58Z | v0.2.0-27-ge488898 | `e488898` | Doğuş Uçanok | — |
 | 2026-11-09T21:26:10Z | v0.2.0-89-g6dbe9d5 | `6dbe9d5` | Claude (Doğuş Uçanok onayıyla) | — |
+| 2026-11-16T20:25:50Z | v0.2.0-111-g44731d7 | `44731d7` | Claude (Doğuş Uçanok onayıyla) | A6 ✓ sağlık 3/3, migration `20261116160451`, port 22/80/443, sır dizini, günlük 0 hata |

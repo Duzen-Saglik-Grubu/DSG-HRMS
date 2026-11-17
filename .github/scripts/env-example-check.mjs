@@ -107,4 +107,53 @@ function downWithoutVolumes(file, text) {
   }
 }
 
+// --- Betikler saglik ucunu bekler (#430) ---
+// Yigin baslatildiktan sonra API birkac saniye dinlemez; web (nginx) bu arada 502 doner. Tek
+// denemelik "/health/" istegi 16.11.2026 UAT kurulumunu calisan bir sistemde durdurdu; dagitim
+// kaydi yazilmadi. Kural: betiklerdeki her "/health/" istegi bir yeniden deneme dongusunun
+// icindedir (onceki 4 satirda for/until/while, arada done yok) ya da curl --retry kullanir.
+// Yaniti beklenmeyen istek (orn. API'nin disariya KAPALI oldugu denetimi) hemen ustteki 3 satirda
+// "# tek-deneme: <gerekce>" ile isaretlenir.
+function unretriedHealthCalls(file, text) {
+  const lines = text.split('\n');
+  const found = [];
+  lines.forEach((line, i) => {
+    if (/^\s*#/.test(line) || !/\bcurl\b.*\/health\//.test(line) || /--retry\b/.test(line)) return;
+    const before = lines.slice(Math.max(0, i - 4), i);
+    const loopIdx = before.findLastIndex((l) => /^\s*(for|until|while)\b/.test(l));
+    const inLoop = loopIdx >= 0 && !before.slice(loopIdx + 1).some((l) => /^\s*done\b/.test(l));
+    const marked = lines.slice(Math.max(0, i - 3), i).some((l) => /^\s*#\s*tek-deneme:\s*\S/.test(l));
+    if (!inLoop && !marked) found.push(`${file}:${i + 1}`);
+  });
+  return found;
+}
+
+{
+  const single = 'health=$(curl -s "$URL/health/ready")';
+  const loop = 'for i in $(seq 1 5); do\n  h=$(curl -s "$URL/health/ready")\n  sleep 1\ndone';
+  const afterLoop = 'for i in 1; do\n  x=1\ndone\nh=$(curl -s "$URL/health/ready")';
+  const marked = '# tek-deneme: kapali olmali\nx=$(curl -s "http://h:5299/health/live")';
+  const probesOk =
+    unretriedHealthCalls('ornek.sh', single).length === 1 &&
+    unretriedHealthCalls('ornek.sh', afterLoop).length === 1 &&
+    unretriedHealthCalls('ornek.sh', loop).length === 0 &&
+    unretriedHealthCalls('ornek.sh', marked).length === 0 &&
+    unretriedHealthCalls('ornek.sh', 'curl --retry 10 "$URL/health/ready"').length === 0;
+  if (!probesOk) {
+    console.error('✗ Sağlık ucu bekleme kuralı kendi sınamasını geçemedi');
+    failures++;
+  } else {
+    const { execFileSync } = await import('node:child_process');
+    const files = execFileSync('git', ['ls-files', '-z', 'docker', 'tools', '.github/scripts'], { cwd: ROOT, encoding: 'utf8' })
+      .split('\0').filter((f) => /\.sh$/.test(f));
+    const found = files.flatMap((f) => unretriedHealthCalls(f, read(f)));
+    if (found.length) {
+      failures++;
+      console.error(`✗ Sağlık ucu tek denemede isteniyor (API henüz dinlemiyorsa 502): ${found.join(', ')}`);
+    } else {
+      console.log(`✓ Betiklerdeki sağlık ucu istekleri yeniden deniyor (${files.length} betik tarandı)`);
+    }
+  }
+}
+
 process.exit(failures ? 1 : 0);

@@ -179,7 +179,14 @@ done
 
 [[ "${status:-}" == '200' ]] || fail "Web arayuzu yanit vermiyor (son durum: ${status:-yok})"
 
-health=$(curl -s --max-time 10 "$BASE_URL/health/ready" || true)
+# Web (nginx) API'den once hazir olur; API henuz dinlemiyorsa /health/ready 502 doner. Tek deneme
+# 16.11.2026 kurulumunu, calisan bir sistemde durdurdu (#430). Saglik ucu her zaman beklenir;
+# CI denetler (env-example-check.mjs).
+for i in $(seq 1 24); do
+  health=$(curl -s --max-time 10 "$BASE_URL/health/ready" || true)
+  grep -q '"status":"Healthy"' <<<"$health" && break
+  sleep 5
+done
 grep -q '"status":"Healthy"' <<<"$health" || fail "Saglik kontrolu basarisiz: $health"
 
 # TLS etkinse: duz HTTP yonlendirmeli ve sertifika GECERLI olmali.
@@ -195,6 +202,7 @@ if [[ "$TLS_ENABLED" == 'true' ]]; then
 fi
 
 # API ve veritabani DISARIYA KAPALI olmali (runbook §1).
+# tek-deneme: yanit BEKLENMEZ; ulasilamamak dogru sonuctur (#430 kurali disinda).
 server_ip="${SERVER#*@}"
 external_status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://$server_ip:5299/health/live" || true)
 [[ "$external_status" == '000' ]] || fail "API disariya acik gorunuyor (durum: $external_status)"
