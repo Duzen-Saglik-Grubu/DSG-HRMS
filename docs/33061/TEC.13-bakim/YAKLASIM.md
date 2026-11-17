@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.13-YAK
 **Süreç:** TEC.13 — Bakım
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-18
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -60,7 +60,7 @@ Hata olmayan ama sistemi etkileyen olaylar (denetimin çökmesi, klasör kaybı,
 | Denetim | Nerede | Etki |
 |---|---|---|
 | .NET paketlerinde bilinen açık | `ci.yml`, `dotnet list package --vulnerable --include-transitive` | Açık varsa CI düşer |
-| Ön yüz paketlerinde orta ve üstü açık | `ci.yml`, `npm audit --audit-level=moderate` (#149; eşik #393'te yüksekten ortaya indi, `KR-143`) | Açık varsa CI düşer. .NET kapısı her düzeyde düşer; iki kapı aynı kuralı uygular |
+| Ön yüz paketlerinde orta ve üstü açık | `ci.yml`, `npm-audit-gate.mjs --audit-level=moderate` (#149; eşik #393'te yüksekten ortaya indi, `KR-143`; #434'te betiğe taşındı) | Açık varsa CI düşer. .NET kapısı her düzeyde düşer; iki kapı aynı kuralı uygular. Yamasız, kritik olmayan ve yalnızca geliştirme bağımlılığındaki açık için en çok 31 günlük istisna `.github/npm-audit-exceptions.json`'a kararla yazılır (`KR-149`); süresi geçen veya bayat istisna CI'ı düşürür |
 | Konteyner imajında kritik ve yüksek açık | `ci.yml`, trivy (yaması olan açıklar) | Açık varsa CI düşer |
 | Taban imaj paketleri | Dockerfile'larda derlemede güncelleme (`KR-065`) | Yeni yamalar her derlemede alınır |
 
@@ -139,3 +139,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) ve üretime geçişten önc
 | 2026-10-05 | 1.0 | İlk oluşturma (#130) | Bilgi İşlem |
 | 2026-11-14 | 1.1 | §2 zamanlanmış `main` sağlık taraması (#208); §7 Dependabot uyarıları (T1 geliştirme sonu denetimi YB-06; #392) | Bilgi İşlem |
 | 2026-11-14 | 1.2 | §2 öncelik kuralı iş akışında ve npm kapısı orta ve üstü (`KR-143`); §5 etiket kuralı; §7 eğilim raporu ve düşük önemli uyarı kuralı (T1 geliştirme sonu denetimi YB-07, YB-08, YB-09; #393) | Bilgi İşlem |
+| 2026-11-18 | 1.3 | §2 ön yüz bağımlılık kapısı: süreli istisna (`KR-149`, #434) | Bilgi İşlem |

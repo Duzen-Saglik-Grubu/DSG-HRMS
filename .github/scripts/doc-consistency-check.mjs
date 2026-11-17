@@ -309,7 +309,8 @@ function checkChangeRequestSummary(name, text) {
 // veya degisti, hicbiri listeye yazilmadi; npm esigi "high"dan "moderate"e indigi halde A5
 // "yuksek ve ustu" diyordu (#413).
 // Kural: (a) her is akisi dosyasi, (b) is akislarinin cagirdigi her .github/scripts betigi
-// ve (c) is akislarindaki "npm audit --audit-level=X" ifadesi §6'da aynen gecer.
+// ve (c) is akislarindaki "npm audit --audit-level=X" ya da "npm-audit-gate.mjs --audit-level=X"
+// ifadesi §6'da aynen gecer (kapi #434'te betige tasindi, KR-149).
 const GATE_ADR = 'docs/adr/ADR-0011-test-stratejisi.md';
 const WORKFLOW_DIR = '.github/workflows';
 
@@ -328,8 +329,8 @@ function checkGateList(adrText, workflows) {
     for (const m of text.matchAll(/scripts\/([A-Za-z0-9._-]+\.(?:mjs|cjs|js|sh))/g)) {
       if (!listed.includes(m[1])) errors.push(`${name} çağırıyor, listede yok: ${m[1]}`);
     }
-    for (const m of text.matchAll(/npm audit (--audit-level=[a-z]+)/g)) {
-      if (!listed.includes(m[1])) errors.push(`${name} "npm audit ${m[1]}" kullanıyor; §6 başka eşik yazıyor`);
+    for (const m of text.matchAll(/npm(?: audit|-audit-gate.mjs) (--audit-level=[a-z]+)/g)) {
+      if (!listed.includes(m[1])) errors.push(`${name} "${m[0]}" kullanıyor; §6 başka eşik yazıyor`);
     }
   }
   return [...new Set(errors)];
@@ -524,8 +525,10 @@ if (!adrFiles.length) {
     // Once denetimin kendisi: listeye girmemis betik ve farkli esik yakalanmali.
     const probeScript = checkGateList(adrText, [...workflows, { name: 'sinama.yml', text: 'run: node .github/scripts/olmayan-kapi.mjs' }]);
     const probeLevel = checkGateList(adrText, [{ name: 'sinama.yml', text: 'run: npm audit --audit-level=critical' }]);
+    const probeGate = checkGateList(adrText, [{ name: 'sinama.yml', text: 'run: node ../../../.github/scripts/npm-audit-gate.mjs --audit-level=critical' }]);
     if (!probeScript.some((e) => e.includes('olmayan-kapi.mjs')) || !probeScript.some((e) => e.includes('sinama.yml'))
-        || !probeLevel.some((e) => e.includes('--audit-level=critical'))) {
+        || !probeLevel.some((e) => e.includes('--audit-level=critical'))
+        || !probeGate.some((e) => e.includes('--audit-level=critical'))) {
       fail('Kalite kapıları denetimi kendi sınamasını geçemedi');
     } else {
       const errors = checkGateList(adrText, workflows);
