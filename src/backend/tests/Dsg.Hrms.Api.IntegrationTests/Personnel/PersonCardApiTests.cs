@@ -174,7 +174,7 @@ public sealed class PersonCardApiTests : IClassFixture<Identity.RegistrationApiF
     public async Task Employment_tab_shows_the_latest_work_life_values()
     {
         // SYG-PERS-038: sehir, firma, sube, birim, unvan, statu, SGK meslek. Bitmis istihdamda son
-        // bilinen degerler (cikis gunundeki) gorunur; hic kaydi olmayan istihdamda bolum bostur.
+        // donemin degerleri gorunur; hic kaydi olmayan istihdamda bolum bostur.
         await GrantRoleAsync(1, Role.HrIdentityOperationsCode);
         await _fixture.WithDbAsync(async context =>
         {
@@ -188,9 +188,8 @@ public sealed class PersonCardApiTests : IClassFixture<Identity.RegistrationApiF
             var department = Domain.Organization.Department.FromLogo(employment.CompanyId, 7, "Bilgi Islem");
             context.AddRange(branch, department);
             await context.SaveChangesAsync();
-            var (assignment, _) = AssignmentTimeline.Apply(
-                employment, [], new AssignmentValues(employment.CompanyId, branch.Id, department.Id, "2", "A", "2511.01", "Programci"), Today);
-            context.Add(assignment!);
+            context.AddRange(TestAssignments.Single(
+                employment, new AssignmentValues(employment.CompanyId, branch.Id, department.Id, "2", "A", "2511.01", "Programci"), Today));
             return await context.SaveChangesAsync();
         });
         using var client = _fixture.CreateClient();
@@ -205,7 +204,8 @@ public sealed class PersonCardApiTests : IClassFixture<Identity.RegistrationApiF
         workLife.GetProperty("departmentName").GetString().ShouldBe("Bilgi Islem");
         workLife.GetProperty("titleCode").GetString().ShouldBe("2");
         workLife.GetProperty("occupationName").GetString().ShouldBe("Programci");
-        workLife.GetProperty("since").GetString().ShouldBe(Today.AddDays(-1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        // Donem LOGO gecmisinden gelir (#432): ayrilan sicilde de son donemin baslangici, burada ise giris.
+        workLife.GetProperty("since").GetString().ShouldBe("2020-01-01");
         own.GetProperty("workLife").ValueKind.ShouldBe(JsonValueKind.Null);
     }
 

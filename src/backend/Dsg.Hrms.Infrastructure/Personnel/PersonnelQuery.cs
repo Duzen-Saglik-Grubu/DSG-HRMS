@@ -690,7 +690,7 @@ public sealed class PersonnelQuery(HrmsDbContext context, ISystemParameters para
                     a.ValidFrom, a.ValidTo, c.Name, b.Name, b.City, d.Name,
                     a.TitleCode, t.Name, a.StatusCode, a.OccupationCode, a.OccupationName)
                 {
-                    TitleNotInLogo = a.Source == AssignmentSource.LogoHistory && a.TitleCode == null,
+                    TitleNotInLogo = a.TitleCode == null,
                 });
 
     /// <summary>Gorev donemlerini adlariyla okur; silinmis kayitlar sorgu suzgeciyle disarida kalir.</summary>

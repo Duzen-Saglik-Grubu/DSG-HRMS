@@ -127,11 +127,11 @@ public static class PersonnelDetailsSynchronizer
     }
 
     /// <summary>
-    /// Tarih aralikli nitelikleri uygular (SYG-PERS-018, 021). Sube ve birim kimlikleri gerektigi
-    /// icin tanimlar kaydedildikten sonra cagrilir.
+    /// Tarih aralikli nitelikleri LOGO gorevlendirme gecmisiyle esitler (SYG-PERS-018, 021; #432,
+    /// KR-148). Sube ve birim kimlikleri gerektigi icin tanimlar kaydedildikten sonra cagrilir.
     /// </summary>
-    /// <returns>Eklenecek yeni kayitlar ve degisen istihdam sayisi.</returns>
-    public static (IReadOnlyList<EmploymentAssignment> Added, int EmploymentsChanged) SynchronizeAssignments(
+    /// <returns>Eklenecek ve silinecek kayitlar ve degisen istihdam sayisi.</returns>
+    public static AssignmentSyncResult SynchronizeAssignments(
         LogoPersonnelDetails details,
         PersonnelDetailsSnapshot snapshot,
         DateOnly today)
@@ -147,47 +147,32 @@ public static class PersonnelDetailsSynchronizer
         var existing = snapshot.Assignments.ToLookup(a => a.EmploymentId);
         var duties = snapshot.Duties.ToLookup(d => d.EmploymentId);
         var added = new List<EmploymentAssignment>();
+        var removed = new List<EmploymentAssignment>();
         var changed = 0;
 
         foreach (var employment in snapshot.Employments)
         {
             // Istihdam bitince HRMS'te girilen acik gorev de cikisin ertesi gunu kapanir (SYG-PERS-021).
-            changed += DutyTimeline.CloseOnTermination(employment, [.. duties[employment.Id]]) ? 1 : 0;
+            var dutyClosed = DutyTimeline.CloseOnTermination(employment, [.. duties[employment.Id]]);
 
-            if (!records.TryGetValue(employment.LogoRef, out var record))
-            {
-                continue;
-            }
+            // Statu ve SGK meslek LOGO gecmisinde yok; kartin bugunku degeri guncel doneme yazilir.
+            var current = records.TryGetValue(employment.LogoRef, out var record)
+                ? new CurrentAttributes(record.StatusCode, record.OccupationCode, record.OccupationName)
+                : null;
 
-            // Firma istihdamin bugunku firmasidir (kisi ve istihdam adimi yazdi); sube ve birim
-            // LOGO'da firmaya bagli numaralardir (ADR-0021 §3).
-            var company = employment.CompanyId;
-            var values = new AssignmentValues(
-                company,
-                record.BranchNumber is { } b && branches.TryGetValue((company, b), out var branchId) ? branchId : null,
-                record.DepartmentNumber is { } d && departments.TryGetValue((company, d), out var departmentId) ? departmentId : null,
-                record.TitleCode,
-                record.StatusCode,
-                record.OccupationCode,
-                record.OccupationName);
+            var changes = AssignmentMirror.Reconcile(
+                employment,
+                [.. existing[employment.Id]],
+                HistoryEntries(history[employment.LogoRef], companies, branches, departments),
+                current,
+                today);
+            added.AddRange(changes.Added);
+            removed.AddRange(changes.Removed);
 
-            var rows = existing[employment.Id].ToList();
-            var (newRecord, didChange) = AssignmentTimeline.Apply(
-                employment, [.. rows.Where(a => a.Source == AssignmentSource.Synchronization)], values, today);
-            if (newRecord is not null)
-            {
-                added.Add(newRecord);
-                rows.Add(newRecord);
-            }
-
-            // HRMS'in ilk kaydindan oncesi LOGO gecmisinden bir kez doldurulur (#425, KR-147).
-            var backfill = AssignmentHistory.Backfill(employment, rows, HistoryEntries(history[employment.LogoRef], companies, branches, departments));
-            added.AddRange(backfill);
-
-            changed += didChange || backfill.Count > 0 ? 1 : 0;
+            changed += dutyClosed || changes.Any ? 1 : 0;
         }
 
-        return (added, changed);
+        return new AssignmentSyncResult(added, removed, changed);
     }
 
     /// <summary>
@@ -280,6 +265,15 @@ public sealed record PersonnelDetailsSnapshot(
     /// <summary>Elle sicil sirasi, istihdamin ic kimligine gore (#424, <c>KR-146</c>); esas kartin secimi icin.</summary>
     public IReadOnlyDictionary<long, int> Ranks { get; init; } = new Dictionary<long, int>();
 }
+
+/// <summary>Donem esitlemesinin sonucu (#432).</summary>
+/// <param name="Added">Eklenecek donemler.</param>
+/// <param name="Removed">Silinecek donemler.</param>
+/// <param name="EmploymentsChanged">Donemi veya gorevi degisen istihdam sayisi.</param>
+public sealed record AssignmentSyncResult(
+    IReadOnlyList<EmploymentAssignment> Added,
+    IReadOnlyList<EmploymentAssignment> Removed,
+    int EmploymentsChanged);
 
 /// <summary>T1 adiminin sonucu.</summary>
 /// <param name="NewSensitive">Eklenecek korumali alan satirlari.</param>

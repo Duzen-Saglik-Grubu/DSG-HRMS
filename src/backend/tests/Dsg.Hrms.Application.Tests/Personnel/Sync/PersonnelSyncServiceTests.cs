@@ -58,6 +58,28 @@ public sealed class PersonnelSyncServiceTests
         _savedRuns.Select(r => r.Status).ShouldBe([SyncStatus.Running, SyncStatus.Succeeded]);
     }
 
+    /// <summary>
+    /// Araligi degisen donemin eski hali silinip yazilmadan yenisi eklenmez; ikisi ayni anda
+    /// cakisma kisitina (SYG-PERS-019) takilirdi (#432).
+    /// </summary>
+    [Fact]
+    public async Task Removed_assignments_are_saved_before_new_ones_are_added()
+    {
+        _session.BeginNextStepAsync(Arg.Any<CancellationToken>()).Returns(true, false);
+        _source.GetDetailsAsync(Arg.Any<CancellationToken>()).Returns(new LogoPersonnelDetails([], [], [], []));
+        _session.LoadDetailsAsync(Arg.Any<CancellationToken>()).Returns(new PersonnelDetailsSnapshot([], [], [], [], [], []));
+
+        await CreateService().RunAsync(SyncTrigger.Manual, CancellationToken.None);
+
+        Received.InOrder(() =>
+        {
+            _session.SaveAsync(Arg.Any<CancellationToken>()); // yeni sube ve birimler kimlik alir
+            _session.RemoveAssignments(Arg.Any<IEnumerable<Domain.Personnel.EmploymentAssignment>>());
+            _session.SaveAsync(Arg.Any<CancellationToken>());
+            _session.AddAssignments(Arg.Any<IEnumerable<Domain.Personnel.EmploymentAssignment>>());
+        });
+    }
+
     [Fact]
     public async Task Concurrent_run_is_skipped_without_touching_logo()
     {

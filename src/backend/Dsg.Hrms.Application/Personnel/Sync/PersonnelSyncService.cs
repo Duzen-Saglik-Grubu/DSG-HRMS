@@ -195,11 +195,16 @@ public sealed partial class PersonnelSyncService
             // Yeni sube ve birimler kimlik alsin; atamalar onlara baglanir (SYG-PERS-018).
             await session.SaveAsync(cancellationToken).ConfigureAwait(false);
             var withUnits = await session.LoadDetailsAsync(cancellationToken).ConfigureAwait(false);
-            var (assignments, employmentsChanged) = PersonnelDetailsSynchronizer.SynchronizeAssignments(details, withUnits, _clock.Today);
-            session.AddAssignments(assignments);
+            var assignments = PersonnelDetailsSynchronizer.SynchronizeAssignments(details, withUnits, _clock.Today);
+
+            // Once silinir ve yazilir, sonra eklenir: araligi degisen donemin eski ve yeni hali
+            // EXCLUDE kisitina (SYG-PERS-019) ayni anda takilmaz (#432).
+            session.RemoveAssignments(assignments.Removed);
+            await session.SaveAsync(cancellationToken).ConfigureAwait(false);
+            session.AddAssignments(assignments.Added);
 
             await session.CommitAsync(cancellationToken).ConfigureAwait(false);
-            return (outcome.PersonsUpdated, employmentsChanged, null);
+            return (outcome.PersonsUpdated, assignments.EmploymentsChanged, null);
         }
         catch (LogoUnavailableException ex)
         {

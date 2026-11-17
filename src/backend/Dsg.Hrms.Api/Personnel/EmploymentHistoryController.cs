@@ -77,7 +77,7 @@ public sealed record EmploymentHistoryResponse(
 /// <param name="BranchName">Sube.</param>
 /// <param name="DepartmentName">Birim.</param>
 /// <param name="TitleName">Unvan (referans veri); karsiligi yoksa bos.</param>
-/// <param name="TitleNotInLogo">Donem LOGO gecmisinden ve LOGO'da unvan kaydi yok (2020 oncesi); ekranda "LOGO'da kayit yok".</param>
+/// <param name="TitleNotInLogo">LOGO gorevlendirme gecmisinde unvan kaydi yok (2020 oncesi); ekranda "LOGO'da kayit yok".</param>
 public sealed record AssignmentPeriodResponse(
     DateOnly ValidFrom,
     DateOnly? ValidTo,

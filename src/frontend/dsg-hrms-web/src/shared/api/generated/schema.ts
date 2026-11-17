@@ -5162,7 +5162,7 @@ export interface components {
             departmentName: null | string;
             /** @description Unvan (referans veri); karsiligi yoksa bos. */
             titleName: null | string;
-            /** @description Donem LOGO gecmisinden ve LOGO'da unvan kaydi yok (2020 oncesi); ekranda "LOGO'da kayit yok". */
+            /** @description LOGO gorevlendirme gecmisinde unvan kaydi yok (2020 oncesi); ekranda "LOGO'da kayit yok". */
             titleNotInLogo: boolean;
         };
         /**

@@ -74,6 +74,9 @@ public interface IPersonnelSyncSession : IAsyncDisposable
     /// <summary>Tarih aralikli yeni kayitlari ekler.</summary>
     void AddAssignments(IEnumerable<EmploymentAssignment> assignments);
 
+    /// <summary>LOGO gecmisinde artik bu haliyle olmayan tarih aralikli kayitlari siler (#432).</summary>
+    void RemoveAssignments(IEnumerable<EmploymentAssignment> assignments);
+
     /// <summary>
     /// Bekleyen degisiklikleri islemi onaylamadan yazar; yeni sube ve birimler kimlik alir ve
     /// atamalar onlara baglanabilir. Islem <see cref="CommitAsync"/> ile onaylanir.

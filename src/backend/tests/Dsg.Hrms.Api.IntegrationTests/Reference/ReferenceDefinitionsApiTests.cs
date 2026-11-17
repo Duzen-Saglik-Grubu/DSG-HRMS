@@ -170,9 +170,8 @@ public sealed class ReferenceDefinitionsApiTests : IClassFixture<Identity.Regist
             var existing = await context.Set<EmploymentAssignment>().Where(a => a.EmploymentId == employment.Id).ToListAsync();
             context.RemoveRange(existing);
             await context.SaveChangesAsync();
-            var (assignment, _) = AssignmentTimeline.Apply(
-                employment, [], new AssignmentValues(employment.CompanyId, null, null, titleCode, null, null, null), Today);
-            context.Add(assignment!);
+            context.AddRange(Personnel.TestAssignments.Single(
+                employment, new AssignmentValues(employment.CompanyId, null, null, titleCode, null, null, null), Today));
             return await context.SaveChangesAsync();
         });
 

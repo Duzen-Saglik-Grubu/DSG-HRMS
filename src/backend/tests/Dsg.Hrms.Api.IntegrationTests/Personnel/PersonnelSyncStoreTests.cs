@@ -292,38 +292,47 @@ public sealed class PersonnelSyncStoreTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Assignment_history_is_built_day_by_day_and_closed_on_termination()
+    public async Task Assignment_history_mirrors_logo_and_takes_retroactive_corrections()
     {
-        // SYG-PERS-018, 021 (PG-PERS-12, #284): sube ve firma degisince acik kayit o gun kapanir ve
-        // yenisi acilir; istihdam bitince acik kayit cikisin ertesi gunu kapanir.
-        var day1 = Today;
-        var day2 = Today.AddDays(5);
+        // SYG-PERS-018, 021 (#432, KR-148): donemler ise giristen LOGO gorevlendirme gecmisinin
+        // yansimasidir. Gecmise yonelik duzeltme (degisiklik tarihi one alindi) iki komsu donemi ayni
+        // calismada yeniden yazar; cakisma kisiti (SYG-PERS-019) eski ve yeni hale ayni anda
+        // takilmaz. Istihdam bitince son donem cikisin ertesi gunu biter. Veriler SENTETIKTIR.
+        var hire = new DateOnly(2020, 1, 1);
         var termination = Today.AddDays(8);
-        LogoAssignmentRecord Record(short branch) => new(1, 1, branch, 7, "1", "A", "2511.01", "Programci");
-        LogoPersonnelDetails Details(short branch) => new(
+        LogoAssignmentHistoryRecord Row(DateOnly from, DateOnly? lastDay, short branch) => new(1, from, lastDay, 1, branch, 7, "1");
+        LogoPersonnelDetails Details(params LogoAssignmentHistoryRecord[] history) => new(
             [],
             [new LogoUnitRecord(1, 5, "Merkez", "Ankara"), new LogoUnitRecord(1, 6, "Cankaya", "Ankara")],
             [new LogoUnitRecord(1, 7, "Bilgi Islem", null)],
-            [Record(branch)]);
+            [new LogoAssignmentRecord(1, 1, 6, 7, "1", "A", "2511.01", "Programci")])
+        {
+            History = history,
+        };
 
-        _source.GetDetailsAsync(Arg.Any<CancellationToken>()).Returns(Details(5));
+        _source.GetDetailsAsync(Arg.Any<CancellationToken>()).Returns(Details(Row(hire, new DateOnly(2023, 5, 31), 5), Row(new DateOnly(2023, 6, 1), null, 6)));
         await SyncAsync(Card("00001", NationalId(1), logoRef: 1));
 
-        _clock.Today.Returns(day2);
-        _source.GetDetailsAsync(Arg.Any<CancellationToken>()).Returns(Details(6));
-        await SyncAsync(Card("00001", NationalId(1), logoRef: 1));
+        // IK degisiklik tarihini LOGO'da 01.03.2023 olarak duzeltti.
+        _source.GetDetailsAsync(Arg.Any<CancellationToken>()).Returns(Details(Row(hire, new DateOnly(2023, 2, 28), 5), Row(new DateOnly(2023, 3, 1), null, 6)));
+        (await SyncAsync(Card("00001", NationalId(1), logoRef: 1))).Status.ShouldBe(SyncStatus.Succeeded);
 
         _clock.Today.Returns(termination.AddDays(2));
+        _source.GetDetailsAsync(Arg.Any<CancellationToken>()).Returns(Details(Row(hire, new DateOnly(2023, 2, 28), 5), Row(new DateOnly(2023, 3, 1), termination, 6)));
         (await SyncAsync(Card("00001", NationalId(1), logoRef: 1, terminationDate: termination))).Status.ShouldBe(SyncStatus.Succeeded);
 
         await using var context = Read();
         var branches = await context.Set<Domain.Organization.Branch>().ToDictionaryAsync(b => b.Id, b => b.LogoNumber);
         var history = await context.Set<EmploymentAssignment>().OrderBy(a => a.ValidFrom).ToListAsync();
-        history.Select(a => (a.ValidFrom, a.ValidTo, branches[a.BranchId!.Value])).ShouldBe([
-            (day1, (DateOnly?)day2, (short)5),
-            (day2, (DateOnly?)termination.AddDays(1), (short)6),
+        history.Select(a => (a.ValidFrom, a.ValidTo, branches[a.BranchId!.Value], a.StatusCode)).ShouldBe([
+            (hire, (DateOnly?)new DateOnly(2023, 3, 1), (short)5, (string?)null),
+            (new DateOnly(2023, 3, 1), (DateOnly?)termination.AddDays(1), (short)6, "A"),
         ]);
-        history.ShouldAllBe(a => a.TitleCode == "1" && a.OccupationName == "Programci" && a.DepartmentId != null);
+        history.ShouldAllBe(a => a.TitleCode == "1" && a.DepartmentId != null);
+
+        // Duzeltme denetim izinde: eski donemler silindi, yenileri eklendi.
+        var operations = await context.ChangeLog.Where(e => e.EntityName == nameof(EmploymentAssignment)).Select(e => e.Operation).ToListAsync();
+        operations.Count(o => o == AuditOperation.Delete).ShouldBe(3);
     }
 
     [Fact]

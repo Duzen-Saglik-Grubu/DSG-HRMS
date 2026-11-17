@@ -382,8 +382,7 @@ public sealed class PersonListFilterApiTests : IClassFixture<Identity.Registrati
             async Task Assign(string code, Branch branch, Department department, string title, string status, string occupation)
             {
                 var employment = await context.Set<Employment>().SingleAsync(e => e.RegistryCode == code);
-                var (assignment, _) = AssignmentTimeline.Apply(employment, [], new AssignmentValues(company.Id, branch.Id, department.Id, title, status, occupation, "Meslek " + occupation), Today);
-                context.Add(assignment!);
+                context.AddRange(TestAssignments.Single(employment, new AssignmentValues(company.Id, branch.Id, department.Id, title, status, occupation, "Meslek " + occupation), Today));
             }
 
             await Assign("00002", merkez, bilgiIslem, "1", "A", "1111.01");
@@ -395,8 +394,7 @@ public sealed class PersonListFilterApiTests : IClassFixture<Identity.Registrati
             var old = Employment.Create(person3Old, company, "00007", new EmploymentDetails(new DateOnly(2010, 1, 1), new DateOnly(2015, 1, 1), 7), Today);
             context.Add(old);
             await context.SaveChangesAsync();
-            var (oldAssignment, _) = AssignmentTimeline.Apply(old, [], new AssignmentValues(company.Id, merkez.Id, bilgiIslem.Id, "9", "C", "9999.01", "Meslek 9999.01"), Today);
-            context.Add(oldAssignment!);
+            context.AddRange(TestAssignments.Single(old, new AssignmentValues(company.Id, merkez.Id, bilgiIslem.Id, "9", "C", "9999.01", "Meslek 9999.01"), Today));
 
             var third = await context.Set<Employment>().SingleAsync(e => e.RegistryCode == "00003");
             var (duty, _) = DutyTimeline.Assign(third, [], biologist.Id, third.HireDate);

@@ -65,7 +65,6 @@ public sealed class EmploymentHistoryApiTests : IClassFixture<Identity.Registrat
             assignments.Select(a => a.GetProperty("branchName").GetString()).ShouldBe(["Kızılay", "Merkez", "Kızılay"]);
             assignments[0].GetProperty("validTo").ValueKind.ShouldBe(JsonValueKind.Null);
 
-            // #425: LOGO gecmisinin son donemi HRMS'in ilk donemiyle ayni; tarihcede tek donem.
             assignments[1].GetProperty("validFrom").GetString().ShouldBe("2025-01-01");
             assignments[1].GetProperty("validTo").GetString().ShouldBe("2026-06-01");
             assignments[1].GetProperty("titleNotInLogo").GetBoolean().ShouldBeFalse();
@@ -100,7 +99,7 @@ public sealed class EmploymentHistoryApiTests : IClassFixture<Identity.Registrat
     {
         // PG-PERS-12 kabul olcutu: gecmis bir tarihte gecerli firma, sube, birim, unvan ve gorev.
         // Bitis haric: 01.06'da yeni sube gecerlidir; silinmis gorevin donemi bostur. HRMS oncesi
-        // tarihler LOGO gecmisinden yanit alir (#425).
+        // tarihler de LOGO gecmisinden yanit alir (#425, #432).
         var (client, token) = await HrAsync();
         using (client)
         {
@@ -173,17 +172,16 @@ public sealed class EmploymentHistoryApiTests : IClassFixture<Identity.Registrat
 
             await context.SaveChangesAsync();
 
-            var (first, _) = AssignmentTimeline.Apply(employment, [], new AssignmentValues(employment.CompanyId, merkez.Id, department.Id, "2", "A", null, null), new DateOnly(2026, 1, 10));
-            context.Add(first!);
-            var (second, _) = AssignmentTimeline.Apply(employment, [first!], new AssignmentValues(employment.CompanyId, kizilay.Id, department.Id, "2", "A", null, null), new DateOnly(2026, 6, 1));
-            context.Add(second!);
-
-            // #425, KR-147: HRMS'in ilk kaydindan (10.01.2026) oncesi LOGO gecmisinden. Son LOGO donemi
-            // HRMS'in ilk donemiyle ayni (Merkez, unvan 2); 2025 oncesinde LOGO'da unvan yok.
-            context.AddRange(AssignmentHistory.Backfill(employment, [first!, second!], [
-                new AssignmentHistoryEntry(new DateOnly(2019, 6, 1), new DateOnly(2024, 12, 31), new AssignmentValues(employment.CompanyId, kizilay.Id, department.Id, null, null, null, null)),
-                new AssignmentHistoryEntry(new DateOnly(2025, 1, 1), null, new AssignmentValues(employment.CompanyId, merkez.Id, department.Id, "2", null, null, null)),
-            ]));
+            // #432, KR-148: donemler ise giristen (01.01.2020) LOGO gecmisinin yansimasidir. 2025 oncesinde
+            // LOGO'da unvan yok; ise girisinden once baslayan satir giris gununden baslar.
+            Domain.Personnel.AssignmentValues Values(long branch, string? title) => new(employment.CompanyId, branch, department.Id, title, null, null, null);
+            context.AddRange(TestAssignments.Mirror(
+                employment,
+                Values(kizilay.Id, "2") with { StatusCode = "A" },
+                new DateOnly(2026, 11, 17),
+                new AssignmentHistoryEntry(new DateOnly(2019, 6, 1), new DateOnly(2024, 12, 31), Values(kizilay.Id, null)),
+                new AssignmentHistoryEntry(new DateOnly(2025, 1, 1), new DateOnly(2026, 5, 31), Values(merkez.Id, "2")),
+                new AssignmentHistoryEntry(new DateOnly(2026, 6, 1), null, Values(kizilay.Id, "2"))));
 
             var biologist = ReferenceDefinition.Create(ReferenceType.Duty, $"T{Guid.NewGuid():N}"[..10], "Biyolog", 90);
             var engineer = ReferenceDefinition.Create(ReferenceType.Duty, $"T{Guid.NewGuid():N}"[..10], "Yazılım Uzmanı", 91);

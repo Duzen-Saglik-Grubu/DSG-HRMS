@@ -261,6 +261,9 @@ public sealed class PersonnelSyncStore : IPersonnelSyncStore, IAsyncDisposable
         public void AddAssignments(IEnumerable<EmploymentAssignment> assignments) =>
             context.Set<EmploymentAssignment>().AddRange(assignments);
 
+        public void RemoveAssignments(IEnumerable<EmploymentAssignment> assignments) =>
+            context.Set<EmploymentAssignment>().RemoveRange(assignments);
+
         public async Task SaveAsync(CancellationToken cancellationToken)
         {
             try

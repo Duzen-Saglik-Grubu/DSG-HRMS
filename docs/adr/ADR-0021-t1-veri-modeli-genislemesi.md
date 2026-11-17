@@ -2,7 +2,7 @@
 
 **Durum:** **Kabul Edildi**
 **Tarih:** 2026-10-22
-**Karar defteri karşılığı:** `KR-123`, `KR-126`, `KR-137`, `KR-147`
+**Karar defteri karşılığı:** `KR-123`, `KR-126`, `KR-137`, `KR-147`, `KR-148`
 **İlgili süreç:** TEC.5 (Tasarım Tanımlama)
 **Genişlettiği:** ADR-0003 (LOGO entegrasyonu), ADR-0004 §3, §5, §7, §10; ADR-0005 §3, §5
 **Ayrıldığı yer:** ADR-0013 §2 (fotoğraflar veritabanında; gerekçe §5)
@@ -76,17 +76,19 @@ karar T2 tasarımına aittir. T1 `organization_unit` tablosunu kurmaz.
   güvenilir (trusted) sayılır; veritabanında `CREATE` yetkisi olan rol kurabilir. Migration'ı
   uygulayan sahip rolde bu yetki vardır; çalışma rolü `hrms_app` eklentiyi kurmaz, yalnızca
   kısıtlı tablolara yazar (`KR-118`; revizyon 1.2, B-19).
-- **Senkronizasyon kartın bugünkü değerini izler.** Değer değiştiğinde açık kaydı değişikliği
-  gördüğü günle kapatır ve yeni kaydı açar.
-- **HRMS öncesi dönemler LOGO görevlendirme geçmişinden gelir** (`KR-147`, değişiklik talebi
-  #425, revizyon 1.8). LOGO'nun `LH_001_ASSIGN` tablosu firma, şube, birim ve ünvanın
-  dönemlerini tutar. HRMS'in ilk kaydından önceki aralık, işe giriş tarihinden başlayarak bu
-  tablodan **bir kez** doldurulur; aktif ve ayrılmış tüm siciller için. Firma, şube, birim ve
-  ünvanı aynı olan ardışık satırlar tek dönem olur. Kaydın kaynağı (`source`:
-  `Synchronization` veya `LogoHistory`) tutulur. Aktarılan dönem her zaman kapalıdır; açık
-  dönemi yalnızca senkronizasyon tutar (`CHECK` kısıtı).
-- LOGO statü ve SGK meslek geçmişini tutmaz; aktarılan dönemde bu iki alan boştur ve tahmin
-  edilmez. LOGO'da 01.01.2020 öncesi ünvan yoktur; tarihçe o dönemde "LOGO'da kayıt yok" yazar.
+- **Atama dönemleri LOGO görevlendirme geçmişinin yansımasıdır** (`KR-148`, değişiklik talebi
+  #432, revizyon 1.9; ilk hâli `KR-147`, #425). LOGO'nun `LH_001_ASSIGN` tablosu firma, şube,
+  birim ve ünvanın dönemlerini tutar. Dönemler işe giriş tarihinden bugüne yalnızca bu tablodan
+  gelir; aktif ve ayrılmış tüm siciller için. Firma, şube, birim ve ünvanı aynı olan ardışık
+  satırlar tek dönem olur.
+- **Her senkronizasyon eşitler.** Tablo yeniden okunur ve HRMS'teki dönemlerle karşılaştırılır.
+  Aralığı ve firma, şube, birim, ünvanı aynı kalan dönem yerinde kalır; farklı olan silinir ve
+  yenisi eklenir. LOGO'da geçmişe yönelik yapılan düzeltme böylece bir sonraki çalışmada gelir ve
+  denetim izine düşer. Silmeler önce yazılır, eklemeler sonra; çakışma kısıtı aynı dönemin eski ve
+  yeni hâline aynı anda takılmaz.
+- LOGO statü ve SGK meslek geçmişini tutmaz. Kartın bugünkü değeri yalnızca güncel döneme (bugünü
+  kapsayan, yoksa açık, yoksa son dönem) yazılır; diğer dönemlerde boştur ve tahmin edilmez.
+  LOGO'da 01.01.2020 öncesi ünvan yoktur; tarihçe o dönemde "LOGO'da kayıt yok" yazar.
 - Görev değişikliğini `personnel.person.update` izni olan kullanıcı girer; izni olan kullanıcı
   kendi görevini de girer (`KR-137`, değişiklik talebi #355; ilk hâlinde "İK girer").
   Önceki görev yeni görevin başlangıç tarihiyle kapanır.
@@ -96,16 +98,16 @@ karar T2 tasarımına aittir. T1 `organization_unit` tablosunu kurmaz.
 | Durum | Kural |
 |---|---|
 | Gün sınırı | **Europe/Istanbul** takvim günü. "Değişikliği gördüğü gün" UTC'ye göre değil, İstanbul saatine göre belirlenir |
-| Aynı gün ikinci değişiklik | Aynı gün açılmış açık kayıt **güncellenir**, yeni kayıt açılmaz. Böylece sıfır uzunlukta aralık oluşmaz; günün son değeri geçerli olur |
+| Aynı gün ikinci değişiklik | Görevde: aynı gün açılmış açık kayıt **güncellenir**, yeni kayıt açılmaz; sıfır uzunlukta aralık oluşmaz. Atamada tarihler LOGO satırlarından gelir (`KR-148`) |
 | Yumuşak silme ve çakışma | `EXCLUDE` kısıtı yalnızca silinmemiş kayıtlara uygulanır (`WHERE deleted_at IS NULL`); silinmiş görev, yerine girilen görevle çakışmaz |
 | Geçmişe dönük görev girişi | İK, başlangıcı geçmişte olan bir görev girebilir. Mevcut kayıtlarla çakışırsa giriş reddedilir; mevcut kaydı kısaltmak için önce o kayıt düzeltilir |
-| İstihdam bitince | Açık görev ve açık atama, istihdamın **çıkış tarihinin ertesi günü** kapanır (dışlayan üst sınır). Çıkış tarihi kaydın başlangıcından önceyse kayıt başladığı günün ertesi kapanır; aralık boş olamaz (SYG-PERS AN-19) |
-| Zaten bitmiş istihdamın ilk kaydı | LOGO kartı çıkıştan sonra donar; karttaki değer çıkış günündeki değer sayılır ve [çıkış günü, ertesi gün) aralıklı tek kayıt açılır. Sonraki LOGO düzeltmesi son kaydı yerinde günceller (SYG-PERS AN-19) |
-| Atamada silme | Atama LOGO kaynaklıdır ve silinmez; `EXCLUDE` kısıtı bütün kayıtlara uygulanır. `WHERE deleted_at IS NULL` yalnızca HRMS'te girilen görevdedir |
+| İstihdam bitince | Açık görev ve atamanın son dönemi, istihdamın **çıkış tarihinin ertesi günü** biter (dışlayan üst sınır); LOGO'da açık kalmış son satır da orada kapanır. Görevde çıkış tarihi kaydın başlangıcından önceyse kayıt başladığı günün ertesi kapanır; aralık boş olamaz (SYG-PERS AN-19) |
+| Zaten bitmiş istihdamın ilk kaydı | Dönemler LOGO geçmişinden işe girişten çıkışın ertesi gününe kadar gelir; statü ve SGK meslek son dönemdedir. Revizyon 1.9'a kadar [çıkış günü, ertesi gün) aralıklı tek kayıt açılıyordu (SYG-PERS AN-19, `KR-148`) |
+| Atamada silme | Atama LOGO'nun yansımasıdır; LOGO'da artık bu hâliyle olmayan dönem eşitlemede kalıcı olarak silinir ve denetim izine düşer (`KR-148`). Kullanıcı atama silemez. `EXCLUDE` kısıtı bütün atamalara uygulanır; `WHERE deleted_at IS NULL` yalnızca HRMS'te girilen görevdedir |
 | Çakışma hatası | Veritabanının çakışma hatası (23P01) `409 Conflict` olarak, Problem Details biçiminde döner; `500` dönmez |
-| HRMS öncesi bir tarih | LOGO görevlendirme geçmişinden aktarılan dönem döner (`KR-147`). İşe giriş tarihinden önceki bir tarih için "kayıt yok" döner. Değer tahmin edilmez |
-| Tarihçede aynı dönemler | Firma, şube, birim ve ünvanı aynı olan, biri diğerinin bittiği gün başlayan dönemler okumada tek dönem gösterilir; kayıtlar veritabanında olduğu gibi kalır. Tarihli sorgu birleşmiş dönemi döner (#425) |
-| Aktarım sınırı | Aktarılan dönemler istihdamın en eski senkronizasyon kaydının başlangıcında biter; onunla çakışmaz. Üst üste binen LOGO satırında sonraki satır öncekinin bittiği günden başlar. Firması 0 olan satır (LOGO'nun çıkış sonrası satırı) aktarılmaz |
+| Devreye alma öncesi bir tarih | LOGO görevlendirme geçmişindeki dönem döner (`KR-147`, `KR-148`). İşe giriş tarihinden önceki bir tarih için "kayıt yok" döner. Değer tahmin edilmez |
+| Tarihçede aynı dönemler | Firma, şube, birim ve ünvanı aynı olan ardışık LOGO satırları yazılırken tek dönem olur (#432). Okumada da, ekranda aynı görünen ardışık dönemler tek dönem gösterilir. Tarihli sorgu birleşmiş dönemi döner (#425) |
+| LOGO satırlarının yorumu | İşe girişten önce başlayan satır giriş gününden başlar. Üst üste binen satırda sonraki satır öncekinin bittiği günden başlar; açık satırdan sonra başlayan satır açık satırı kapatır. İki satır arasındaki boşluk korunur. Firması 0 olan satır (LOGO'nun çıkış sonrası satırı) alınmaz. LOGO'da sicilin hiç satırı gelmezse mevcut dönemlere dokunulmaz (`KR-148`) |
 
 ### 3. Organizasyon tanımları
 
@@ -268,7 +270,7 @@ gerçekleştirme notu düşülür.
 
 **Olumlu:**
 - Her alanın tek kaynağı vardır; senkronizasyon ile İK girişi çakışmaz.
-- "Geçen yıl hangi şubedeydi" sorusu işe giriş tarihinden itibaren cevaplanır (`KR-147`).
+- "Geçen yıl hangi şubedeydi" sorusu işe giriş tarihinden itibaren cevaplanır; LOGO'daki geçmişe yönelik düzeltme tarihçeye yansır ve sonuç ortamdan bağımsızdır (`KR-147`, `KR-148`).
 - Liste sayfası küçük fotoğraflarla hızlı açılır.
 
 **Olumsuz / kabul edilen ödünler:**
@@ -303,3 +305,4 @@ yeniden üretilebilir.
 | 2026-11-10 | 1.6 | §5: fotoğraf özeti sorgusunun UAT ölçümü (KPÖ-PERS-4, B-13) ve UAT'deki ilk aktarım (#381) | Bilgi İşlem |
 | 2026-11-14 | 1.7 | §2: görev değişikliğini izni olan kullanıcı girer, kendi görevi dâhil (`KR-137`, #355; #389'daki tutarlılık denetimiyle bulundu) | Bilgi İşlem |
 | 2026-11-16 | 1.8 | §2: HRMS öncesi dönemler LOGO görevlendirme geçmişinden; kayıt kaynağı, tarihçede birleştirme, aktarım sınırı; §4: `LH_001_ASSIGN` ve ücret sütunu yasağı; Sonuçlar (`KR-147`, değişiklik talebi #425) | Bilgi İşlem |
+| 2026-11-17 | 1.9 | §2: atama dönemleri tamamen LOGO görevlendirme geçmişinin yansıması; her senkronizasyonda eşitleme, silme önce; statü ve SGK meslek güncel dönemde; kaynak alanı kalktı; tarih aralığı tablosu güncellendi (`KR-148`, değişiklik talebi #432) | Bilgi İşlem |

@@ -218,58 +218,69 @@ public sealed class PersonnelDetailsSynchronizerTests
     }
 
     [Fact]
-    public void Periods_before_the_first_record_are_imported_from_logo_history()
+    public void Periods_mirror_logo_history_from_the_hire_date()
     {
-        // #425, KR-147: HRMS'in ilk kaydindan oncesi ise giris tarihinden LOGO gecmisiyle doldurulur.
-        // Firma 0 satiri LOGO'nun cikis sonrasi satiridir; HRMS'te firmasi olmadigi icin atlanir.
+        // #432, KR-148: donemler ise giristen bugune LOGO gecmisinden gelir; statu ve SGK meslek
+        // kartin bugunku degeridir ve yalnizca guncel donemdedir. Firma 0 satiri LOGO'nun cikis
+        // sonrasi satiridir; HRMS'te firmasi olmadigi icin atlanir.
         var employment = WithId(Employ(Person(1), "00001", 10, hire: new DateOnly(2015, 1, 1)), 1);
-        var branches = Branches();
 
-        var (added, changed) = PersonnelDetailsSynchronizer.SynchronizeAssignments(
-            AssignmentDetails(5, [
+        var result = PersonnelDetailsSynchronizer.SynchronizeAssignments(
+            AssignmentDetails([
                 History(new DateOnly(2015, 1, 1), new DateOnly(2020, 12, 31), branch: 4, title: null),
                 History(new DateOnly(2021, 1, 1), null, branch: 5, title: "1"),
                 History(Today.AddDays(1), null, branch: 0, title: null, firm: 0),
             ]),
-            Snapshot([], [employment], branches: branches),
+            Snapshot([], [employment], branches: Branches()),
             Today);
 
-        changed.ShouldBe(1);
-        added.Select(a => (a.Source, a.ValidFrom, a.ValidTo, a.BranchId, a.TitleCode)).ShouldBe([
-            (AssignmentSource.Synchronization, Today, null, 50L, "1"),
-            (AssignmentSource.LogoHistory, new DateOnly(2015, 1, 1), new DateOnly(2021, 1, 1), 40L, null),
-            (AssignmentSource.LogoHistory, new DateOnly(2021, 1, 1), Today, 50L, "1"),
+        result.EmploymentsChanged.ShouldBe(1);
+        result.Removed.ShouldBeEmpty();
+        result.Added.Select(a => (a.ValidFrom, a.ValidTo, a.BranchId, a.TitleCode, a.StatusCode)).ShouldBe([
+            (new DateOnly(2015, 1, 1), new DateOnly(2021, 1, 1), 40L, null, null),
+            (new DateOnly(2021, 1, 1), null, 50L, "1", "A"),
         ], ignoreOrder: false);
-        added.Where(a => a.Source == AssignmentSource.LogoHistory).ShouldAllBe(a => a.StatusCode == null && a.CompanyId == 1);
+        result.Added.ShouldAllBe(a => a.CompanyId == 1);
     }
 
     [Fact]
-    public void Synchronization_does_not_touch_imported_history()
+    public void A_retroactive_logo_correction_reaches_a_terminated_employment()
     {
-        // Ayrilan sicilde LOGO degisikligi senkronizasyonun son kaydini gunceller; aktarilan gecmise dokunmaz.
+        // IK gecmisi LOGO'da duzeltir; aktif ve pasif tum sicillerde bir sonraki senkronizasyonda gelir.
         var employment = WithId(Employ(Person(1), "00001", 10, hire: new DateOnly(2015, 1, 1), terminated: Today.AddDays(-30)), 1);
-        var branches = Branches();
-        var history = AssignmentDetails(5, [History(new DateOnly(2015, 1, 1), Today.AddDays(-30), branch: 4, title: "1")]);
-
-        var (first, _) = PersonnelDetailsSynchronizer.SynchronizeAssignments(history, Snapshot([], [employment], branches: branches), Today);
-        var imported = first.Single(a => a.Source == AssignmentSource.LogoHistory);
-
-        var (second, changed) = PersonnelDetailsSynchronizer.SynchronizeAssignments(
-            AssignmentDetails(4, history.History),
-            Snapshot([], [employment], branches: branches) with { Assignments = first },
+        var first = PersonnelDetailsSynchronizer.SynchronizeAssignments(
+            AssignmentDetails([History(new DateOnly(2015, 1, 1), Today.AddDays(-30), branch: 4, title: "1")]),
+            Snapshot([], [employment], branches: Branches()),
             Today);
 
-        second.ShouldBeEmpty();
-        changed.ShouldBe(1);
-        first.Single(a => a.Source == AssignmentSource.Synchronization).BranchId.ShouldBe(40);
-        (imported.ValidFrom, imported.ValidTo, imported.BranchId).ShouldBe((new DateOnly(2015, 1, 1), Today.AddDays(-30), (long?)40));
+        var second = PersonnelDetailsSynchronizer.SynchronizeAssignments(
+            AssignmentDetails([History(new DateOnly(2015, 1, 1), Today.AddDays(-30), branch: 5, title: "1")]),
+            Snapshot([], [employment], branches: Branches()) with { Assignments = first.Added },
+            Today);
+
+        second.EmploymentsChanged.ShouldBe(1);
+        second.Removed.ShouldHaveSingleItem().BranchId.ShouldBe(40);
+        second.Added.ShouldHaveSingleItem().BranchId.ShouldBe(50);
+        (second.Added[0].ValidFrom, second.Added[0].ValidTo).ShouldBe((new DateOnly(2015, 1, 1), (DateOnly?)Today.AddDays(-29)));
+    }
+
+    [Fact]
+    public void Unchanged_logo_history_changes_nothing()
+    {
+        var employment = WithId(Employ(Person(1), "00001", 10, hire: new DateOnly(2015, 1, 1)), 1);
+        var details = AssignmentDetails([History(new DateOnly(2015, 1, 1), null, branch: 4, title: "1")]);
+        var first = PersonnelDetailsSynchronizer.SynchronizeAssignments(details, Snapshot([], [employment], branches: Branches()), Today);
+
+        var second = PersonnelDetailsSynchronizer.SynchronizeAssignments(details, Snapshot([], [employment], branches: Branches()) with { Assignments = first.Added }, Today);
+
+        (second.Added.Count, second.Removed.Count, second.EmploymentsChanged).ShouldBe((0, 0, 0));
     }
 
     private static LogoAssignmentHistoryRecord History(DateOnly from, DateOnly? lastDay, short branch, string? title, short firm = 1) =>
         new(10, from, lastDay, firm, branch, null, title);
 
-    private static LogoPersonnelDetails AssignmentDetails(short branch, IReadOnlyList<LogoAssignmentHistoryRecord> history) =>
-        new([], [], [], [new LogoAssignmentRecord(10, 1, branch, null, "1", "A", "2511.01", "Programci")]) { History = history };
+    private static LogoPersonnelDetails AssignmentDetails(IReadOnlyList<LogoAssignmentHistoryRecord> history) =>
+        new([], [], [], [new LogoAssignmentRecord(10, 1, 5, null, "1", "A", "2511.01", "Programci")]) { History = history };
 
     private static List<Branch> Branches() =>
         [WithId(Branch.FromLogo(1, 4, "Merkez", "Izmir"), 40), WithId(Branch.FromLogo(1, 5, "Sube", "Izmir"), 50)];
