@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MIM-PERS-DIY
 **Süreç:** TEC.5 — Tasarım Tanımlama (çıktı a: öğelerin tasarım özellikleri)
-**Son güncelleme:** 2026-11-16
+**Son güncelleme:** 2026-11-17
 **Kapsam:** T1 Personel Yönetimi, `main` (14.11.2026)
 
 > **Bu belge nedir?** T1'in durum taşıyan üç yapısını gösterir: tarih aralıklı kayıtlar
@@ -26,40 +26,39 @@ Aynı istihdamda en fazla bir açık kayıt vardır ve kayıtlar çakışmaz. Ç
 
 ### 1.1 Atama (LOGO kaynaklı: şube, birim, firma, ünvan)
 
-Atamayı yalnızca senkronizasyon yazar; kullanıcı değiştiremez. Senkronizasyon kartın bugünkü
-değerini izler ve değişikliğin görüldüğü gün dönem açar. HRMS'in ilk kaydından önceki dönemler,
-işe giriş tarihinden başlayarak LOGO görevlendirme geçmişinden bir kez aktarılır; aktarılan dönem
-kapalıdır ve aşağıdaki geçişlere girmez (`KR-147`, #425).
+Atamayı yalnızca senkronizasyon yazar; kullanıcı değiştiremez. Dönemler işe giriş tarihinden
+bugüne LOGO görevlendirme geçmişinin yansımasıdır. Her senkronizasyon geçmişi yeniden okur ve
+dönemleri eşitler; LOGO'da geçmişe yönelik yapılan düzeltme bir sonraki çalışmada gelir
+(`KR-148`, #432). Bir dönem kaydının durumu bu yüzden "açık/kapalı" geçişinden çok, LOGO'daki
+karşılığıyla aynı olup olmamasıdır.
 
 ```mermaid
 stateDiagram-v2
     direction LR
-    state "Açık" as Acik
-    state "Kapalı" as Kapali
+    state "LOGO ile aynı" as Ayni
+    state "Silindi (denetim izinde)" as Silindi
 
-    [*] --> Acik : İlk görülme veya yeniden işe giriş (bugünden açılır)
-    Acik --> Acik : Değer değişti, kayıt bugün açılmıştı (üzerine yazılır)
-    Acik --> Kapali : Değer değişti (bugün kapanır, yeni açık kayıt)
-    Acik --> Kapali : İstihdam bitti (son değer yazılır, çıkışın ertesi günü kapanır)
-    Kapali --> [*]
+    [*] --> Ayni : LOGO'da yeni dönem (eklenir)
+    Ayni --> Ayni : Aralık, firma, şube, birim, ünvan aynı (dokunulmaz; güncel dönemde statü ve SGK meslek güncellenir)
+    Ayni --> Silindi : LOGO'da aralık veya değer değişti ya da dönem kalktı (silinir; yenisi eklenir)
+    Silindi --> [*]
 ```
 
 **Kanıt**
 
 | Geçiş / olgu | Tetikleyen | Dosya:satır |
 |---|---|---|
-| Aralık ve açık kayıt tanımı | `EmploymentAssignment.IsOpen`, `Covers` | D/EmploymentAssignment.cs:11-13, 81-88 |
-| İlk görülme veya yeniden işe giriş | `AssignmentTimeline.Apply`, açık kayıt yok | D/EmploymentAssignment.cs:179-183 |
-| Değer aynı: değişiklik yok | `open.Values == values` | D/EmploymentAssignment.cs:186-189 |
-| Bugün açılmış kayıtta değişiklik: üzerine yazılır | `open.ValidFrom >= today` → `Set` | D/EmploymentAssignment.cs:191-195 |
-| Değişiklik: bugün kapanır, yeni kayıt açılır | `Close(today)` + `Open` | D/EmploymentAssignment.cs:197-198 |
-| İstihdam bitti: son değer, çıkışın ertesi günü kapanış | `Close(end)` | D/EmploymentAssignment.cs:201-209 |
-| Çağıran: senkronizasyonun ayrıntı adımı | `PersonnelDetailsSynchronizer.SynchronizeAssignments` | A/Sync/PersonnelDetailsSynchronizer.cs:175 |
-| HRMS öncesi dönemler LOGO geçmişinden, bir kez, ardışık aynılar tek dönem | `AssignmentHistory.Backfill` | D/EmploymentAssignment.cs:271, 280, 291, 304 |
-| Aktarımın çağrıldığı yer | `PersonnelDetailsSynchronizer.SynchronizeAssignments` | A/Sync/PersonnelDetailsSynchronizer.cs:184 |
-| Aktarılan dönem kapalıdır (kaynak kısıtı) | `ck_employment_assignment_source` | I/Data/Configurations/EmploymentAssignmentConfiguration.cs:32 |
+| Aralık ve açık kayıt tanımı | `EmploymentAssignment.IsOpen`, `Covers` | D/EmploymentAssignment.cs:11, 79, 86 |
+| Eşitleme girişi; LOGO satırı yoksa değişiklik yok | `AssignmentMirror.Reconcile` | D/EmploymentAssignment.cs:193, 204-205 |
+| Aynı dönem yerinde kalır; farklı olan eklenir | `match` → `Open` / `remaining.Remove` | D/EmploymentAssignment.cs:218, 229, 233 |
+| Statü ve SGK meslek yalnızca güncel dönemde | `CurrentIndex` | D/EmploymentAssignment.cs:220, 298, 305 |
+| LOGO'da karşılığı kalmayan dönem silinir | `AssignmentChanges.Removed` | D/EmploymentAssignment.cs:241 |
+| İşe giriş kırpması, çıkışın ertesi günü sınırı | `Periods` | D/EmploymentAssignment.cs:249, 256, 258 |
+| Açık satırdan sonra başlayan satır; ardışık aynılar tek dönem | `Periods` | D/EmploymentAssignment.cs:270, 279 |
+| Çağıran: senkronizasyonun ayrıntı adımı; kartın statü ve SGK mesleği | `PersonnelDetailsSynchronizer.SynchronizeAssignments` | A/Sync/PersonnelDetailsSynchronizer.cs:160, 163 |
+| Önce silme yazılır, sonra ekleme | `RemoveAssignments` → `SaveAsync` → `AddAssignments` | A/Sync/PersonnelSyncService.cs:202-204 |
 | Çakışma kısıtı | `EXCLUDE USING gist (employment_id, daterange)` | I/Data/Migrations/20261023211027_T1EmploymentAssignments.cs:112 |
-| Aralık kısıtı (`valid_to > valid_from`) | `ck_employment_assignment_range` | I/Data/Configurations/EmploymentAssignmentConfiguration.cs:28 |
+| Aralık kısıtı (`valid_to > valid_from`) | `ck_employment_assignment_range` | I/Data/Configurations/EmploymentAssignmentConfiguration.cs:29 |
 
 ### 1.2 Görev (HRMS'te girilir)
 
@@ -199,3 +198,4 @@ flowchart TD
 |---|---|---|---|
 | 2026-11-14 | 1.0 | İlk oluşturma — koddan çıkarılan tarih aralıklı kayıt, düzeltme talebi ve senkronizasyon diyagramları (T1 geliştirme sonu denetimi TEC.5-11, #389) | Bilgi İşlem |
 | 2026-11-16 | 1.1 | §1.1: HRMS öncesi dönemlerin LOGO görevlendirme geçmişinden aktarılması ve kanıt satırları (`KR-147`, #425) | Bilgi İşlem |
+| 2026-11-17 | 1.2 | §1.1: atama dönemleri LOGO görevlendirme geçmişinin yansıması; eşitleme durumu ve kanıt satırları (`KR-148`, #432) | Bilgi İşlem |

@@ -5,7 +5,7 @@
 **Modül:** T1 Personel Yönetimi
 **Ölçüt:** `PG-PERS` 1.9: 45 onaylı paydaş gereksinimi ve kabul kriterleri (İK onayı 19.10.2026; PG-PERS-45 20.10.2026)
 **Hazırlayan:** Bilgi İşlem · **Gözden geçirecek ve kabul kararını verecek:** İK
-**Son güncelleme:** 2026-11-16 · **Durum:** **Taslak 0.5.** Plan–kod–gereksinim karşılaştırması yapıldı (#419, #420). Bilgi İşlem provası 15.11.2026'da yapıldı: 13 senaryo uygulandı; 2 farklılık (PKS-05: UAT #419'dan önceki sürümdeydi; PKS-07: #423) ve 2 değişiklik talebi (PKS-01: #424; PKS-03: #425). İK iki talebi 16.11.2026'da kabulden önce yapılmak üzere onayladı; #424 T-15, #425 T-16 olarak eklendi. İK gözden geçirmesi ve İK ön denemesi bekleniyor (#399)
+**Son güncelleme:** 2026-11-17 · **Durum:** **Taslak 0.6.** Plan–kod–gereksinim karşılaştırması yapıldı (#419, #420). Bilgi İşlem provası 15.11.2026'da yapıldı: 13 senaryo uygulandı; 2 farklılık (PKS-05: UAT #419'dan önceki sürümdeydi; PKS-07: #423) ve 2 değişiklik talebi (PKS-01: #424; PKS-03: #425). İK iki talebi 16.11.2026'da kabulden önce yapılmak üzere onayladı; #424 T-15, #425 T-16 olarak eklendi. İK ön denemesi 17.11.2026'da UAT'de (`v0.2.0-111-g44731d7`) yapıldı; sorun bildirilmedi. İK, aktarılan LOGO geçmişi dönemlerinin bir kısmını LOGO'da düzelteceğini bildirdi; düzeltmelerin yansıması için değişiklik talebi #432 (T-16 genişledi). İK gözden geçirmesi bekleniyor (#399)
 
 > **Kimlikler:** T3 planındaki `KS-` ve `KG-` kimlikleri izlenebilirlik matrisinin T3
 > satırlarında kullanılıyor. T1'de karışmasın diye senaryolar `PKS-`, kanıt gösterimleri
@@ -77,7 +77,7 @@ Kabul oturumu ancak aşağıdakilerin tamamı sağlanınca yapılır:
 
 - [x] **G2 "Geliştirme tamam"** kapısı geçti: T1 doğrulama raporu §5, `main` @ `18b7611` (15.11.2026, PR #414)
 - [ ] G2 kabul adayı için yeniden kaydedildi; doğrulama raporu ve CI kanıt özeti `v0.3.0-rc.1`'i gösteriyor (TEC.9 YAKLAŞIM §2.2 madde 4; #399)
-- [ ] **İK ön denemesi:** İK, UAT'de sistemi serbestçe denedi; bulgular kayda geçti (TEC.11 YAKLAŞIM §2 adım 1a; #399)
+- [x] **İK ön denemesi:** İK, UAT'de sistemi serbestçe denedi; bulgular kayda geçti (TEC.11 YAKLAŞIM §2 adım 1a; #399). 17.11.2026: sorun yok; LOGO geçmişi düzeltmeleri için #432
 - [ ] **Bilgi İşlem provası:** Her senaryo ekranda bir kez denendi; her beklenen sonuç gereksinimin kabul kriteriyle karşılaştırıldı; örnek kişilerin varlığı sayıyla doğrulandı (#399)
 - [ ] Kabul adayı sürüm **etiketlendi** ve UAT'ye bu etiketten kuruldu; dağıtım kaydında A6 geçti (#399)
 - [ ] Katılımcılar İK tarafından belirlendi; listede olmayanların adresi ve telefonu UAT izin listesine eklendi
@@ -147,7 +147,7 @@ yalnızca gözlemler. Kullanıcı takılırsa gözlem notu düşülür.
 - Önceki soyadı yalnızca kadın personelde ve LOGO'da doluysa görünür.
 - Tam TCKN görünür; adres ve kan grubu görünür.
 - "Çalışma şekli" alanı **yoktur** (T-01).
-- Tarihçe dönemleri gösterir; firma da tarih aralıklıdır (T-02). Devreye almadan sonraki geçmiş tarih için o tarihteki firma, şube, birim ve görev gelir. Tarihçe işe giriş tarihinden başlar; devreye alma öncesi tarih için LOGO görevlendirme geçmişindeki firma, şube, birim ve ünvan gelir. Yalnızca değişiklik ayrı dönem olarak görünür. LOGO'da ünvan kaydı olmayan dönemde (2020 öncesi) ünvan yerine "LOGO'da kayıt yok" yazar. İşe giriş tarihinden önceki tarih için "Bu tarih için kayıt yok" yazar (T-10, T-16).
+- Tarihçe dönemleri gösterir; firma da tarih aralıklıdır (T-02). Geçmiş bir tarih için o tarihteki firma, şube, birim ve görev gelir. Tarihçe işe giriş tarihinden başlar; firma, şube, birim ve ünvan devreye alma öncesi ve sonrası ayrımı olmadan LOGO görevlendirme geçmişindendir. Yalnızca değişiklik ayrı dönem olarak görünür. LOGO'da ünvan kaydı olmayan dönemde (2020 öncesi) ünvan yerine "LOGO'da kayıt yok" yazar. İşe giriş tarihinden önceki tarih için "Bu tarih için kayıt yok" yazar (T-10, T-16).
 - LOGO'dan gelen alanlarda düzenleme denetimi yoktur; fotoğraf yükleme seçeneği yoktur.
 
 **Kapsadığı gereksinimler:** PG-PERS-03, 09, 11, 12, 19, 20, 21, 22, 23, 31, 36
@@ -336,7 +336,7 @@ Talepler kabulde senaryoda gösterilir; İK yeni davranışı teyit eder.
 | T-08 | Giriş izni olan kullanıcı kendi görevini ve acil durum kişilerini girebilir (PG-PERS-44) | Bilgi İşlem 06.11; İK geriye dönük 14.11.2026 | PKS-04 |
 | T-09 | Özel nitelikli verinin yeniden şifrelenmesi yalnızca Sistem Yöneticisinde; İK rolünde yok (`KR-138`) | Bilgi İşlem, 08.11.2026 | PKS-13 |
 | T-15 | Çok sicilli kişide İK aktif sicillerin sırasını kişi bazında değiştirir; ilk sıradaki sicil esas sicildir, "Varsayılana dön" T-03'teki kurala döndürür (PG-PERS-09, `KR-146`, #424) | İK, 16.11.2026 (kabulden önce yapılması istendi) | PKS-01, PKS-09 |
-| T-16 | Tarihçe işe giriş tarihinden başlar: HRMS öncesi firma, şube, birim ve ünvan LOGO görevlendirme geçmişinden gelir; aktif ve ayrılmış tüm sicillerde. Yalnızca değişiklik ayrı dönemdir; 2020 öncesi ünvan "LOGO'da kayıt yok" (PG-PERS-12, `KR-147`, #425) | İK, 16.11.2026 (kapsam değişikliği dâhil; kabulden önce yapılması istendi) | PKS-03 |
+| T-16 | Tarihçe işe giriş tarihinden başlar ve tamamen LOGO görevlendirme geçmişini yansıtır; aktif ve ayrılmış tüm sicillerde. LOGO'da geçmişe yönelik yapılan düzeltme bir sonraki senkronizasyonda tarihçeye gelir. Yalnızca değişiklik ayrı dönemdir; 2020 öncesi ünvan "LOGO'da kayıt yok" (PG-PERS-12, `KR-147`, `KR-148`; #425, #432) | İK, 16.11.2026 (kapsam değişikliği dâhil; kabulden önce yapılması istendi); #432 İK, 17.11.2026 | PKS-03 |
 
 **Bilgi İşlem'in yorumları (T-10…T-14).** Onaylı gereksinimler bu noktalarda ayrıntı
 vermiyordu; yorum SYG-PERS §6'dadır. İK farklı karar verirse değişiklik kabul öncesinde veya
@@ -344,7 +344,7 @@ iş listesinde ele alınır.
 
 | # | Konu | Bilgi İşlem'in yorumu | Gösterildiği yer | Kaynak |
 |---|---|---|---|---|
-| T-10 | "Geçen yıl hangi şubedeydi?" | Kişi bazında işe giriş tarihinden itibaren yanıtlanır; HRMS öncesi dönem LOGO görevlendirme geçmişindendir (T-16). Statü ve SGK meslek geçmişi LOGO'da yoktur; tarihçe bunları göstermez. "Bir tarihte bir şubede kimler vardı" listesi gereksinimde yoktur; raporlama modülüne kalır | PKS-03 | PG-PERS-12; AN-03 |
+| T-10 | "Geçen yıl hangi şubedeydi?" | Kişi bazında işe giriş tarihinden itibaren yanıtlanır; firma, şube, birim ve ünvan dönemleri LOGO görevlendirme geçmişindendir (T-16). Statü ve SGK meslek geçmişi LOGO'da yoktur; yalnızca güncel değer tutulur, tarihçe bunları göstermez. "Bir tarihte bir şubede kimler vardı" listesi gereksinimde yoktur; raporlama modülüne kalır | PKS-03 | PG-PERS-12; AN-03 |
 | T-11 | Performans ölçütleri | 19.10.2026 toplantı taslağındaki iki ölçüt değişti. Telefon kullanılabilirliği ölçüt olmaktan çıktı ama her PR'da sınanıyor (PKS-08). "İK'ya bildir" e-postasının ulaşma süresi düştü, çünkü süre kurum e-posta sunucusuna bağlı. Yerine fotoğraf özeti maliyeti ve kan grubu süzgeçli liste ölçüldü | PKG-07 | AN-30 |
 | T-12 | Dışa aktarma ve veri kalitesi raporunun içeriği | Dışa aktarmada her satır bir kişidir; istihdam alanları esas sicilden gelir. Tam TCKN'yi göremeyen kullanıcının dosyasında TCKN maskelidir. Fotoğraf yalnızca PDF'e aktarılır. Veri kalitesi raporunda ve dosyasında TCKN, e-posta ve telefon yer almaz; İK kaydı LOGO'da sicil koduyla bulur | PKS-09, PKS-10 | AN-21, AN-22 |
 | T-13 | "Telefon" nedir? | 600 pikselden dar ekran. Liste orada kart görünümüyle açılır, tablo seçilemez. Dokunma hedefleri yalnızca dokunmatik ekranda büyür | PKS-08 | AN-28 |
@@ -445,3 +445,4 @@ Kabul kararından önce düzeltilmesi gerekenler İK ile birlikte belirlenir.
 | 2026-11-16 | 0.3 | Bilgi İşlem provasının sonucu (durum satırı); §4: `PRM-PRS-02` maddesi ikiye ayrıldı, izin listesi çalışan uygulamanın sağlık ucuyla doğrulanır (#423) | Bilgi İşlem |
 | 2026-11-16 | 0.4 | Değişiklik talebi #424 (İK onayı 16.11.2026): T-15; PKS-01 5. adım ve beklenenler, PKS-09 esas sicil notu; T-03 metni sırası verilmemiş kişiye daraltıldı | Bilgi İşlem |
 | 2026-11-16 | 0.5 | Değişiklik talebi #425 (İK onayı 16.11.2026, kapsam değişikliği dâhil): T-16; PKS-03 4. adım ve beklenen; T-10 yorumu güncellendi | Bilgi İşlem |
+| 2026-11-17 | 0.6 | İK ön denemesi yapıldı (17.11.2026); değişiklik talebi #432 (İK onayı 17.11.2026): T-16 genişledi (LOGO düzeltmeleri yansır), PKS-03 beklenen ve T-10 yorumu güncellendi | Bilgi İşlem |

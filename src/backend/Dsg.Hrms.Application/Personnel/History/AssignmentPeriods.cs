@@ -3,14 +3,14 @@ using Dsg.Hrms.Application.Personnel.Access;
 namespace Dsg.Hrms.Application.Personnel.History;
 
 /// <summary>
-/// Tarihcede yalnizca degisiklik gorunsun diye ardisik donemleri birlestirir (#425, <c>KR-147</c>).
+/// Tarihcede yalnizca degisiklik gorunsun diye ardisik donemleri birlestirir (#425, #432).
 /// </summary>
 /// <remarks>
 /// <para>
 /// Tarihce firma, sube, birim ve unvani gosterir. Bu dordu ayni olan ve biri digerinin bittigi gun
-/// baslayan iki donem tek donem olarak gorunur. Ornek: statusu degisen kisinin senkronizasyonu
-/// yeni donem acar, ama tarihcede bir degisiklik gorunmez; LOGO gecmisinden aktarilan son donem ile
-/// HRMS'in ilk donemi ayniysa da tek satir olur.
+/// baslayan iki donem tek donem olarak gorunur. Donemler LOGO'dan yazilirken zaten birlesir
+/// (<c>AssignmentMirror</c>, #432); burada ayrica, kimligi farkli ama ekranda ayni gorunen ardisik
+/// donemler (orn. ayni adli iki sube kaydi) ve esitleme oncesi kalmis eski kayitlar birlesir.
 /// </para>
 /// <para>
 /// Birlesen donemin statu ve SGK meslek bilgisi en yeni parcadandir; tarihce bunlari gostermez.

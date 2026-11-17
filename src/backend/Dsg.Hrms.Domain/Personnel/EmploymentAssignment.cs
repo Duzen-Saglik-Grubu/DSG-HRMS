@@ -13,10 +13,9 @@ namespace Dsg.Hrms.Domain.Personnel;
 /// <c>EXCLUDE USING gist</c> kisitiyla zorlar (SYG-PERS-019).
 /// </para>
 /// <para>
-/// Kaynak LOGO'dur. Senkronizasyon kartin bugunku degerini izler ve degisiklikte donem acar
-/// (<see cref="AssignmentTimeline"/>). HRMS'in ilk kaydindan onceki donemler, ise giris
-/// tarihinden baslayarak LOGO'nun gorevlendirme gecmisinden bir kez aktarilir
-/// (<see cref="AssignmentHistory"/>, #425, <c>KR-147</c>); deger uydurulmaz.
+/// Donemler ise giris tarihinden bugune LOGO'nun gorevlendirme gecmisinin yansimasidir
+/// (<see cref="AssignmentMirror"/>, #432, <c>KR-148</c>). Her senkronizasyon LOGO'yu yeniden
+/// okur; LOGO'da gecmise yonelik yapilan duzeltme HRMS'e gelir. Deger uydurulmaz.
 /// </para>
 /// </remarks>
 public sealed class EmploymentAssignment : Entity, IAuditable
@@ -45,25 +44,24 @@ public sealed class EmploymentAssignment : Entity, IAuditable
     /// <summary>Birimin kimligi; LOGO'da tanimsizsa <c>null</c>.</summary>
     public long? DepartmentId { get; private set; }
 
-    /// <summary>Unvan kodu (LOGO <c>TITLE</c>, 1–4); adi referans veriden gelir (SYG-PERS-038).</summary>
+    /// <summary>
+    /// Unvan kodu (LOGO <c>PERTITLE</c>, 1–4); adi referans veriden gelir (SYG-PERS-038). LOGO'da
+    /// kayit yoksa (2020 oncesi) <c>null</c>.
+    /// </summary>
     [AuditVisible("Unvan bir tanim kodudur; kisiyi tek basina tanimlamaz, degisikligi izlenebilmelidir")]
     public string? TitleCode { get; private set; }
 
-    /// <summary>Statu (LOGO <c>SPECODE</c>).</summary>
+    /// <summary>Statu (LOGO <c>SPECODE</c>); yalnizca guncel donemde dolu.</summary>
     [AuditVisible("Statu bir tanim kodudur; kisiyi tek basina tanimlamaz, degisikligi izlenebilmelidir")]
     public string? StatusCode { get; private set; }
 
-    /// <summary>SGK meslek kodu.</summary>
+    /// <summary>SGK meslek kodu; yalnizca guncel donemde dolu.</summary>
     [AuditVisible("SGK meslek kodu resmi bir tanim kodudur; kisiyi tek basina tanimlamaz")]
     public string? OccupationCode { get; private set; }
 
-    /// <summary>SGK meslek adi.</summary>
+    /// <summary>SGK meslek adi; yalnizca guncel donemde dolu.</summary>
     [AuditVisible("SGK meslek adi resmi bir tanimdir; kisiyi tek basina tanimlamaz")]
     public string? OccupationName { get; private set; }
-
-    /// <summary>Donemin kaynagi: senkronizasyon veya LOGO gorevlendirme gecmisi (#425).</summary>
-    [AuditVisible("Donemin nereden geldigi; aktarilan gecmisin denetlenebilmesi icin gorunmelidir")]
-    public AssignmentSource Source { get; private set; }
 
     /// <inheritdoc />
     public DateTimeOffset CreatedAt { get; set; }
@@ -94,13 +92,6 @@ public sealed class EmploymentAssignment : Entity, IAuditable
         return assignment;
     }
 
-    internal static EmploymentAssignment FromHistory(long employmentId, DateOnly from, DateOnly to, AssignmentValues values)
-    {
-        var assignment = Open(employmentId, from, to, values);
-        assignment.Source = AssignmentSource.LogoHistory;
-        return assignment;
-    }
-
     internal void Set(AssignmentValues values)
     {
         CompanyId = values.CompanyId;
@@ -111,8 +102,6 @@ public sealed class EmploymentAssignment : Entity, IAuditable
         OccupationCode = values.OccupationCode;
         OccupationName = values.OccupationName;
     }
-
-    internal void Close(DateOnly to) => ValidTo = to;
 }
 
 /// <summary>Bir donemin nitelikleri. Esitlik karsilastirmasi "degisti mi" sorusunu cevaplar.</summary>
@@ -130,189 +119,202 @@ public sealed record AssignmentValues(
     string? TitleCode,
     string? StatusCode,
     string? OccupationCode,
-    string? OccupationName);
-
-/// <summary>
-/// Bir istihdamin tarih aralikli kayitlarina LOGO'nun bugunku degerini uygular (ADR-0021 §2;
-/// SYG-PERS-018, 021).
-/// </summary>
-/// <remarks>
-/// <list type="bullet">
-/// <item><b>Gun siniri:</b> "bugun" Europe/Istanbul takvim gunudur; cagiran verir.</item>
-/// <item><b>Ilk gorulme, aktif istihdam:</b> kayit bugunden baslar. Oncesi LOGO gecmisinden
-/// doldurulur (<see cref="AssignmentHistory"/>); bu sinif yalnizca senkronizasyon kayitlarini gorur.</item>
-/// <item><b>Ilk gorulme, bitmis istihdam:</b> LOGO karti cikistan sonra donar; karttaki deger cikis
-/// gunundeki deger sayilir ve tek gunluk kapali bir kayit acilir (cikis gunu, ertesi gun haric).
-/// Kartta istihdamin son bilinen nitelikleri bu yuzden gorunur.</item>
-/// <item><b>Deger degisti:</b> acik kayit bugunle kapanir, yeni kayit bugunden acilir.</item>
-/// <item><b>Ayni gun ikinci degisiklik:</b> bugun acilmis kayit guncellenir; sifir uzunlukta aralik
-/// olusmaz, gunun son degeri gecerlidir.</item>
-/// <item><b>Istihdam bitti:</b> acik kayit cikis tarihinin ertesi gunu kapanir. Cikis tarihi kaydin
-/// baslangicindan onceyse (LOGO'ya geriye donuk girilmis) kayit basladigi gunun ertesi kapanir;
-/// aralik bos olamaz.</item>
-/// <item><b>Bitmis istihdamda LOGO degisikligi:</b> son kayit yerinde guncellenir; yeni donem
-/// acilmaz.</item>
-/// <item><b>Yeniden ise giris:</b> istihdam tekrar aktif olunca bugunden yeni kayit acilir.</item>
-/// </list>
-/// </remarks>
-public static class AssignmentTimeline
+    string? OccupationName)
 {
-    /// <summary>Degisiklik uygular; eklenecek yeni kaydi (varsa) ve bir sey degisip degismedigini doner.</summary>
-    /// <param name="employment">Istihdam (kimligi ve cikis tarihi).</param>
-    /// <param name="existing">Istihdamin mevcut kayitlari.</param>
-    /// <param name="values">LOGO'nun bugunku degerleri.</param>
-    /// <param name="today">Bugun (Europe/Istanbul).</param>
-    public static (EmploymentAssignment? Added, bool Changed) Apply(
-        Employment employment,
-        IReadOnlyList<EmploymentAssignment> existing,
-        AssignmentValues values,
-        DateOnly today)
-    {
-        ArgumentNullException.ThrowIfNull(employment);
-        ArgumentNullException.ThrowIfNull(existing);
-        ArgumentNullException.ThrowIfNull(values);
-
-        var open = existing.SingleOrDefault(a => a.IsOpen);
-        var last = existing.OrderByDescending(a => a.ValidFrom).FirstOrDefault();
-
-        if (employment.IsActive)
-        {
-            if (open is null)
-            {
-                // Ilk gorulme veya yeniden ise giris.
-                return (EmploymentAssignment.Open(employment.Id, today, null, values), true);
-            }
-
-            if (open.Values == values)
-            {
-                return (null, false);
-            }
-
-            if (open.ValidFrom >= today)
-            {
-                open.Set(values);
-                return (null, true);
-            }
-
-            open.Close(today);
-            return (EmploymentAssignment.Open(employment.Id, today, null, values), true);
-        }
-
-        // Istihdam bitti.
-        var end = employment.TerminationDate is { } termination ? termination.AddDays(1) : today;
-        if (open is not null)
-        {
-            // Cikis gunundeki son deger kayda gecer, sonra kayit kapanir.
-            open.Set(values);
-            open.Close(end > open.ValidFrom ? end : open.ValidFrom.AddDays(1));
-            return (null, true);
-        }
-
-        if (last is null)
-        {
-            var day = end.AddDays(-1);
-            return (EmploymentAssignment.Open(employment.Id, day, end, values), true);
-        }
-
-        if (last.Values == values)
-        {
-            return (null, false);
-        }
-
-        last.Set(values);
-        return (null, true);
-    }
-}
-
-/// <summary>Bir donemin kaynagi (#425, <c>KR-147</c>).</summary>
-public enum AssignmentSource
-{
-    /// <summary>Senkronizasyon kartin bugunku degerini gorup acti.</summary>
-    Synchronization = 0,
-
-    /// <summary>HRMS'in ilk kaydindan onceki donem; LOGO gorevlendirme gecmisinden aktarildi.</summary>
-    LogoHistory = 1,
+    /// <summary>Yalnizca firma, sube, birim ve unvan; tarihcenin gosterdigi ve LOGO gecmisinin tuttugu kisim.</summary>
+    public AssignmentValues Organization => this with { StatusCode = null, OccupationCode = null, OccupationName = null };
 }
 
 /// <summary>
-/// LOGO gorevlendirme gecmisinin bir satiri, HRMS kimliklerine cevrilmis (#425).
+/// LOGO gorevlendirme gecmisinin bir satiri, HRMS kimliklerine cevrilmis (#425, #432).
 /// </summary>
 /// <param name="From">Baslangic (dahil).</param>
 /// <param name="LastDay">Son gun (dahil, LOGO'daki gibi); acik satirda <c>null</c>.</param>
 /// <param name="Values">Firma, sube, birim ve unvan; statu ve SGK meslek bos (LOGO gecmisini tutmaz).</param>
 public sealed record AssignmentHistoryEntry(DateOnly From, DateOnly? LastDay, AssignmentValues Values);
 
+/// <summary>Kartin bugunku statu ve SGK meslegi; guncel doneme yazilir (#432).</summary>
+/// <param name="StatusCode">Statu.</param>
+/// <param name="OccupationCode">SGK meslek kodu.</param>
+/// <param name="OccupationName">SGK meslek adi.</param>
+public sealed record CurrentAttributes(string? StatusCode, string? OccupationCode, string? OccupationName);
+
+/// <summary>Bir istihdamin donemlerinde yapilacak degisiklikler.</summary>
+/// <param name="Added">Eklenecek donemler.</param>
+/// <param name="Removed">Silinecek donemler (LOGO'da artik bu haliyle yok).</param>
+/// <param name="Updated">Yerinde guncellenen donem sayisi (yalnizca statu ve SGK meslek).</param>
+public sealed record AssignmentChanges(
+    IReadOnlyList<EmploymentAssignment> Added,
+    IReadOnlyList<EmploymentAssignment> Removed,
+    int Updated)
+{
+    /// <summary>Degisiklik yok.</summary>
+    public static AssignmentChanges None { get; } = new([], [], 0);
+
+    /// <summary>Bir sey degisti mi.</summary>
+    public bool Any => Added.Count > 0 || Removed.Count > 0 || Updated > 0;
+}
+
 /// <summary>
-/// HRMS'in ilk kaydindan onceki donemleri LOGO gorevlendirme gecmisinden doldurur (#425,
-/// <c>KR-147</c>; ADR-0021 §2; SYG-PERS-018).
+/// Bir istihdamin donemlerini LOGO gorevlendirme gecmisiyle esitler (#432, <c>KR-148</c>;
+/// ADR-0021 §2; SYG-PERS-018, 021).
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-/// <item><b>Aralik:</b> ise giris tarihinden, istihdamin en eski senkronizasyon kaydinin
-/// baslangicina kadar. Bu sinirdan sonrasi senkronizasyonundur; aktarilan donem onunla
-/// cakismaz.</item>
-/// <item><b>Bir kez:</b> istihdamda LOGO gecmisinden gelmis kayit varsa yeniden aktarilmaz.
-/// Senkronizasyon kaydi yoksa (kart henuz islenmediyse) bir sey yapilmaz.</item>
+/// <item><b>Tek kaynak:</b> firma, sube, birim ve unvan donemleri ise giris tarihinden bugune
+/// yalnizca LOGO gecmisinden gelir. Her senkronizasyonda yeniden hesaplanir; LOGO'da gecmise
+/// yonelik duzeltme bir sonraki calismada yansir.</item>
 /// <item><b>Yalnizca degisiklik:</b> firma, sube, birim ve unvani ayni olan ardisik satirlar tek
 /// donem olur. LOGO her bordro islemi icin satir acabilir; tarihce yalnizca degisikligi
 /// gosterir.</item>
-/// <item><b>Statu ve SGK meslek:</b> LOGO gecmisini tutmaz; aktarilan donemde bostur, tahmin
-/// edilmez.</item>
-/// <item><b>Ust uste binen satir:</b> sonraki satir oncekinin bittigi gunden baslatilir;
-/// bos aralik olusursa atlanir.</item>
+/// <item><b>Esitleme:</b> araligi ve firma, sube, birim, unvani ayni kalan donem yerinde kalir.
+/// Farkli olan silinir, yenisi eklenir; boylece ayni gunde araligi degisen iki kayit bir an icin
+/// bile cakismaz. Her degisiklik denetim izine duser.</item>
+/// <item><b>Statu ve SGK meslek:</b> LOGO gecmisini tutmaz. Kartin bugunku degeri yalnizca guncel
+/// doneme (bugunu kapsayan, yoksa acik, yoksa son donem) yazilir; diger donemlerde bostur, tahmin
+/// edilmez. Kart degeri gelmezse (<c>null</c>) mevcut deger korunur.</item>
+/// <item><b>Ise giris:</b> girisinden once baslayan satir giris gununden baslatilir.</item>
+/// <item><b>Cikis:</b> ayrilan sicilde donemler cikis gununun ertesinde biter; acik kalan son
+/// satir orada kapanir.</item>
+/// <item><b>Ust uste binen satir:</b> sonraki satir oncekinin bittigi gunden baslatilir; bos
+/// aralik olusursa atlanir. Bosluk (iki satir arasinda kayit olmayan gunler) korunur.</item>
+/// <item><b>Gecmis yoksa:</b> LOGO'da sicilin satiri gelmezse mevcut donemlere dokunulmaz; LOGO
+/// tarafindaki bir eksiklik tarihceyi silmez.</item>
 /// </list>
 /// </remarks>
-public static class AssignmentHistory
+public static class AssignmentMirror
 {
-    /// <summary>Eklenecek gecmis donemleri doner; eklenecek bir sey yoksa bos liste.</summary>
-    /// <param name="employment">Istihdam (kimligi ve ise giris tarihi).</param>
-    /// <param name="existing">Istihdamin butun kayitlari; bu calismada eklenen senkronizasyon kaydi dahil.</param>
+    /// <summary>Yapilacak degisiklikleri hesaplar; yerinde guncellemeyi mevcut kayitlara uygular.</summary>
+    /// <param name="employment">Istihdam (kimligi, ise giris ve cikis tarihi).</param>
+    /// <param name="existing">Istihdamin mevcut donemleri.</param>
     /// <param name="entries">LOGO gecmisinin satirlari; sira onemsizdir.</param>
-    public static IReadOnlyList<EmploymentAssignment> Backfill(
+    /// <param name="current">Kartin bugunku statu ve SGK meslegi; kart gelmediyse <c>null</c>.</param>
+    /// <param name="today">Bugun (Europe/Istanbul).</param>
+    public static AssignmentChanges Reconcile(
         Employment employment,
         IReadOnlyList<EmploymentAssignment> existing,
-        IReadOnlyList<AssignmentHistoryEntry> entries)
+        IReadOnlyList<AssignmentHistoryEntry> entries,
+        CurrentAttributes? current,
+        DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(employment);
         ArgumentNullException.ThrowIfNull(existing);
         ArgumentNullException.ThrowIfNull(entries);
 
-        if (entries.Count == 0 || existing.Any(a => a.Source == AssignmentSource.LogoHistory))
+        var desired = Periods(employment, entries);
+        if (desired.Count == 0)
         {
-            return [];
+            return AssignmentChanges.None;
         }
 
-        var live = existing.Where(a => a.Source == AssignmentSource.Synchronization).ToList();
-        if (live.Count == 0)
+        var currentIndex = CurrentIndex(employment, desired, today);
+        var remaining = existing.ToList();
+        var added = new List<EmploymentAssignment>();
+        var updated = 0;
+
+        for (var i = 0; i < desired.Count; i++)
         {
-            return [];
+            var (from, to, organization) = desired[i];
+            var match = remaining.FirstOrDefault(a => a.ValidFrom == from && a.ValidTo == to && a.Values.Organization == organization);
+            var values = organization;
+            if (i == currentIndex)
+            {
+                values = current is null
+                    ? match?.Values ?? organization
+                    : organization with { StatusCode = current.StatusCode, OccupationCode = current.OccupationCode, OccupationName = current.OccupationName };
+            }
+
+            if (match is null)
+            {
+                added.Add(EmploymentAssignment.Open(employment.Id, from, to, values));
+                continue;
+            }
+
+            remaining.Remove(match);
+            if (match.Values != values)
+            {
+                match.Set(values);
+                updated++;
+            }
         }
 
-        var boundary = live.Min(a => a.ValidFrom);
-        var periods = new List<(DateOnly From, DateOnly To, AssignmentValues Values)>();
+        return new AssignmentChanges(added, remaining, updated);
+    }
+
+    /// <summary>LOGO satirlarindan ise giristen cikisa kadar, degisiklige gore birlesmis donemler.</summary>
+    private static List<(DateOnly From, DateOnly? To, AssignmentValues Values)> Periods(
+        Employment employment,
+        IReadOnlyList<AssignmentHistoryEntry> entries)
+    {
+        DateOnly? limit = employment.IsActive ? null : employment.TerminationDate?.AddDays(1);
+        var periods = new List<(DateOnly From, DateOnly? To, AssignmentValues Values)>();
         var cursor = employment.HireDate;
 
         foreach (var entry in entries.OrderBy(e => e.From).ThenBy(e => e.LastDay ?? DateOnly.MaxValue))
         {
+            var values = entry.Values.Organization;
             var from = entry.From > cursor ? entry.From : cursor;
-            var to = entry.LastDay is { } last && last < boundary ? last.AddDays(1) : boundary;
-            if (from >= to)
+            DateOnly? to = entry.LastDay?.AddDays(1);
+            if (limit is { } end && (to is null || to > end))
+            {
+                to = end;
+            }
+
+            if (to is { } stop && from >= stop)
             {
                 continue;
             }
 
-            if (periods.Count > 0 && periods[^1].To == from && periods[^1].Values == entry.Values)
+            if (periods.Count > 0 && periods[^1].To is null)
             {
-                periods[^1] = (periods[^1].From, to, entry.Values);
+                // Acik satirdan sonra baslayan satir: acik satir onun basladigi gun kapanir.
+                if (from <= periods[^1].From)
+                {
+                    continue;
+                }
+
+                periods[^1] = (periods[^1].From, from, periods[^1].Values);
+            }
+
+            if (periods.Count > 0 && periods[^1].To == from && periods[^1].Values == values)
+            {
+                periods[^1] = (periods[^1].From, to, values);
             }
             else
             {
-                periods.Add((from, to, entry.Values));
+                periods.Add((from, to, values));
             }
 
-            cursor = to;
+            if (to is { } next)
+            {
+                cursor = next;
+            }
         }
 
-        return [.. periods.Select(p => EmploymentAssignment.FromHistory(employment.Id, p.From, p.To, p.Values))];
+        return periods;
+    }
+
+    /// <summary>Statu ve SGK meslegin yazilacagi donem: bugunu kapsayan, yoksa acik, yoksa son.</summary>
+    private static int CurrentIndex(
+        Employment employment,
+        List<(DateOnly From, DateOnly? To, AssignmentValues Values)> periods,
+        DateOnly today)
+    {
+        if (employment.IsActive)
+        {
+            var covering = periods.FindIndex(p => p.From <= today && (p.To is null || today < p.To.Value));
+            if (covering >= 0)
+            {
+                return covering;
+            }
+
+            var open = periods.FindIndex(p => p.To is null);
+            if (open >= 0)
+            {
+                return open;
+            }
+        }
+
+        return periods.Count - 1;
     }
 }
