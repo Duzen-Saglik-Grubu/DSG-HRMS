@@ -33,7 +33,10 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 > (#399; #432 dâhil). Şema değiştiği için kurulum öncesi kopya alındı; kurulumdan sonraki ilk
 > senkronizasyon görevlendirme dönemlerini LOGO geçmişiyle eşitledi. Sayım yerel ortamla aynı:
 > 2.283 dönem, tarihçesi işe giriş tarihinden başlamayan sicil 0, ikinci çalışmada değişen sicil 0.
-> Kopya, doğrulamadan sonra aynı gün silindi (`KR-144`).
+> Kopya, doğrulamadan sonra silindi (`KR-144`). **Kurulum, `main` CI'ı kırmızıyken
+> yapıldı:** `1eaee8f`'nin CI'ı kurulumdan üç dakika önce ön yüz bağımlılık kapısında düşmüştü
+> (yamasız `picomatch` açığı; kodun testleri PR'da geçmişti). Betik CI sonucuna bakmıyordu; artık
+> bakıyor (#434, `KR-150`).
 >
 > **Notlar tablonun üstündedir:** betik satırı dosyanın sonuna ekler; tablonun altına yazılan not
 > tabloyu böler (T1 denetimi A-16, YB-05).
