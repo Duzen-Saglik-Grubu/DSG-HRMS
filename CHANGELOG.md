@@ -15,6 +15,9 @@ sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına daya
 
 ## [Yayımlanmamış]
 
+### Güvenlik
+- **picomatch istisnası kaldırıldı (#443, `KR-149`).** GitHub, 17.11.2026'da yayımlanan GHSA-fc5q-39xc-vjpf duyurusunu 18.11.2026'da geri çekti; npm denetimi artık raporlamıyor. Kapı, rapordan kalkan duyurunun istisnasını "bayat" sayarak `main`'i düşürdü. Süreli istisna listesi boş; ön yüz bağımlılık kapısında orta ve üstü açık yok.
+
 ### Düzeltildi
 - **UAT kurulumu ve geri dönüşü kapsayıcıların sağlıklı olmasını bekler (#441).** `deploy-uat.sh` ve `rollback-uat.sh` Docker'ın kapsayıcı sağlık durumunu tek seferde okuyordu. Docker ilk yoklamaya kadar durumu "health: starting" gösterir; imajları önbellekten gelen `v0.3.0-rc.1` kurulumu 26 saniyede bu satıra geldi ve çalışan sistemde "sağlıksız kapsayıcı" diye durdu. Betikler artık en çok iki dakika bekler; "unhealthy" görülürse hemen durur. Sağlık durumunu okuyan her betik satırının beklediği CI'da denetlenir.
 
