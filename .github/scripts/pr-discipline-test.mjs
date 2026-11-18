@@ -8,6 +8,7 @@ const require = createRequire(import.meta.url);
 const {
   missingMandatoryDod, reviewableLines, needsSizeJustification, hasSizeJustification,
   templateProblems, hasReviewNote, needsReviewNote, localTrialMissing,
+  linkedIssues, issueMilestoneProblems,
 } = require('./pr-rules.cjs');
 const workflowText = readFileSync('.github/workflows/pr-traceability-check.yml', 'utf8');
 const template = readFileSync('.github/PULL_REQUEST_TEMPLATE.md', 'utf8').replace(/\r\n/g, '\n');
@@ -173,5 +174,32 @@ check('NEGATIF: bos sablonla ekran degisti: duser', localTrialMissing(screen, te
 check('yalniz test degisti: kural disi', localTrialMissing(testOnly, struck), false);
 check('yalniz uretilen tipler degisti: kural disi', localTrialMissing(generated, struck), false);
 check('backend degisti: kural disi', localTrialMissing(backend, struck), false);
+
+console.log('\nBagli issue milestone\'u (#438):');
+const A2 = 'A2 — Temel Modüller';
+const SK = 'SK — Süreç ve Kalite (sürekli)';
+check('Closes ve Refs ayrilir', linkedIssues('Closes #12\nRefs #7'),
+  [{ number: 12, closing: true }, { number: 7, closing: false }]);
+check('Fixes, resolves ve kucuk harf: kapatan', linkedIssues('fixes #3, resolves #4').map((i) => i.closing), [true, true]);
+check('Ayni issue Refs ve Closes ile: kapatan sayilir', linkedIssues('Refs #5\nCloses #5'), [{ number: 5, closing: true }]);
+check('Bos sablonda bagli issue yok', linkedIssues(template), []);
+check('Satir ici koddaki ornek sayilmaz (#439 govdesi)', linkedIssues('Closes #438\n\nSablondaki `Closes #42` ornegi sayilmaz.'),
+  [{ number: 438, closing: true }]);
+check('Kod blogundaki ornek sayilmaz', linkedIssues('Refs #7\n```\nCloses #42\n```'), [{ number: 7, closing: false }]);
+check('Kapatilan issue PR ile ayni milestone\'da: gecer',
+  issueMilestoneProblems(A2, [{ number: 1, closing: true, milestone: A2 }]), []);
+check('Refs issue baska asamada: gecer', issueMilestoneProblems(SK, [{ number: 2, closing: false, milestone: A2 }]), []);
+check('NEGATIF: otomatik kayit milestone\'suz kapatiliyor (#434, PR #436): duser',
+  issueMilestoneProblems(A2, [{ number: 434, closing: true, milestone: null }]).length, 1);
+check('NEGATIF: Refs issue milestone\'suz: duser',
+  issueMilestoneProblems(A2, [{ number: 2, closing: false, milestone: null }]).length, 1);
+check('NEGATIF: kapatilan issue baska milestone\'da: duser',
+  issueMilestoneProblems(A2, [{ number: 3, closing: true, milestone: 'A3 — Yatay Altyapı' }]).length, 1);
+check('PR milestone\'suz: issue tarafinda sorun sayilmaz (PR eksigi ayri madde)',
+  issueMilestoneProblems(null, [{ number: 4, closing: true, milestone: A2 }]), []);
+check('Ileti issue numarasini ve beklenen milestone\'u soyler',
+  /#434.*"A2 — Temel Modüller"/.test(issueMilestoneProblems(A2, [{ number: 434, closing: true, milestone: null }])[0]), true);
+check('Is akisi kurali bu modulden calistiriyor',
+  workflowText.includes('prRules.linkedIssues(body)') && workflowText.includes('prRules.issueMilestoneProblems('), true);
 console.log(failures === 0 ? '\nTum ornekler beklendigi gibi.' : `\n${failures} ornek beklenenden farkli!`);
 process.exit(failures ? 1 : 0);
