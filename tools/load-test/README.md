@@ -35,9 +35,12 @@ Betikler o ölçümde kullanılanlardır; #388 kararıyla depoya alındı (#397)
 
 ### 3.1 UAT sunucusunda (ölçüm)
 
-Ön koşul: Ölçülecek sürüm `deploy-uat.sh` ile kurulmuş olmalı. Betik kaynağı
-`/opt/dsg-hrms`'ye, şema betiğini `/opt/dsg-hrms/sema.sql`'e ve imajları `:uat` etiketiyle
-koyar. Yani ölçülen ikili dosya UAT'de çalışanla aynıdır.
+Ön koşul: Ölçülecek sürüm `deploy-uat.sh` ile kurulmuş olmalı. Betik şunları yapar:
+- kaynağı ve bu yük betiklerini (`tools/load-test`, #446) `/opt/dsg-hrms`'ye koyar;
+- şema betiğini `/opt/dsg-hrms/sema.sql`'e yazar;
+- imajları `:uat` etiketiyle bırakır.
+
+Böylece hem ölçülen ikili dosya hem ölçen betikler UAT'de kurulu commit'ten gelir.
 
 ```bash
 cd /opt/dsg-hrms
