@@ -1,14 +1,4 @@
 {
   "$comment": "On yuz bagimlilik kapisinin sureli istisnalari (KR-149; .github/scripts/npm-audit-gate.mjs). Istisna yalnizca yamali surum yokken, gelistirme bagimliligina ve en cok 31 gun icin verilir. Kritik acik ve uretim bagimliligi istisna alamaz. Duyuru rapordan kalkinca istisna silinir.",
-  "exceptions": [
-    {
-      "package": "picomatch",
-      "advisory": "GHSA-fc5q-39xc-vjpf",
-      "decision": "KR-149",
-      "issue": 434,
-      "granted": "2026-11-18",
-      "expires": "2026-12-18",
-      "reason": "Yamali surum yok (<= 4.0.7 acikli, first_patched_version yok). Paket yalnizca gelistirme araclarinda (vite, vitest, typescript-eslint); uretim agacinda ve tarayici paketinde yok. Acik saldirganin verdigi glob deseniyle tetiklenir; araclarda desenleri yalnizca depodaki yapilandirma verir. npm'in onerdigi duzeltme vite, vitest ve typescript-eslint'i eski ana surume indirir."
-    }
-  ]
+  "exceptions": []
 }
