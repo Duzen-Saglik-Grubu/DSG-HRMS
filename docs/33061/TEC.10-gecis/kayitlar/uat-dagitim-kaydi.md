@@ -29,6 +29,15 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 > durdu; API bir saniye sonra sağlıklıydı (#430). Betik yeniden çalıştırıldı (şema aynı, kopya
 > alınmadı); tablodaki satır ikinci çalıştırmanındır. Kurulum öncesi kopya ilk çalıştırmada alındı.
 >
+> **`1eaee8f` (17.11.2026):** Prova bulgularının UAT'de yeniden denenmesi için `main` kuruldu
+> (#399; #432 dâhil). Şema değiştiği için kurulum öncesi kopya alındı; kurulumdan sonraki ilk
+> senkronizasyon görevlendirme dönemlerini LOGO geçmişiyle eşitledi. Sayım yerel ortamla aynı:
+> 2.283 dönem, tarihçesi işe giriş tarihinden başlamayan sicil 0, ikinci çalışmada değişen sicil 0.
+> Kopya, doğrulamadan sonra silindi (`KR-144`). **Kurulum, `main` CI'ı kırmızıyken
+> yapıldı:** `1eaee8f`'nin CI'ı kurulumdan üç dakika önce ön yüz bağımlılık kapısında düşmüştü
+> (yamasız `picomatch` açığı; kodun testleri PR'da geçmişti). Betik CI sonucuna bakmıyordu; artık
+> bakıyor (#434, `KR-150`).
+>
 > **Notlar tablonun üstündedir:** betik satırı dosyanın sonuna ekler; tablonun altına yazılan not
 > tabloyu böler (T1 denetimi A-16, YB-05).
 
@@ -42,3 +51,4 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 | 2026-10-21T11:33:58Z | v0.2.0-27-ge488898 | `e488898` | Doğuş Uçanok | — |
 | 2026-11-09T21:26:10Z | v0.2.0-89-g6dbe9d5 | `6dbe9d5` | Claude (Doğuş Uçanok onayıyla) | — |
 | 2026-11-16T20:25:50Z | v0.2.0-111-g44731d7 | `44731d7` | Claude (Doğuş Uçanok onayıyla) | A6 ✓ sağlık 3/3, migration `20261116160451`, port 22/80/443, sır dizini, günlük 0 hata |
+| 2026-11-17T20:07:32Z | v0.2.0-113-g1eaee8f | `1eaee8f` | Claude (Doğuş Uçanok onayıyla) | A6 ✓ sağlık 3/3, migration `20261117160540`, port 22/80/443, sır dizini, günlük 0 hata; kurulum öncesi kopya `yedek-20261117T200719Z-v0.2.0-111-g44731d7.sql.gz` |
