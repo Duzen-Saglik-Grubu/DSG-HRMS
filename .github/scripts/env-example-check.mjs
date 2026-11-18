@@ -114,11 +114,18 @@ function downWithoutVolumes(file, text) {
 // icindedir (onceki 4 satirda for/until/while, arada done yok) ya da curl --retry kullanir.
 // Yaniti beklenmeyen istek (orn. API'nin disariya KAPALI oldugu denetimi) hemen ustteki 3 satirda
 // "# tek-deneme: <gerekce>" ile isaretlenir.
+//
+// #441: kural yalnizca HTTP "/health/" istegine bakiyordu. Docker'in saglik durumunu okuyan A6
+// kontrolu ("docker ps ... (healthy)") tek denemede kaldi; Docker ilk yoklamaya kadar
+// "health: starting" gosterir ve 18.11.2026 kurulumu calisan sistemde durdu. Saglik DURUMUNU okuyan
+// her satir kapsanir: HTTP "/health/" istegi ve docker ps/inspect ile saglik okumasi.
+// "docker compose up --wait" Docker'in kendi beklemesidir, kural disidir.
+const HEALTH_READ = /\bcurl\b.*\/health\/|\bdocker\s+(ps|inspect)\b.*(\(healthy\)|\.State\.Health\b)/;
 function unretriedHealthCalls(file, text) {
   const lines = text.split('\n');
   const found = [];
   lines.forEach((line, i) => {
-    if (/^\s*#/.test(line) || !/\bcurl\b.*\/health\//.test(line) || /--retry\b/.test(line)) return;
+    if (/^\s*#/.test(line) || !HEALTH_READ.test(line) || /--retry\b/.test(line)) return;
     const before = lines.slice(Math.max(0, i - 4), i);
     const loopIdx = before.findLastIndex((l) => /^\s*(for|until|while)\b/.test(l));
     const inLoop = loopIdx >= 0 && !before.slice(loopIdx + 1).some((l) => /^\s*done\b/.test(l));
@@ -133,7 +140,16 @@ function unretriedHealthCalls(file, text) {
   const loop = 'for i in $(seq 1 5); do\n  h=$(curl -s "$URL/health/ready")\n  sleep 1\ndone';
   const afterLoop = 'for i in 1; do\n  x=1\ndone\nh=$(curl -s "$URL/health/ready")';
   const marked = '# tek-deneme: kapali olmali\nx=$(curl -s "http://h:5299/health/live")';
+  // #441: 18.11.2026'da kurulumu durduran satir ve inspect bicimi.
+  const dockerPs = "unhealthy=$(ssh \"$SERVER\" \"docker ps --filter name=x --format '{{.Names}} {{.Status}}' | grep -v '(healthy)' || true\")";
+  const dockerInspect = "s=$(docker inspect --format '{{.State.Health.Status}}' api)";
+  const dockerPsLoop = `for i in $(seq 1 24); do\n  ${dockerPs}\n  [[ -z "$unhealthy" ]] && break\n  sleep 5\ndone`;
   const probesOk =
+    unretriedHealthCalls('ornek.sh', dockerPs).length === 1 &&
+    unretriedHealthCalls('ornek.sh', dockerInspect).length === 1 &&
+    unretriedHealthCalls('ornek.sh', dockerPsLoop).length === 0 &&
+    unretriedHealthCalls('ornek.sh', 'docker compose up -d --wait api').length === 0 &&
+    unretriedHealthCalls('ornek.sh', "docker inspect --format '{{.Config.Labels}}' api").length === 0 &&
     unretriedHealthCalls('ornek.sh', single).length === 1 &&
     unretriedHealthCalls('ornek.sh', afterLoop).length === 1 &&
     unretriedHealthCalls('ornek.sh', loop).length === 0 &&
@@ -149,9 +165,9 @@ function unretriedHealthCalls(file, text) {
     const found = files.flatMap((f) => unretriedHealthCalls(f, read(f)));
     if (found.length) {
       failures++;
-      console.error(`✗ Sağlık ucu tek denemede isteniyor (API henüz dinlemiyorsa 502): ${found.join(', ')}`);
+      console.error(`✗ Sağlık durumu tek denemede okunuyor (API henüz dinlemiyor veya Docker henüz yoklamadı): ${found.join(', ')}`);
     } else {
-      console.log(`✓ Betiklerdeki sağlık ucu istekleri yeniden deniyor (${files.length} betik tarandı)`);
+      console.log(`✓ Betiklerdeki sağlık ucu istekleri ve kapsayıcı sağlık okumaları yeniden deniyor (${files.length} betik tarandı)`);
     }
   }
 }

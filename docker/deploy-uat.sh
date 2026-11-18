@@ -246,8 +246,14 @@ info 'Kurulum sonrasi kisa kontrol (A6)'
 # kurulumlarda kayit disi sir kopyasi ve main disi commit fark edilmedi. Calisan commit ve
 # sir dizini yukarida denetlendi.
 
-# Konteynerler saglikli.
-unhealthy=$(ssh "$SERVER" "docker ps --filter name=dsg-hrms-uat --format '{{.Names}} {{.Status}}' | grep -v '(healthy)' || true")
+# Konteynerler saglikli. Docker ilk saglik yoklamasina kadar "health: starting" gosterir (api/web:
+# interval 15 sn, start_period 20 sn). Imajlar onbellekten gelince bu satira saniyeler icinde
+# gelinir; tek okuma 18.11.2026'da calisan bir sistemi durdurdu (#441). "unhealthy" beklenmez.
+for i in $(seq 1 24); do
+  unhealthy=$(ssh "$SERVER" "docker ps --filter name=dsg-hrms-uat --format '{{.Names}} {{.Status}}' | grep -v '(healthy)' || true")
+  [[ -z "$unhealthy" || "$unhealthy" == *'(unhealthy)'* ]] && break
+  sleep 5
+done
 [[ -z "$unhealthy" ]] || fail "Saglikli olmayan konteyner: $unhealthy"
 
 # Saglik uclari: hazirlik, senkronizasyon ve bildirim. Yalnizca durum alani okunur.

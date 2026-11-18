@@ -129,7 +129,7 @@ sayıyordu).
 | A28 | Atlanamaz tamamlanma maddeleri | "Yetki sızıntısı testi" ve "Maskeleme testi" işaretli ya da üstü çizili ve gerekçeli (`pr-rules.cjs`) | `pr-traceability-check.yml` · Denetle |
 | A29 | PR boyutu | Üretilen dosyalar hariç 1.500 satırı aşan PR'da `Boyut gerekçesi:` var | `pr-traceability-check.yml` · Denetle |
 | A30 | Gereksinim belgesinde geçmiş satırı | PG, SYG veya izlenebilirlik matrisi değiştiyse o belgenin değişiklik geçmişine yeni satır eklendi (#235) | `pr-traceability-check.yml` · Denetle |
-| A31 | Örnek ortam dosyaları, geçici yığınlar ve sağlık ucu bekleme | Compose'un kullandığı her değişken örnek ortam dosyasında ve tersi; geçici yığınlar `down -v` ile kapanır (#391); betiklerdeki her `/health/` isteği yeniden deneme döngüsünde ya da gerekçesiyle `# tek-deneme:` işaretli (#430) (`env-example-check.mjs`) | `pr-traceability-check.yml` |
+| A31 | Örnek ortam dosyaları, geçici yığınlar ve sağlık ucu bekleme | Compose'un kullandığı her değişken örnek ortam dosyasında ve tersi; geçici yığınlar `down -v` ile kapanır (#391); betiklerde sağlık durumunu okuyan her satır (`/health/` isteği; `docker ps`/`docker inspect` ile kapsayıcı sağlığı, #441) yeniden deneme döngüsünde ya da gerekçesiyle `# tek-deneme:` işaretli (#430) (`env-example-check.mjs`) | `pr-traceability-check.yml` |
 | A32 | PR gövdesi şablona uygun | Şablon başlıkları aynı sırada; şablondaki her tamamlanma maddesi metni aynen; üstü çizili madde gerekçeli; 33061 tablosu dolu (`pr-rules.cjs`, #390) | `pr-traceability-check.yml` · Denetle |
 | A33 | Ekran değişikliğinde yerel deneme | Ön yüz kaynağı değişen PR'da "yerel ortamda gerçek veriyle denendi" maddesi işaretli; üstü çizilemez (`KR-145`, #395) | `pr-traceability-check.yml` · Denetle |
 
@@ -236,3 +236,4 @@ dönmek ise kalite kaybı demektir.
 | 2026-11-15 | 0.8 | §6: 15.10'dan sonra eklenen veya değişen kapılar listeye yazıldı (A3, A4, A5 eşiği `moderate`, A7, A19, A21, A26, A28, B1, B3; yeni A31–A33, B4); liste artık CI'da denetleniyor (A21 madde 6) (`KR-111`; düzeltici faaliyet #413) | Bilgi İşlem |
 | 2026-11-16 | 0.9 | §6 A31: betiklerde sağlık ucu tek denemede istenmez (UAT kurulumu `502` ile durdu; #430) | Bilgi İşlem |
 | 2026-11-18 | 0.10 | §6 A5: kapı `npm-audit-gate.mjs`'e taşındı; süreli istisna (`KR-149`, #434) | Bilgi İşlem |
+| 2026-11-18 | 0.11 | §6 A31: kapsayıcı sağlık okuması da bekleme kuralında (`v0.3.0-rc.1` kurulumu A6'da "health: starting" ile durdu; #441) | Bilgi İşlem |
