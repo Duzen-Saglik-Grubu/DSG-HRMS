@@ -4,9 +4,9 @@
 **Süreç:** TEC.9 — Doğrulama (`TEC.9.BP3`, `TEC.9.BP4`)
 **Doğrulanan:** T1 Personel Yönetimi, `main` @ `104948f` (`v0.2.0-114-g104948f`); kabul adayı `v0.3.0-rc.1` bu commit'in üstüne yalnızca sürüm hazırlık belgelerini ekler (§1.2). UAT'de çalışan `v0.2.0-113-g1eaee8f` ile **üretim kodu aynıdır**. Sürüm 1.x `main` @ `18b7611`'i kapsıyordu (§5.1)
 **Ölçüt:** `SYG-PERS` 0.35, 80 sistem gereksinimi (`TEC.3`). Sürüm 1.x: `SYG-PERS` 0.29, 79 madde
-**CI çalışması:** [44259012627](https://github.com/Duzen-Saglik-Grubu/DSG-HRMS/actions/runs/44259012627) — başarılı (18.11.2026); kalıcı özet: [`2026-11-18-v0.2.0-114-g104948f-ci-kanit-ozeti.md`](../kayitlar/2026-11-18-v0.2.0-114-g104948f-ci-kanit-ozeti.md). API sözleşme denetimi aynı commit'te başarılı (44259012604). Sürüm 1.x: [43700811853](https://github.com/Duzen-Saglik-Grubu/DSG-HRMS/actions/runs/43700811853) (15.11.2026)
+**CI çalışması:** [44259012627](https://github.com/Duzen-Saglik-Grubu/DSG-HRMS/actions/runs/44259012627) — başarılı (18.11.2026); kalıcı özet: [`2026-11-18-v0.2.0-114-g104948f-ci-kanit-ozeti.md`](../kayitlar/2026-11-18-v0.2.0-114-g104948f-ci-kanit-ozeti.md). API sözleşme denetimi aynı commit'te başarılı (44259012604). Kabul adayı `42d62bf`: [44327567402](https://github.com/Duzen-Saglik-Grubu/DSG-HRMS/actions/runs/44327567402) — başarılı; özet: [`2026-11-18-v0.3.0-rc.1-ci-kanit-ozeti.md`](../kayitlar/2026-11-18-v0.3.0-rc.1-ci-kanit-ozeti.md). Sürüm 1.x: [43700811853](https://github.com/Duzen-Saglik-Grubu/DSG-HRMS/actions/runs/43700811853) (15.11.2026)
 **Tarih:** 2026-11-15
-**Son güncelleme:** 2026-11-18 (2.0)
+**Son güncelleme:** 2026-11-18 (2.1)
 **Hazırlayan:** Bilgi İşlem
 
 > Doğrulama, ürünün **doğru yapılıp yapılmadığını** gösterir (ADR-0011 §8). Doğru ürünün
@@ -28,7 +28,7 @@
 | Sistem gereksinimi | 80 (1.x: 79; SYG-PERS-080 #424 ile eklendi) |
 | Kanıtı olan | **80** (CI'da her PR'da denetleniyor; 065'in kanıtı bu raporun inceleme satırıdır, §4.4) |
 | Testle doğrulanan | 75 (yöntem: Test) |
-| Ölçümle doğrulanan | 4 (yöntem: Analiz; SYG-076…079, [performans ölçüm raporu](2026-11-10-t1-performans-olcumu.md); 076, 077 ve 079 kabul adayında yeniden ölçülür, §4.1) |
+| Ölçümle doğrulanan | 4 (yöntem: Analiz; SYG-076…079, [performans ölçüm raporu](2026-11-10-t1-performans-olcumu.md); 076, 077 ve 079 kabul adayında yeniden ölçüldü, §4.1) |
 | İncelemeyle doğrulanacak | 1 (SYG-065; kabul oturumunda, §4.4) |
 | Gösterim | Yok: SYG-PERS'te gösterim yöntemli gereksinim yok |
 | Açık nokta | Doğrulamayı engelleyen yok; §6 |
@@ -88,7 +88,7 @@ sonra kendi isteğiyle geldi; davranışları 17.11.2026'da UAT'de yeniden denen
 
 | | UAT (`v0.2.0-113-g1eaee8f`, 17.11.2026) | Doğrulanan (`104948f`) | Kabul adayı `v0.3.0-rc.1` |
 |---|---|---|---|
-| Üretim kodu (`src`) | — | Aynı: `git diff 1eaee8f 104948f -- src docker/compose.yml` boş | Aynı: sürüm hazırlık PR'ı (A1) yalnızca CHANGELOG, README ve kabul planını değiştirir; etiketlenen commit'in `src` farkı A9'da yazılır |
+| Üretim kodu (`src`) | — | Aynı: `git diff 1eaee8f 104948f -- src docker/compose.yml` boş | Aynı: etiketlenen commit `42d62bf`; `git diff 104948f 42d62bf -- src docker .github` boş. Sürüm hazırlık PR'ı (A1) yalnızca CHANGELOG, README ve kabul planını değiştirdi. CI: [`2026-11-18-v0.3.0-rc.1-ci-kanit-ozeti.md`](../kayitlar/2026-11-18-v0.3.0-rc.1-ci-kanit-ozeti.md) |
 | Migration | 38 | 38; son migration `20261117160540_T1AssignmentMirror`, UAT'deki geçmişle aynı (A6, 17.11.2026) | Aynı |
 | Değişen başka öğeler | — | Ön yüz bağımlılık kapısı ve dağıtım betiğinin CI denetimi (#434), belgeler | Belgeler |
 
@@ -178,9 +178,26 @@ Bu yüzden ölçümler şöyle ele alınır:
 
 | KPÖ | Kabul adayında | Durum (18.11.2026) |
 |---|---|---|
-| KPÖ-PERS-1, 2, 5 | Yük betikleriyle (`tools/load-test/`, #397) UAT'de, `v0.3.0-rc.1` imajıyla yinelenir | **Bekliyor** (#399). Sonuç bu rapora sürüm 2.1 olarak ve performans ölçüm raporuna yazılır |
+| KPÖ-PERS-1, 2, 5 | Yük betikleriyle (`tools/load-test/`, #397) UAT'de, `v0.3.0-rc.1` imajıyla yinelenir | ✅ **Yinelendi (2.1, 18.11.2026 19:10–19:41 UTC):** üçü de hedefin çok altında, hatasız; sonuçlar aşağıda ve [performans ölçüm raporu](2026-11-10-t1-performans-olcumu.md) §3.4'te |
 | KPÖ-PERS-3 | Çalışma kayıtlarından okunur | UAT'de `1eaee8f` kurulumundan sonra (17.11 20:22 – 18.11 07:37 UTC) 46 zamanlanmış çalışmanın hepsi "uyarılarla tamamlandı"; ortalama 1,30 sn, p95 1,59 sn, en uzun 1,67 sn. İş günü (08.00–18.00) 11 çalışma, p95 1,41 sn. İlk çalışma dönemleri LOGO geçmişiyle eşitleyen çalışmadır. Hedef 2 dk; üretim kodu kabul adayıyla aynı (§1.2) |
 | KPÖ-PERS-4 | Fotoğraf özeti sorgusu değişmedi (`HASHBYTES` sorgusu aynı; yalnızca esas kartın seçimi elle sırayı kullanıyor) | Yinelenmez; 0,36 sn geçerli |
+
+**Kabul adayında yeniden ölçüm (2.1).** Ölçüm koşulları:
+- UAT sunucusunda ayrı, sentetik yığın (`dsg-hrms-yuk`).
+- `v0.3.0-rc.1` (`42d62bf`) imajları ve aynı commit'in yük betikleri.
+- Sentetik veride 1.386 kişi, 573 aktif (UAT'nin güncel toplamı 1.381 / 568 ile uçtan uca tohumu).
+- 20 sanal kullanıcı, senaryo başına 10 dakika.
+
+| KPÖ | SYG | Hedef | `6dbe9d5` (10.11) | `v0.3.0-rc.1` (18.11) |
+|---|---|---|---|---|
+| KPÖ-PERS-1 — liste sayfası | 076 | p95 < 2 sn | 0,178 sn | p95 **0,133 sn** (2.354 ölçüm, 0 hata) |
+| KPÖ-PERS-2 — kişi kartı | 077 | p95 < 2 sn | 0,045 sn | p95 **0,049 sn** (2.383 ölçüm, 0 hata) |
+| KPÖ-PERS-5 — kan grubu süzgeçli liste | 079 | p95 < 2 sn | 0,249 sn | p95 **0,194 sn** (2.345 ölçüm, 0 hata), en kötü durum verisiyle |
+
+#424'ün esas sicil seçimi ve #425/#432'nin görevlendirme tarihçesi liste ve kart süresini
+ölçülebilir biçimde artırmadı. Kartta +4 ms ölçüm farkı içindedir. Liste ve kan grubu
+senaryoları önceki ölçümden kısa çıktı; fark aynı donanımdaki dalgalanma kadardır,
+iyileşme olarak yorumlanmaz.
 
 ### 4.2 Doğrulama kaçağı (K6)
 
@@ -345,6 +362,10 @@ Karar, bu raporu getiren PR'ın Doğuş Uçanok tarafından onaylanmasıyla kayd
 |---|---|---|---|
 | **GEÇTİ** (koşullu: KPÖ yeniden ölçümü) | 18.11.2026 | Doğuş Uçanok (Bilgi İşlem), bu PR'ın onayıyla (`KR-096`) | `main` @ `104948f` ve ondan yalnızca belge farkıyla ayrılan `v0.3.0-rc.1`; `SYG-PERS` 0.35, 80 madde |
 
+**Koşulun sonucu (2.1):** KPÖ-PERS-1, 2 ve 5, `v0.3.0-rc.1` ile yeniden ölçüldü. Üçü de hedefi
+karşılıyor (§4.1), bu yüzden karar yeniden açılmadı. Koşul, bu sürümü getiren kayıt PR'ının
+onayıyla kapanır (`KR-096`).
+
 ---
 
 ## 6. Açık noktalar
@@ -359,8 +380,8 @@ Karar, bu raporu getiren PR'ın Doğuş Uçanok tarafından onaylanmasıyla kayd
 | 6 | KPÖ ölçümü TLS'siz ve ağ gecikmesiz yapıldı | Pay ≥ 8 kat; kurum ağındaki tarayıcı birkaç on milisaniye ekler | Performans raporu §3.3 |
 | 7 | CI kayıtları 90 gün saklanıyor | Ham test kanıtı kaybolur; kanıt özeti kalıcı kayıttır | #136 |
 | 8 | Provadan önceki plan–kod–gereksinim karşılaştırmasında (15.11.2026) iki gereksinimin kabul kriteri testte eksik bulundu: SYG-PERS-031 metni bütün sütunlarda sıralama diyordu, uygulama yalnızca Ad ve Soyad sıralıyor; SYG-PERS-028 testi PG-PERS-38'in 10 yıl eşiğini kurmuyordu | §7'deki iki "Geçti" sonucu dar kanıta dayanıyordu. Düzeltme: SYG-PERS-031 uygulanan davranışa daraltıldı (AN-31, kabul planı T-14); test 12 yıl önce ayrılan kişiyle 10 ve 15 yıl sınırını sınıyor. Kabul adayının G2 kaydında yeniden sayılır. **Kapandı (2.0):** iki gereksinim `104948f`'te genişletilmiş testle geçti (§7) | #420 |
-| 9 | KPÖ-PERS-1, 2 ve 5 önceki üretim koduyla (`6dbe9d5`) ölçüldü | G2 yeniden kaydı bu ölçüme koşullu (§5.2); kabul oturumundan önce `v0.3.0-rc.1` ile yinelenir, sonuç 2.1 olarak yazılır | #399 |
-| 10 | Ön yüz bağımlılık kapısında süreli istisna (`picomatch`, yamasız açık) | Üretimi etkilemez. İstisna 18.12.2026'da biter; yama çıkarsa kapı istisnayı bayat bulup düşer ve paket güncellenir | #434 (`KR-149`) |
+| 9 | ~~KPÖ-PERS-1, 2 ve 5 önceki üretim koduyla (`6dbe9d5`) ölçüldü~~ | **Kapandı (2.1):** `v0.3.0-rc.1` ile yinelendi; p95 0,133 / 0,049 / 0,194 sn, hatasız (§4.1) | #399 |
+| 10 | ~~Ön yüz bağımlılık kapısında süreli istisna (`picomatch`, yamasız açık)~~ | **Kapandı (2.1):** GitHub duyuruyu 18.11.2026'da geri çekti. Kapı istisnayı bayat bulup `main`'i düşürdü ve istisna silindi; istisna listesi boş. `v0.3.0-rc.1`'in CI'ı çekilmeden önce, istisnayla geçmişti | #443 (`KR-149`) |
 
 ---
 
@@ -443,10 +464,10 @@ Karar, bu raporu getiren PR'ın Doğuş Uçanok tarafından onaylanmasıyla kayd
 | SYG-PERS-073 | Personel listesi, kişi kartı, Profilim ve "İK'ya bildir" ekranları 360 piksel… | Test | `PersonListPage.test.tsx` | ✅ Geçti — gerçek tarayıcıda 360 × 740 dokunmatik ekranda uçtan uca senaryo 15 (§4.3) |
 | SYG-PERS-074 | Personel işlemleri `/api/v1/personnel/`, referans veri `/api/v1/reference/`, denetim… | Test | `ModuleRouteTests` | ✅ Geçti |
 | SYG-PERS-075 | T1 parametreleri Sistem Yönetimi parametre ekranında türü ve aralığıyla görünür ve… | Test | `ParameterCatalogTests`, `ParametersPage.test.tsx`, `SystemParametersApiTests` | ✅ Geçti |
-| SYG-PERS-076 | Personel listesinin bir sayfası (24 kart, fotoğraflar dahil) 20 eş zamanlı kullanıcı… | Analiz | Performans ölçüm raporu (UAT, `v0.2.0-89-g6dbe9d5`) | ✅ Karşılandı (ölçüm, 10.11.2026): p95 0,178 sn (2.351 ölçüm, hatasız); kabul adayında yeniden ölçülecek (§4.1) |
-| SYG-PERS-077 | Kişi kartı (fotoğraf dahil) aynı yükte 95. yüzdelikte 2 saniyenin altında açılır. | Analiz | Performans ölçüm raporu (UAT, `v0.2.0-89-g6dbe9d5`) | ✅ Karşılandı (ölçüm, 10.11.2026): p95 0,045 sn (2.386 ölçüm, hatasız); kabul adayında yeniden ölçülecek (§4.1) |
+| SYG-PERS-076 | Personel listesinin bir sayfası (24 kart, fotoğraflar dahil) 20 eş zamanlı kullanıcı… | Analiz | Performans ölçüm raporu (UAT, `v0.2.0-89-g6dbe9d5` ve `v0.3.0-rc.1`) | ✅ Karşılandı: `v0.3.0-rc.1` ile p95 0,133 sn (2.354 ölçüm, hatasız; 18.11.2026). 10.11.2026: 0,178 sn (§4.1) |
+| SYG-PERS-077 | Kişi kartı (fotoğraf dahil) aynı yükte 95. yüzdelikte 2 saniyenin altında açılır. | Analiz | Performans ölçüm raporu (UAT, `v0.2.0-89-g6dbe9d5` ve `v0.3.0-rc.1`) | ✅ Karşılandı: `v0.3.0-rc.1` ile p95 0,049 sn (2.383 ölçüm, hatasız; 18.11.2026). 10.11.2026: 0,045 sn (§4.1) |
 | SYG-PERS-078 | Fotoğrafı değişmeyen bir senkronizasyon çalışması 2 dakikanın altında biter; kişi ve… | Analiz | Performans ölçüm raporu (UAT, `v0.2.0-89-g6dbe9d5`) | ✅ Karşılandı (ölçüm, 10.11.2026 iş günü): p95 1,16 sn (40 çalışma); fotoğraf özeti sorgusu LOGO'da 0,36 sn; kabul adayıyla aynı üretim kodunda p95 1,59 sn (46 çalışma, §4.1) |
-| SYG-PERS-079 | Kan grubu süzgeciyle listelenen sayfa da aynı yükte 95. yüzdelikte 2 saniyenin altında… | Analiz | Performans ölçüm raporu (UAT, `v0.2.0-89-g6dbe9d5`) | ✅ Karşılandı (ölçüm, 10.11.2026): p95 0,249 sn, en kötü durum verisiyle (2.336 ölçüm, hatasız); kabul adayında yeniden ölçülecek (§4.1) |
+| SYG-PERS-079 | Kan grubu süzgeciyle listelenen sayfa da aynı yükte 95. yüzdelikte 2 saniyenin altında… | Analiz | Performans ölçüm raporu (UAT, `v0.2.0-89-g6dbe9d5` ve `v0.3.0-rc.1`) | ✅ Karşılandı: `v0.3.0-rc.1` ile p95 0,194 sn, en kötü durum verisiyle (2.345 ölçüm, hatasız; 18.11.2026). 10.11.2026: 0,249 sn (§4.1) |
 | SYG-PERS-080 | Birden fazla aktif sicili olan kişide `personnel.person.update` izni olan kullanıcı… | Test | `EmploymentOrderApiTests`, `EmploymentRankingTests`, `PersonCardApiTests`, `PersonCardPage.test.tsx` +1 | ✅ Geçti — #424 ile eklendi |
 
 ## Değişiklik Geçmişi
@@ -457,3 +478,4 @@ Karar, bu raporu getiren PR'ın Doğuş Uçanok tarafından onaylanmasıyla kayd
 | 2026-11-15 | 1.1 | §6 madde 3 kapandı: SYG-PERS-011 ve SYG-KMLK-012 metni (#415) | Bilgi İşlem |
 | 2026-11-15 | 1.2 | §6 madde 5 kapandı (#413); madde 8: SYG-PERS-031 ve SYG-PERS-028'in kanıtı (#420) | Bilgi İşlem |
 | 2026-11-18 | 2.0 | Kabul adayı için güncellendi (#399; TEC.9 YAKLAŞIM §2.2 madde 4): kapsam `main` @ `104948f` ve `SYG-PERS` 0.35 (80 madde). SYG-080 eklendi; 011, 017, 018, 020, 021, 022 değişiklik talepleriyle (#415, #424, #425, #432), 028 ve 031 genişletilmiş testle; §1.1 G2'den sonra gelen talepler ve düzeltmeler; §1.2 UAT ve aday; §3 sayılar; §4.1 KPÖ yeniden ölçüm planı ve KPÖ-PERS-3; §4.2 üç yeni hata; §5.2 G2 yeniden kaydı (koşullu); §6 madde 4 ve 8 kapandı, 9 ve 10 eklendi. **1.0–1.2 `18b7611`'i ve `SYG-PERS` 0.29'un 79 maddesini kapsıyordu** (CI 43700811853); o sürümün kararı §5.1'de ve git geçmişinde korunur | Bilgi İşlem |
+| 2026-11-18 | 2.1 | Kabul adayı kayıtları (#399, A9): §1.2 etiketin commit'i `42d62bf` ve CI kanıt özeti; §4.1 KPÖ-PERS-1, 2, 5 `v0.3.0-rc.1` ile yinelendi (p95 0,133 / 0,049 / 0,194 sn); §5.2 koşulun sonucu; §6 madde 9 ve 10 kapandı (#443); §7 SYG-076, 077, 079 | Bilgi İşlem |

@@ -38,6 +38,12 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 > (yamasız `picomatch` açığı; kodun testleri PR'da geçmişti). Betik CI sonucuna bakmıyordu; artık
 > bakıyor (#434, `KR-150`).
 >
+> **`v0.3.0-rc.1` (18.11.2026):** T1'in ilk kabul adayı, etiketten kuruldu (#399).
+> - **İlk çalıştırma (15:04 UTC):** Kurulum tamamlandı, ama betik A6'da kapsayıcı sağlığını tek denemede okudu ve "health: starting" görüp satırı yazmadan durdu (#441). Betik yeniden çalıştırıldı; kapsayıcılar yeniden oluşturulmadı ve A6 geçti. 15:05 satırı ikinci çalıştırmanındır.
+> - **Canlı geri dönüş provası (A6.1):** 19:01 satırı. Geri dönüş doğrulandı, ama betik kayıt adımında mesajsız durdu (#444). Satır betikteki komutlarla elle yazıldı.
+> - **Yeniden kurulum:** 19:05 satırı. Etiketin kaynağı, `main`'deki düzeltilmiş kurulum betiğiyle (#441) kuruldu; A6 yeniden oluşturulan kapsayıcılarla geçti.
+> - Ayrıntı: [`2026-11-18-uat-geri-donus-sinamasi.md`](2026-11-18-uat-geri-donus-sinamasi.md).
+>
 > **Notlar tablonun üstündedir:** betik satırı dosyanın sonuna ekler; tablonun altına yazılan not
 > tabloyu böler (T1 denetimi A-16, YB-05).
 
