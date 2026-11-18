@@ -1,6 +1,6 @@
 # Katkı Rehberi
 
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-18
 **İlgili süreçler:** TEC.7 (Gerçekleştirme), TEC.9 (Doğrulama), MAN.5 (Konfigürasyon Yönetimi), MAN.8 (Kalite Güvence)
 
 Bu belge, depoda çalışma kurallarını tanımlar. Kurallar aynı zamanda
@@ -338,7 +338,7 @@ Refs: #42
 | **Başlık** | **Conventional Commits** — issue biçimi (`[GÖREV] …`) **kullanılmaz**. Bkz. §5.1 |
 | Şablon | `.github/PULL_REQUEST_TEMPLATE.md` doldurulur |
 | Issue bağlantısı | **Zorunlu** — `Closes #42` (görev/hata) veya `Refs #42` (gereksinim) |
-| Milestone | **Zorunlu** — PR ve issue aynı aşamaya (A0/A1/A2/A3/AS) bağlanır |
+| Milestone | **Zorunlu** — PR ve issue aynı aşamaya (A0/A1/A2/A3/AS) bağlanır. `Closes` ile kapatılan issue PR'la aynı milestone'da olur; `Refs` ile bağlanan issue'nun milestone'u bulunur. İş akışlarının otomatik açtığı kayıtlar dahil: milestone'u, düzeltme PR'ı açılırken işi yapan atar. CI denetler (#438) |
 | Değişiklik talebi | Onaylı bir gereksinimi değiştiren PR, `tur:degisiklik-talebi` issue'sunda **tarihli paydaş onayı** (`Paydaş onayı: GG.AA.YYYY — <rol> — <kanal>`) kayda geçmeden birleştirilemez; CI denetler. Yordam: TEC.2 YAKLAŞIM §4.1 (#210) |
 | Etiket | **Zorunlu** — PR'da en az bir `tur:` ve bir `surec:` etiketi; kapatılan issue'da `tur:` etiketi. CI denetler (#216) |
 | Boyut | Hedef **< 400 satır** değişiklik; büyükse bölünür. Üretilen dosyalar (OpenAPI belgesi, üretilen tipler, migration tasarım dosyaları, `package-lock.json`) hariç **1.500 satırı aşan** PR, gövdede kendi satırında bir paragrafla (`**Boyut gerekçesi:** <neden bölünmedi>`, en az 20 karakter) neden bölünmediğini yazar; CI denetler (#216). Tamamlanma tanımındaki satır gerekçe sayılmaz: eski denetim bu satırla her zaman geçiyordu (#390) |
@@ -386,7 +386,8 @@ Başlık biçimi **CI tarafından denetlenir**
 
 Her iki alan da **CI tarafından denetlenir**
 ([`pr-traceability-check.yml`](.github/workflows/pr-traceability-check.yml)):
-milestone veya issue bağlantısı eksikse kontrol başarısız olur.
+PR'ın veya bağlı issue'nun milestone'u ya da issue bağlantısı eksikse kontrol başarısız olur. Issue'ya
+milestone atamak PR denetimini tetiklemez; atamadan sonra denetim yeniden çalıştırılır.
 
 ### 5.3 Taslak (draft) PR
 
@@ -546,3 +547,4 @@ kayıt PR'ı, kabul ve modül kapanışı) tek bir kontrol listesindedir:
 | 2026-10-15 | 1.7 | §9: sürüm kontrol listesine bağlantı (#218) | Bilgi İşlem |
 | 2026-10-15 | 1.8 | §6: Tamamlanma Tanımının tek kaynağı PR şablonu; liste şablona taşındı, onay maddesi şablona eklendi (`KR-111`, #217) | Bilgi İşlem |
 | 2026-11-14 | 1.9 | §5: boyut gerekçesi kendi paragrafı; büyük PR'da `İncelenen:` satırı CI'da (`KR-140`); §6: gövdenin şablona uygunluğu CI'da (#390) | Bilgi İşlem |
+| 2026-11-18 | 1.10 | §5: bağlı issue'nun milestone'u CI'da; otomatik açılan kayıtlar dahil (#438) | Bilgi İşlem |
