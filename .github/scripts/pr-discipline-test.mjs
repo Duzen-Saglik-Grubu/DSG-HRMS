@@ -183,6 +183,9 @@ check('Closes ve Refs ayrilir', linkedIssues('Closes #12\nRefs #7'),
 check('Fixes, resolves ve kucuk harf: kapatan', linkedIssues('fixes #3, resolves #4').map((i) => i.closing), [true, true]);
 check('Ayni issue Refs ve Closes ile: kapatan sayilir', linkedIssues('Refs #5\nCloses #5'), [{ number: 5, closing: true }]);
 check('Bos sablonda bagli issue yok', linkedIssues(template), []);
+check('Satir ici koddaki ornek sayilmaz (#439 govdesi)', linkedIssues('Closes #438\n\nSablondaki `Closes #42` ornegi sayilmaz.'),
+  [{ number: 438, closing: true }]);
+check('Kod blogundaki ornek sayilmaz', linkedIssues('Refs #7\n```\nCloses #42\n```'), [{ number: 7, closing: false }]);
 check('Kapatilan issue PR ile ayni milestone\'da: gecer',
   issueMilestoneProblems(A2, [{ number: 1, closing: true, milestone: A2 }]), []);
 check('Refs issue baska asamada: gecer', issueMilestoneProblems(SK, [{ number: 2, closing: false, milestone: A2 }]), []);

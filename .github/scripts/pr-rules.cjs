@@ -205,10 +205,15 @@ function localTrialMissing(files, prBody) {
 // gereksinim) baska bir asamada durabilir; onun yalnizca milestone'u olmasi aranir.
 const LINK_PATTERN = /\b(clos(?:e[sd]?)|fix(?:e[sd]?)?|resolv(?:e[sd]?)|refs?)\s+#(\d+)/gi;
 
-// Sablonun aciklama yorumu "Closes #42" ornegini tasir; HTML yorumu GitHub'da baglanti uretmez, burada da sayilmaz.
+// HTML yorumu, kod blogu ve satir ici kod GitHub'da baglanti uretmez; burada da sayilmaz. Sablonun
+// aciklama yorumu "Closes #42" ornegini tasir; #439'un govdesi ornegi `Closes #42` diye anar.
 function linkedIssues(prBody) {
+  const text = (prBody || '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/`[^`\n]*`/g, '');
   const byNumber = new Map();
-  for (const m of (prBody || '').replace(/<!--[\s\S]*?-->/g, '').matchAll(LINK_PATTERN)) {
+  for (const m of text.matchAll(LINK_PATTERN)) {
     const number = Number(m[2]);
     const closing = !/^refs?$/i.test(m[1]);
     byNumber.set(number, { number, closing: closing || (byNumber.get(number)?.closing ?? false) });
