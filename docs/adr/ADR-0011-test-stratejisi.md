@@ -121,7 +121,7 @@ sayıyordu).
 | A20 | Gereksinim izlenebilirliği | PG → SYG → test zinciri; SYG §8 tablosu ve izlenebilirlik matrisi SYG §4 ile aynı eşlemeyi gösterir | `pr-traceability-check.yml` · `requirement-traceability-check.mjs` |
 | A21 | Belge tutarlılığı | (1) "Son güncelleme" geçmişin son satırından eski değil; (2) SYG §1 sayımları §4 ve §5 ile aynı; (3) ADR dizini, başlık karar listesi ve `KR-099` sınıfı (#389); (4) SYG §2.5 her SYG'yi tahsis eder, §2.2 ve §2.5'teki yollar depoda var (#389); (5) PG §2 değişiklik talebi sayısı geçmişle aynı (#392); (6) **bu liste**: her iş akışı dosyası, iş akışlarının çağırdığı her betik ve npm eşiği burada yazılı (#413) | `pr-traceability-check.yml` · `doc-consistency-check.mjs` |
 | A22 | PR başlığı | Conventional Commits (CONTRIBUTING §5.1) | `pr-traceability-check.yml` · Denetle |
-| A23 | Milestone | PR'a milestone atanmış | `pr-traceability-check.yml` · Denetle |
+| A23 | Milestone | PR'a milestone atanmış; `Closes` ile kapatılan issue PR'la aynı milestone'da, `Refs` ile bağlanan issue'nun milestone'u var (#438) | `pr-traceability-check.yml` · Denetle; kural `pr-rules.cjs` |
 | A24 | Issue bağlantısı | `Closes #` veya `Refs #` var ve doldurulmuş | `pr-traceability-check.yml` · Denetle |
 | A25 | Dal adı | CONTRIBUTING §3 önekleri; bağlı issue numarası | `pr-traceability-check.yml` · Denetle |
 | A26 | Değişiklik talebi onayı | Kapatılan issue değişiklik talebiyse `tarih — rol — kanal` biçiminde paydaş onayı kayıtlı; PG veya İK kararı değişiyorsa onaylayan rol İK, kapsam değişiyorsa Üst Yönetim (TEC.2 YAKLAŞIM §4.1; `change-request-rules.cjs`, #387) | `pr-traceability-check.yml` · Denetle |
@@ -236,4 +236,5 @@ dönmek ise kalite kaybı demektir.
 | 2026-11-15 | 0.8 | §6: 15.10'dan sonra eklenen veya değişen kapılar listeye yazıldı (A3, A4, A5 eşiği `moderate`, A7, A19, A21, A26, A28, B1, B3; yeni A31–A33, B4); liste artık CI'da denetleniyor (A21 madde 6) (`KR-111`; düzeltici faaliyet #413) | Bilgi İşlem |
 | 2026-11-16 | 0.9 | §6 A31: betiklerde sağlık ucu tek denemede istenmez (UAT kurulumu `502` ile durdu; #430) | Bilgi İşlem |
 | 2026-11-18 | 0.10 | §6 A5: kapı `npm-audit-gate.mjs`'e taşındı; süreli istisna (`KR-149`, #434) | Bilgi İşlem |
-| 2026-11-18 | 0.11 | §6 A31: kapsayıcı sağlık okuması da bekleme kuralında (`v0.3.0-rc.1` kurulumu A6'da "health: starting" ile durdu; #441) | Bilgi İşlem |
+| 2026-11-18 | 0.11 | §6 A23: bağlı issue'nun milestone'u da denetlenir; otomatik açılan dört hata kaydı milestone'suz kapanmıştı (#438) | Bilgi İşlem |
+| 2026-11-18 | 0.12 | §6 A31: kapsayıcı sağlık okuması da bekleme kuralında (`v0.3.0-rc.1` kurulumu A6'da "health: starting" ile durdu; #441) | Bilgi İşlem |

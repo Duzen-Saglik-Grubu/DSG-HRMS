@@ -241,6 +241,26 @@ jobs:
               }
             }
 
+            // --- 7c. Bagli issue'nun milestone'u (#438) ---
+            //
+            // Is akislarinin actigi dort [HATA] kaydi milestone'suz kapandi: PR'in milestone'u
+            // denetleniyordu, issue'nunki denetlenmiyordu. Kural pr-rules.cjs'te; test ayni modulu sinar.
+            const prRules = require(process.env.GITHUB_WORKSPACE + '/.github/scripts/pr-rules.cjs');
+            const linked = [];
+            for (const link of prRules.linkedIssues(body)) {
+              const { data: issue } = await github.rest.issues.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: link.number,
+              });
+              linked.push({ ...link, milestone: issue.milestone ? issue.milestone.title : null });
+            }
+            for (const problem of prRules.issueMilestoneProblems(pr.milestone ? pr.milestone.title : null, linked)) {
+              problems.push(problem +
+                '\n    Issue\'ya milestone atandiktan sonra bu denetim yeniden calistirilir (issue degisikligi PR denetimini tetiklemez).' +
+                '\n    Ayrinti: CONTRIBUTING.md §5.2, WBS §5.2');
+            }
+
             // --- 7. PR etiketleri (#216) ---
             //
             // 04.10–13.10.2026 arasinda acilan 23 issue'nun 13'unde tur etiketi yoktu,
