@@ -15,6 +15,14 @@ sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına daya
 
 ## [Yayımlanmamış]
 
+---
+
+## [0.3.0-rc.1] — 2026-11-18 · T1 Personel Yönetimi kabul adayı
+
+İK kabulüne (TEC.11) sunulan sürüm. Kabul planı: `docs/33061/TEC.11-gecerleme/T1-kabul-plani.md`. Doğrulama raporu 2.0 ve G2 yeniden kaydı: `docs/33061/TEC.9-dogrulama/raporlar/2026-11-15-t1-dogrulama-raporu.md` §5.2. Üretim kodu `104948f` ile aynıdır, yalnızca belgeler farklıdır. `SYG-PERS` 0.35, 80 madde.
+
+Bu sürüm veritabanı değişikliği içerir: `v0.2.0`'dan bu yana 23 yeni migration. UAT'de kurulum öncesi kopya ve geri dönüş yordamı: UAT runbook §3.6 (`KR-144`).
+
 ### Güvenlik
 - **picomatch açığı için süreli istisna (#434, `KR-149`).** 17.11.2026'da yüksek önemli bir ReDoS açığı (GHSA-fc5q-39xc-vjpf) paketin bütün sürümlerini kapsayarak yayımlandı; yamalı sürüm yok. Paket yalnızca geliştirme araçlarında (vite, vitest, eslint) bulunur; uygulamanın tarayıcı paketinde ve üretim bağımlılıklarında yoktur. Ön yüz bağımlılık kapısı artık bu durumda en çok 31 günlük, kararla yazılan bir istisnayı tanır; süresi dolan istisna veya kritik ya da üretimdeki açık CI'ı yine düşürür. Yama yayımlandığında istisna kaldırılır. UAT kurulumu da artık yalnızca CI'ı başarılı commit'le yapılır (`KR-150`).
 - **follow-redirects 1.16.2 (#305).** 01.11.2026'da yayımlanan yüksek önemli açık (GHSA-mrwp-f3q8-3g9p) kapatıldı: özel kimlik bilgisi başlıkları başka bir alana yönlendirmede silinmeyebiliyordu. Paket ön yüzde `axios` üzerinden dolaylı gelir; `main` bu yüzden kırmızıya düştü ve kayıt otomatik açıldı. Aynı denetimde geliştirme araçları da güncellendi (typescript-eslint 8.72.1).
@@ -193,5 +201,6 @@ Modül başına bir MINOR sürüm (`KR-097`). Numaralar kabul sırasına göre v
 |---|---|---|
 | `v0.1.0` | Teknik iskelet (A1) | Etiketlendi (geriye dönük) |
 | `v0.2.0` | T3 Kimlik Yönetimi — ilk kullanıcı teslimi | **Kabul edildi** (13.10.2026); `v0.2.0-rc.5` ile aynı commit |
-| `v0.3.0` … | A2'nin kalan modülleri (T1, T2, T4, T5), ardından yatay altyapı (A3) ve iş modülleri (A4+); her biri kabul edildiğinde | Planlandı |
+| `v0.3.0` | T1 Personel Yönetimi | Kabul adayı: `v0.3.0-rc.1` |
+| `v0.4.0` … | A2'nin kalan modülleri (T2, T4, T5), ardından yatay altyapı (A3) ve iş modülleri (A4+); her biri kabul edildiğinde | Planlandı |
 | `v1.0.0` | Üretime geçiş (AS) | Planlandı |

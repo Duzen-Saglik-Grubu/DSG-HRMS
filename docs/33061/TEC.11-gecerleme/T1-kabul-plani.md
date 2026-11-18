@@ -5,7 +5,7 @@
 **Modül:** T1 Personel Yönetimi
 **Ölçüt:** `PG-PERS` 1.9: 45 onaylı paydaş gereksinimi ve kabul kriterleri (İK onayı 19.10.2026; PG-PERS-45 20.10.2026)
 **Hazırlayan:** Bilgi İşlem · **Gözden geçirecek ve kabul kararını verecek:** İK
-**Son güncelleme:** 2026-11-17 · **Durum:** **Taslak 0.7.** Plan–kod–gereksinim karşılaştırması yapıldı (#419, #420). Bilgi İşlem provası 15.11.2026'da yapıldı: 13 senaryo uygulandı; 2 farklılık (PKS-05: UAT #419'dan önceki sürümdeydi; PKS-07: #423) ve 2 değişiklik talebi (PKS-01: #424; PKS-03: #425). İK iki talebi 16.11.2026'da kabulden önce yapılmak üzere onayladı; #424 T-15, #425 T-16 olarak eklendi. İK ön denemesi 17.11.2026'da UAT'de (`v0.2.0-111-g44731d7`) yapıldı; sorun bildirilmedi. İK, aktarılan LOGO geçmişi dönemlerinin bir kısmını LOGO'da düzelteceğini bildirdi; düzeltmelerin yansıması için değişiklik talebi #432 (T-16 genişledi). Provanın bulguları kapandı: farklı sonuç veren ve değişiklik talebi doğuran senaryolar (PKS-01, 03, 05, 07) 17.11.2026'da UAT'de (`v0.2.0-113-g1eaee8f`) yeniden denendi; sorun yok. İK gözden geçirmesi bekleniyor (#399)
+**Son güncelleme:** 2026-11-18 · **Durum:** **Taslak 0.8.** Plan–kod–gereksinim karşılaştırması yapıldı (#419, #420). Bilgi İşlem provası 15.11.2026'da yapıldı: 13 senaryo uygulandı; 2 farklılık (PKS-05: UAT #419'dan önceki sürümdeydi; PKS-07: #423) ve 2 değişiklik talebi (PKS-01: #424; PKS-03: #425). İK iki talebi 16.11.2026'da kabulden önce yapılmak üzere onayladı; #424 T-15, #425 T-16 olarak eklendi. İK ön denemesi 17.11.2026'da UAT'de (`v0.2.0-111-g44731d7`) yapıldı; sorun bildirilmedi. İK, aktarılan LOGO geçmişi dönemlerinin bir kısmını LOGO'da düzelteceğini bildirdi; düzeltmelerin yansıması için değişiklik talebi #432 (T-16 genişledi). Provanın bulguları kapandı: farklı sonuç veren ve değişiklik talebi doğuran senaryolar (PKS-01, 03, 05, 07) 17.11.2026'da UAT'de (`v0.2.0-113-g1eaee8f`) yeniden denendi; sorun yok. İK gözden geçirmesi bekleniyor (#399)
 
 > **Kimlikler:** T3 planındaki `KS-` ve `KG-` kimlikleri izlenebilirlik matrisinin T3
 > satırlarında kullanılıyor. T1'de karışmasın diye senaryolar `PKS-`, kanıt gösterimleri
@@ -63,7 +63,7 @@ yalnızca kendi profilini, "İK'ya bildir"i ve telefonu dener.
 | | |
 |---|---|
 | Ortam | UAT — https://insankaynaklaritest.duzen.com.tr (gerçek LOGO verisi, `KR-024`) |
-| Sürüm | **`v0.3.0-rc.1`** (etiketlenecek, #399). Oturumdan önce çalışan sürüm yeniden doğrulanır; forma etiket yazılır |
+| Sürüm | **`v0.3.0-rc.1`** (#399). Sürüm hazırlık PR'ının birleştiği commit'e konur; üretim kodu doğrulama raporu 2.0'ın kapsadığı `104948f` ile aynıdır. Oturumdan önce çalışan sürüm yeniden doğrulanır; forma etiket yazılır |
 | İletiler | UAT izin listesi kipinde (`AllowList`, `KR-083`). "İK'ya bildir" e-postası `PRM-PRS-02`'deki İK adresine gider. **Bu adres izin listesinde olmalıdır** |
 | Cihazlar | Masaüstü tarayıcı ve en az iki cep telefonu (PKS-08: personel ve İK) |
 | Süre | Yaklaşık 2,5 saat: senaryolar 100 dk, kanıt gösterimi ve inceleme 30 dk, teyit maddeleri ve değerlendirme 20 dk |
@@ -447,3 +447,4 @@ Kabul kararından önce düzeltilmesi gerekenler İK ile birlikte belirlenir.
 | 2026-11-16 | 0.5 | Değişiklik talebi #425 (İK onayı 16.11.2026, kapsam değişikliği dâhil): T-16; PKS-03 4. adım ve beklenen; T-10 yorumu güncellendi | Bilgi İşlem |
 | 2026-11-17 | 0.6 | İK ön denemesi yapıldı (17.11.2026); değişiklik talebi #432 (İK onayı 17.11.2026): T-16 genişledi (LOGO düzeltmeleri yansır), PKS-03 beklenen ve T-10 yorumu güncellendi | Bilgi İşlem |
 | 2026-11-17 | 0.7 | Bilgi İşlem provası tamamlandı: bulgular kapandı; PKS-01, 03, 05 ve 07 UAT'de (`v0.2.0-113-g1eaee8f`) yeniden denendi (durum satırı, §4) | Bilgi İşlem |
+| 2026-11-18 | 0.8 | §3 sürüm satırı: `v0.3.0-rc.1` sürüm hazırlığı (sürüm kontrol listesi A1; #399) | Bilgi İşlem |
