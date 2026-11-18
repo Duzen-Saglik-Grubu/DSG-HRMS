@@ -53,3 +53,5 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 | 2026-11-16T20:25:50Z | v0.2.0-111-g44731d7 | `44731d7` | Claude (Doğuş Uçanok onayıyla) | A6 ✓ sağlık 3/3, migration `20261116160451`, port 22/80/443, sır dizini, günlük 0 hata |
 | 2026-11-17T20:07:32Z | v0.2.0-113-g1eaee8f | `1eaee8f` | Claude (Doğuş Uçanok onayıyla) | A6 ✓ sağlık 3/3, migration `20261117160540`, port 22/80/443, sır dizini, günlük 0 hata; kurulum öncesi kopya `yedek-20261117T200719Z-v0.2.0-111-g44731d7.sql.gz` |
 | 2026-11-18T15:05:32Z | v0.3.0-rc.1 | `42d62bf` | Claude (Doğuş Uçanok onayıyla) | A6 ✓ sağlık 3/3, migration `20261117160540`, port 22/80/443, sır dizini, günlük 0 hata |
+| 2026-11-18T19:01:14Z | v0.2.0-113-g1eaee8f (geri dönüş) | `1eaee8f` | Claude (Doğuş Uçanok onayıyla) | geri dönüş provası (A6.1); migration `20261117160540`; satır elle yazıldı, betik kayıt adımında durdu (#444) |
+| 2026-11-18T19:05:07Z | v0.3.0-rc.1 | `42d62bf` | Claude (Doğuş Uçanok onayıyla) | A6.1 provasından sonra etiketten yeniden kurulum; A6 ✓ sağlık 3/3, migration `20261117160540`, port 22/80/443, sır dizini, günlük 0 hata |
