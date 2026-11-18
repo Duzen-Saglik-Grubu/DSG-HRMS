@@ -2,7 +2,7 @@
 
 **Durum:** Kabul Edildi; §7 Veri sütunu → ADR-0018
 **Tarih:** 2026-09-06
-**Karar defteri karşılığı:** `KR-024`, `KR-111` (§6 tanımı), `KR-057`, `KR-096`, `KR-108`
+**Karar defteri karşılığı:** `KR-024`, `KR-111` (§6 tanımı), `KR-057`, `KR-096`, `KR-108`, `KR-149` (§6 A5 istisnası)
 **İlgili süreç:** TEC.9 (Doğrulama), MAN.8 (Kalite Güvence)
 
 ---
@@ -103,7 +103,7 @@ sayıyordu).
 | A2 | Biçim (backend) | `dotnet format` temiz | `ci.yml` · `build-and-test` |
 | A3 | Backend testleri | Birim, entegrasyon ve mimari testlerinin tamamı geçer. Mimari testi şunları denetler: katman ve modül sınırları (ADR-0002, ADR-0016); uç nokta yetkisi; veri sınıflandırması; **geri yön kapsamı**, yani her parametre, izin ve uç noktanın onaylı bir SYG'ye dayanması (`ParameterCatalogScopeTests`, `RequirementBackwardScopeTests`; #211, #395); 1–3 karakterlik `ShouldNotContain` iddialarının gerekçesi (`ShortSubstringAssertionTests`, #404) | `ci.yml` · `build-and-test` |
 | A4 | Kapsam eşiği (backend) | Genel %75, Domain %90 (`coverage-check.sh`) | `ci.yml` · `build-and-test` |
-| A5 | Ön yüz bağımlılık güvenliği | `npm audit --audit-level=moderate`: orta ve üstü açık yok (`KR-143`, #393; 14.11.2026'ya kadar yüksek ve üstü) | `ci.yml` · `frontend` |
+| A5 | Ön yüz bağımlılık güvenliği | `npm-audit-gate.mjs --audit-level=moderate`: orta ve üstü açık yok (`KR-143`, #393; 14.11.2026'ya kadar yüksek ve üstü). Tek istisna `.github/npm-audit-exceptions.json`'daki süreli kayıttır: yamasız, kritik olmayan, üretimde bulunmayan açık için en çok 31 gün; süresi geçen veya bayat istisna da kapıyı düşürür (`KR-149`, #434) | `ci.yml` · `frontend` |
 | A6 | Biçim (ön yüz) | Prettier temiz | `ci.yml` · `frontend` |
 | A7 | Kurumsal logo tek kaynak | Web imajındaki logo depodaki asıl dosyayla aynı (`brand-asset-check.mjs`) | `ci.yml` · `frontend` |
 | A8 | Lint | ESLint; uyarı da kabul edilmez (`--max-warnings 0`) | `ci.yml` · `frontend` |
@@ -235,3 +235,4 @@ dönmek ise kalite kaybı demektir.
 | 2026-11-14 | 0.7 | Başlık: değişiklik geçmişinde anılan `KR-057`, `KR-096`, `KR-108` "Karar defteri karşılığı" satırına eklendi (T1 geliştirme sonu denetimi TEC.5-9, #389) | Bilgi İşlem |
 | 2026-11-15 | 0.8 | §6: 15.10'dan sonra eklenen veya değişen kapılar listeye yazıldı (A3, A4, A5 eşiği `moderate`, A7, A19, A21, A26, A28, B1, B3; yeni A31–A33, B4); liste artık CI'da denetleniyor (A21 madde 6) (`KR-111`; düzeltici faaliyet #413) | Bilgi İşlem |
 | 2026-11-16 | 0.9 | §6 A31: betiklerde sağlık ucu tek denemede istenmez (UAT kurulumu `502` ile durdu; #430) | Bilgi İşlem |
+| 2026-11-18 | 0.10 | §6 A5: kapı `npm-audit-gate.mjs`'e taşındı; süreli istisna (`KR-149`, #434) | Bilgi İşlem |

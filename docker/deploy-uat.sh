@@ -6,7 +6,8 @@
 #   ./docker/deploy-uat.sh [sunucu]
 #
 # Ne yapar:
-#   1. Dagitilacak commit'i belirler; temiz ve GitHub'a gonderilmis olmasini sart kosar
+#   1. Dagitilacak commit'i belirler; temiz, GitHub'a gonderilmis ve CI'i basarili olmasini sart
+#      kosar (#434)
 #   2. Kaynagi bu commit'ten (git archive) sunucuya aktarir
 #   3. Imajlari sunucuda derler; "uat" ve surum etiketiyle, commit'i etikete yazarak isaretler
 #   4. Veritabanini baslatir; sema degisecekse once kopya alir (geri donus icin, #394);
@@ -64,6 +65,19 @@ if ! git merge-base --is-ancestor "$COMMIT" origin/main; then
   BRANCH_NOTE=' (dal)'
   echo '  Uyari: main disi commit kuruluyor (ALLOW_NON_MAIN=1); kayda "(dal)" olarak yazilacak.'
 fi
+# Kurulan commit'in CI calismasi basariyla bitmis olmali (#434, KR-150): 17.11.2026'da 1eaee8f,
+# main CI'i uc dakika once kirmiziya donmusken UAT'ye kuruldu; betik CI sonucuna bakmiyordu.
+# CI'i kirmizi commit yalnizca bilerek kurulur ve kayda "(CI başarısız)" olarak gecer.
+command -v gh >/dev/null || fail "gh bulunamadi; kurulacak commit'in CI sonucu denetlenemez."
+CI_STATE=$(gh run list --workflow ci.yml --commit "$COMMIT" --limit 1 --json status,conclusion \
+  -q '.[0] | "\(.status) \(.conclusion)"') || fail 'CI sonucu alinamadi (gh auth status).'
+if [[ "$CI_STATE" != 'completed success' ]]; then
+  [[ "${ALLOW_FAILED_CI:-}" == '1' ]] \
+    || fail "$COMMIT icin CI basarili degil (${CI_STATE:-calisma yok}). Bitmesini bekleyin ya da once main'i yesile dondurun. Bilerek kurulacaksa: ALLOW_FAILED_CI=1 ./docker/deploy-uat.sh"
+  BRANCH_NOTE+=' (CI başarısız)'
+  echo "  Uyari: CI'i basarili olmayan commit kuruluyor (ALLOW_FAILED_CI=1, $CI_STATE); kayda \"(CI başarısız)\" olarak yazilacak."
+fi
+echo "  CI: ${CI_STATE}"
 # Etiketli commit'te etiketin kendisi (v0.2.0-rc.1), degilse en yakin etiket + uzaklik + kisa SHA.
 VERSION=$(git describe --tags --always)
 DEPLOYER=$(git config user.name || echo bilinmiyor)
