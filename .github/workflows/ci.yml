@@ -133,8 +133,11 @@ jobs:
       # esik onceden "high" idi; orta onemli Dependabot #5 (minimatch) 04.11-14.11.2026 arasinda
       # kayitsiz kaldi. .NET kapisi zaten her duzeyde dusuyor; iki kapi artik ayni kurali uygular.
       # Gelistirme araclari da dahildir: CI ve gelistirici makinesinde calisirlar.
+      # Betik npm audit'i calistirir; tek farki .github/npm-audit-exceptions.json'daki SURELI
+      # istisnadir (KR-149, #434): yalnizca yamasi olmayan, gelistirme bagimliligindaki, kritik
+      # olmayan acik icin, en cok 31 gun. Suresi gecen veya bayat istisna da CI'i dusurur.
       - name: Bagimlilik guvenligi
-        run: npm audit --audit-level=moderate
+        run: node ../../../.github/scripts/npm-audit-gate.mjs --audit-level=moderate
 
       - name: Bicim denetimi
         run: npm run format:check

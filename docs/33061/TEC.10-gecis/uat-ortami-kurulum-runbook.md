@@ -1,7 +1,7 @@
 # UAT Ortamı — Kurulum ve Dağıtım Runbook'u
 
 **Belge kimliği:** TEC.10-RB-001
-**Son güncelleme:** 2026-11-16
+**Son güncelleme:** 2026-11-18
 **İlgili süreçler:** TEC.10 (Geçiş), MAN.5 (Konfigürasyon Yönetimi)
 **İlgili kararlar:** `KR-024`, `KR-038`, `KR-065`, `KR-097`
 
@@ -125,11 +125,12 @@ git checkout v0.2.0-rc.1
 git checkout main && git pull
 ```
 
-Betik dört koşul arar:
+Betik beş koşul arar:
 - **Kod commit edilmiş olmalı.** `src`, `docker`, `global.json` ve `assets` altında commit edilmemiş değişiklik varsa dağıtım durur.
 - **Commit GitHub'a gönderilmiş olmalı.** Böylece UAT'de çalışan her sürüm depoda bulunur.
 - **Commit `main`'in atası olmalı (#391).** 21.10–09.11.2026 arasında UAT'de bir PR'ın dal commit'i (`e488898`) çalıştı ve kayıt `main`'de olmayan bir commit'i gösterdi. Dal commit'i yalnızca bilerek kurulur: `ALLOW_NON_MAIN=1 ./docker/deploy-uat.sh`. Kayda sürümün yanına "(dal)" yazılır.
 - **Sır dizininde yalnızca `.env.uat` olmalı (#391).** Başka bir dosya varsa, örneğin kayıt dışı bir sır kopyası, dağıtım durur ve dosyanın adı yazılır. 13.10 ve 03.11.2026'da böyle kopyalar elle denetimde, günler sonra bulunmuştu.
+- **Commit'in CI'ı başarılı olmalı (#434, `KR-150`).** 17.11.2026'da `1eaee8f`, `main` CI'ı kırmızıyken kuruldu; betik CI sonucuna bakmıyordu. Betik `gh run list --workflow ci.yml --commit <commit>` ile son çalışmayı okur; çalışma sürüyorsa, başarısızsa veya yoksa dağıtım durur. CI'ı kırmızı commit yalnızca bilerek kurulur: `ALLOW_FAILED_CI=1 ./docker/deploy-uat.sh`. Kayda sürümün yanına "(CI başarısız)" yazılır. Betiği çalıştıran makinede `gh` oturumu açık olmalıdır.
 
 Etiketsiz bir commit de dağıtılabilir; betik bu durumda uyarı verir. Kabul oturumu yalnızca
 etiketli sürümle yapılır.
@@ -807,3 +808,4 @@ curl -sI https://insankaynaklaritest.duzen.com.tr/health/live | grep -i "^date";
 | 2026-11-14 | 1.15 | §3.0: `main` atası ve sır dizini koşulları; §3.5: kayıtta A6 sonucu; §4: A6 her kurulumda betikle (#391) | Bilgi İşlem |
 | 2026-11-15 | 1.16 | §3.6 geri dönüş: `rollback-uat.sh`, şema değişen kurulumda otomatik kopya, 7 gün kuralı, şifreli veri; §3.6.1 sınama; §5.1 adım 4 kopya varken eski yuva boşaltılmaz (`KR-144`, #394) | Bilgi İşlem |
 | 2026-11-16 | 1.17 | §5: "Yeniden başlat" (`restart`) yerine "Ortam dosyası değişikliğini uygula" (`up -d`); §5.1 adım 2 ve 4 buna bağlandı; §10.2 izin listesi değişikliği yordamı; §10.3 `correction-notice-recipient` (#423) | Bilgi İşlem |
+| 2026-11-18 | 1.18 | §3.0: beşinci koşul, commit'in CI'ı başarılı olmalı (`KR-150`, #434) | Bilgi İşlem |
