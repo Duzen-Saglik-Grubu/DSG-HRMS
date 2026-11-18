@@ -197,6 +197,41 @@ function localTrialMissing(files, prBody) {
   return !(item && /^\s*-\s*\[[xX]\]/.test(item));
 }
 
+// --- Bagli issue'nun milestone'u (#438) ---
+// CONTRIBUTING §5.2: "PR ve issue ayni asamaya baglanir". Denetim yalnizca PR'in milestone'una
+// bakiyordu; elle acilan issue'lara milestone aliskanlikla verildi, is akislarinin otomatik actigi
+// dort [HATA] kaydina (#286, #290, #305, #434) hic verilmedi ve A2'nin hata sayisinda gorunmediler.
+// Kapatilan issue PR'la AYNI milestone'da olmalidir. "Refs" ile baglanan issue (genellikle
+// gereksinim) baska bir asamada durabilir; onun yalnizca milestone'u olmasi aranir.
+const LINK_PATTERN = /\b(clos(?:e[sd]?)|fix(?:e[sd]?)?|resolv(?:e[sd]?)|refs?)\s+#(\d+)/gi;
+
+// Sablonun aciklama yorumu "Closes #42" ornegini tasir; HTML yorumu GitHub'da baglanti uretmez, burada da sayilmaz.
+function linkedIssues(prBody) {
+  const byNumber = new Map();
+  for (const m of (prBody || '').replace(/<!--[\s\S]*?-->/g, '').matchAll(LINK_PATTERN)) {
+    const number = Number(m[2]);
+    const closing = !/^refs?$/i.test(m[1]);
+    byNumber.set(number, { number, closing: closing || (byNumber.get(number)?.closing ?? false) });
+  }
+  return [...byNumber.values()];
+}
+
+// issues: [{ number, closing, milestone }]; milestone, issue'nun milestone basligi veya null.
+// PR'in kendi milestone'u yoksa o eksik ayri maddede soylenir; burada yalnizca issue eksigi sayilir.
+function issueMilestoneProblems(prMilestone, issues) {
+  const problems = [];
+  for (const issue of issues || []) {
+    if (!issue.milestone) {
+      problems.push(`#${issue.number} issue'sunda milestone yok. Issue, PR'la ayni WBS kaleminin milestone'una atanir` +
+        (issue.closing && prMilestone ? ` ("${prMilestone}").` : '.'));
+    } else if (issue.closing && prMilestone && issue.milestone !== prMilestone) {
+      problems.push(`#${issue.number} issue'su "${issue.milestone}" milestone'unda, PR "${prMilestone}" milestone'unda. ` +
+        'Kapatilan issue ile PR ayni asamaya baglanir.');
+    }
+  }
+  return problems;
+}
+
 module.exports = {
   SIZE_LIMIT,
   missingMandatoryDod,
@@ -208,4 +243,6 @@ module.exports = {
   templateProblems,
   hasReviewNote,
   needsReviewNote,
+  linkedIssues,
+  issueMilestoneProblems,
 };
