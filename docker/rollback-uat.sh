@@ -113,7 +113,13 @@ for c in dsg-hrms-uat-api dsg-hrms-uat-web; do
   running=$(ssh "$SERVER" "docker inspect --format '{{index .Config.Labels \"org.opencontainers.image.revision\"}}' $c")
   [[ "$running" == "$target_commit" ]] || fail "$c donulen commit'i calistirmiyor (calisan: ${running:-etiketsiz})"
 done
-unhealthy=$(ssh "$SERVER" "docker ps --filter name=dsg-hrms-uat --format '{{.Names}} {{.Status}}' | grep -v '(healthy)' || true")
+# Docker ilk saglik yoklamasina kadar "health: starting" gosterir; tek okuma calisan sistemi
+# durdurur (#441, deploy-uat.sh ile ayni). "unhealthy" beklenmez.
+for i in $(seq 1 24); do
+  unhealthy=$(ssh "$SERVER" "docker ps --filter name=dsg-hrms-uat --format '{{.Names}} {{.Status}}' | grep -v '(healthy)' || true")
+  [[ -z "$unhealthy" || "$unhealthy" == *'(unhealthy)'* ]] && break
+  sleep 5
+done
 [[ -z "$unhealthy" ]] || fail "Saglikli olmayan konteyner: $unhealthy"
 
 info 'Geri donus kaydediliyor'
