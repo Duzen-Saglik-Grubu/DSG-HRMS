@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.5-YAK
 **Süreç:** MAN.5 — Konfigürasyon Yönetimi
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-18
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: amaç, planlama, sorumluluk, kaynak ve arayüzler (§1–§4). `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir (§5). `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir (§6).
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -71,6 +71,8 @@ Depo özeldir ve GitHub Free planındadır; sunucu tarafı dal koruma kullanıla
   |---|---|---|
   | `raporlar/2026-10-05-ilk-konfigurasyon-denetimi.md` | `v0.2.0-rc.2` | 12 madde: 05.10'da 10'u uygun, 2'si (D-11, D-12) sunucu erişimi gerektirdiği için sınanamadı; ikisi 06.10'da sınandı ve uygun (rapor 1.1–1.2). Uygunsuzluk yok |
   | `raporlar/2026-10-13-t3-konfigurasyon-denetimi.md` | `v0.2.0` (`149f6ee`), T3 modül kapanışı | 20 madde: 14 uygun, 4 kısmen uygun, 1 sınanamadı (D-18), 1 uygunsuzluk (D-19, `main` kırmızı denetiminin iptali). Bulgular B-1…B-4; B-1 ve UAT'deki B-3 maddeleri 13.10'da giderildi (#207), öğe listesi B-2/B-3'e göre güncellendi (#214) |
+  | `raporlar/2026-11-12-t1-konfigurasyon-denetimi.md` | `v0.2.0-89-g6dbe9d5`, T1 geliştirme sonu | 20 madde: 9 uygun, 7 kısmen uygun, 4 uygunsuzluk (D-07, D-08, D-09, D-15). Bulgular B-1…B-5; beşi de kapandı (#386, #391, #392) |
+  | `raporlar/2026-11-18-v0.3.0-rc.1-konfigurasyon-denetimi.md` | `v0.3.0-rc.1` (`42d62bf`), T1 kabul adayı (A8) | 21 madde: 16 uygun, 4 kısmen uygun, 1 uygunsuzluk (D-21, disk: derleme önbelleği temizlenmiyor). Bulgular B-1…B-3 |
 
   `v0.2.0-rc.3`, `rc.4` ve `rc.5` için ayrı denetim yapılmadı; kabule giren `rc.5` yapısı modül kapanış denetiminde `v0.2.0` olarak denetlendi. Sıklık kuralı bu yüzden `KR-110` ile netleştirildi (#218).
 
@@ -170,3 +172,4 @@ Bu belge her konfigürasyon denetiminde ve her modül sonu süreç denetiminde (
 | 2026-10-14 | 1.1 | T3 modül sonu gözden geçirmesi: §2.3 etiket listesi (`rc.3`…`rc.5`, `v0.2.0`) ve kabul etiketinde CHANGELOG bölümünün sonraki commit'te yazılması; §2.4 yapılan denetimler; §5 etiket açıklaması kuralı uygulamaya göre; §8 durumları güncellendi, madde 8 eklendi (#214) | Bilgi İşlem |
 | 2026-10-15 | 1.2 | §2.4: denetim sıklığı `KR-110`; sürüm kontrol listesi (#218) | Bilgi İşlem |
 | 2026-11-14 | 1.3 | §8 #8 kapandı (`KR-110`, #218; A6 her kurulumda `KR-142`) (T1 geliştirme sonu denetimi A-13; #392) | Bilgi İşlem |
+| 2026-11-18 | 1.4 | §2 yapılan denetimler: T1 geliştirme sonu (12.11) ve `v0.3.0-rc.1` (18.11, A8; #399) | Bilgi İşlem |

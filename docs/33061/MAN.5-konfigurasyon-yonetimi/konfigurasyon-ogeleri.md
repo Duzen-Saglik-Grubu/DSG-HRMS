@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.5-KOL
 **Süreç:** MAN.5 — Konfigürasyon Yönetimi (`MAN.5.BP2`, `BP3`)
-**Son güncelleme:** 2026-11-15 · **Sahibi:** Bilgi İşlem
+**Son güncelleme:** 2026-11-18 · **Sahibi:** Bilgi İşlem
 **Kaynak:** T3 süreç denetimi, bulgu BULGU-05 (#132)
 
 > Konfigürasyon öğesi (KÖ), değiştiğinde sistemin davranışını veya kanıtını değiştiren ve
@@ -45,7 +45,7 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | KÖ-11 | Compose yığınları | `docker/compose.yml` (geliştirme), `compose.uat.yml`, `compose.e2e.yml`; uçtan uca yığının betikleri ve tohum verisi `docker/e2e/` (`up.sh`, `down.sh`, `seed.sql`); yük testi yığını `tools/load-test/` (uçtan uca yığınının üzerine; betikler, sentetik tohum ve fotoğraf; #397); TLS'siz kip için boş klasör `docker/tls-empty/` | Geçici yığınlar `down -v` ile kapanır; CI denetler (`env-example-check.mjs`, #391) |
 | KÖ-12 | Örnek ortam dosyaları | `docker/.env.example`, `docker/.env.uat.example` | Yığının kullandığı her değişkeni içermeli ve fazlasını içermemeli (§ denetim D-04). **CI denetler (#391):** `env-example-check.mjs`, compose ↔ örnek birebir; T1'de iki zorunlu sır örneğe eklenmemişti (D-07) |
 | KÖ-13 | Dağıtım, TLS ve veritabanı hesabı betikleri | `docker/deploy-uat.sh`, `rollback-uat.sh` (geri dönüş, `KR-144`; #394), `renew-tls.sh`, `acme-dns-hook.sh`, `uat-ik-rolu-ata.sh` (İK rolü ataması, T4'e kadar; #383); LOGO salt-okunur hesabının betiği `docker/logo/read-only-login.sql`; uygulamanın çalışma rolü `docker/postgres/` (`app-role.sql`, `apply-app-role.sh`; #244) | Hesapların kendisi KÖ-37 ve KÖ-40 |
-| KÖ-14 | CI iş akışları ve betikleri | `.github/workflows/`, `.github/scripts/` | |
+| KÖ-14 | CI iş akışları ve betikleri | `.github/workflows/`, `.github/scripts/`; kapıların veri dosyaları: `.github/npm-audit-exceptions.json` (ön yüz bağımlılık kapısının süreli istisnaları) | İstisna dosyası bir kapının davranışını değiştirir; yalnızca kararla (`KR-149`) ve PR'la değişir |
 | KÖ-14a | Depo ve araç ayarları | `.gitattributes`, `.gitignore`, `.gitleaks.toml` (CI sır taraması ayarı), `.config/dotnet-tools.json` (araç sürümleri; migration betiğini üreten `dotnet-ef` dahil) | `.gitignore` depo dışında kalan öğeleri (KÖ-30, KÖ-36, MAN.6 bilgi kayıt defteri) belirler |
 | KÖ-15 | Git kancaları | `.githooks/` (`commit-msg`, `pre-push`) | Her makinede `core.hooksPath` ile etkinleştirilir (CONTRIBUTING §0) |
 | KÖ-16 | GitHub şablonları ve sahiplik | `.github/ISSUE_TEMPLATE/`, PR şablonu, `CODEOWNERS` | |
@@ -115,3 +115,4 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | 2026-11-14 | 1.6 | KÖ-13 `docker/postgres/` ve `uat-ik-rolu-ata.sh`; KÖ-30 anahtar yuvaları ve alt küme notu; KÖ-31 `/opt/acme/`; KÖ-37 çalışma rolü; KÖ-52 değişiklik yolu (T1 konfigürasyon denetimi Ö-7, A-08; #392) | Bilgi İşlem |
 | 2026-11-15 | 1.7 | KÖ-13: `rollback-uat.sh` (#394) | Bilgi İşlem |
 | 2026-11-15 | 1.8 | KÖ-11: yük testi yığını `tools/load-test/` (#397) | Bilgi İşlem |
+| 2026-11-18 | 1.9 | KÖ-14: kapıların veri dosyaları, `npm-audit-exceptions.json` (`v0.3.0-rc.1` konfigürasyon denetimi B-3; #399) | Bilgi İşlem |
