@@ -172,4 +172,50 @@ function unretriedHealthCalls(file, text) {
   }
 }
 
+// --- Komut ikamesinde kosul zinciri yok (#444) ---
+// "$([[ kosul ]] && echo ...)" kosul yanlisken 1 doner. Bir atamanin ("X=...$(...)") cikis kodu
+// son komut ikamesininkidir; set -e betigi orada MESAJSIZ durdurur. rollback-uat.sh kopyasiz her
+// geri donuste kayit adiminda boyle durdu (18.11.2026 canli prova, A6.1). Kural: betiklerde ve
+// is akislarinda (Actions "bash -e" ile calistirir) bu bicim yok; kosul "if" ile kurulur ya da
+// zincir "|| true" ile biter.
+const CONDITION_IN_SUBST = /\$\(\s*(\[\[|\[|test)\s[^)]*?\s&&/;
+function conditionChainsInSubstitution(file, text) {
+  return text.split('\n')
+    .map((line, i) => ({ line, n: i + 1 }))
+    .filter(({ line }) => !/^\s*#/.test(line) && CONDITION_IN_SUBST.test(line) && !/&&[^)]*\|\|\s*true\b/.test(line))
+    .map(({ n }) => `${file}:${n}`);
+}
+
+{
+  const bad = [
+    // 18.11.2026'da betigi durduran satir
+    'NOTE="geri dönüş; migration x$([[ -n "$DUMP" ]] && echo "; veritabanı $(basename "$DUMP")\'dan")"',
+    'x=$([ -n "$D" ] && echo y)',
+    'x=$(test -f a && cat a)',
+  ];
+  const ok = [
+    'if [[ -n "$DUMP" ]]; then NOTE="$NOTE; x"; fi',
+    'x=$([[ -n "$D" ]] && echo y || true)',
+    '# aciklama: "$([[ ... ]] && ...)" yasak',
+    'x=$(git rev-parse HEAD)',
+  ];
+  const probesOk = bad.every((l) => conditionChainsInSubstitution('ornek.sh', l).length === 1)
+    && ok.every((l) => conditionChainsInSubstitution('ornek.sh', l).length === 0);
+  if (!probesOk) {
+    console.error('✗ Komut ikamesi koşul zinciri kuralı kendi sınamasını geçemedi');
+    failures++;
+  } else {
+    const { execFileSync } = await import('node:child_process');
+    const files = execFileSync('git', ['ls-files', '-z', 'docker', 'tools', '.github'], { cwd: ROOT, encoding: 'utf8' })
+      .split('\0').filter((f) => /\.(sh|ya?ml)$/.test(f));
+    const found = files.flatMap((f) => conditionChainsInSubstitution(f, read(f)));
+    if (found.length) {
+      failures++;
+      console.error(`✗ Komut ikamesinde "[[ … ]] && …" var; koşul yanlışken set -e betiği mesajsız durdurur, "if" kullanın: ${found.join(', ')}`);
+    } else {
+      console.log(`✓ Komut ikamelerinde koşul zinciri yok (${files.length} betik ve iş akışı tarandı)`);
+    }
+  }
+}
+
 process.exit(failures ? 1 : 0);
