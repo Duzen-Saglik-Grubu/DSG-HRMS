@@ -14,7 +14,10 @@
 #      semayi idempotent betikle, sonra uygulamanin calisma rolunu uygular (#244, B-01)
 #   5. Yigini baslatir ve DOGRULAR; calisan imajin commit'i dagitilanla ayni olmali,
 #      uygulama sahip olmayan calisma roluyle baglanmis olmali
-#   6. Dagitimi sunucudaki kayda ve depodaki dagitim kaydina yazar (TEC.10, #125)
+#   6. Saklama kurali disindaki imajlari ve fazla derleme onbellegini siler (#450)
+#   7. Dagitimi sunucudaki kayda ve depodaki dagitim kaydina yazar (TEC.10, #125)
+#
+# Bos alan esiginin altinda (MIN_FREE_GB) kurulum aktarimdan once durur (#450).
 #
 # Belirli bir surumu kurmak icin once o etikete gecin:
 #   git checkout v0.2.0-rc.1 && ./docker/deploy-uat.sh
@@ -103,6 +106,14 @@ extra_secrets=$(ssh "$SERVER" "ls -A $(dirname "$SECRETS_FILE") | grep -vx '.env
 expired_dumps=$(ssh "$SERVER" "find $APP_DIR -maxdepth 1 -name 'yedek-*.sql.gz' -mtime +6 -printf '%f '" || true)
 [[ -z "$expired_dumps" ]] \
   || fail "7 gunu gecmis veritabani kopyasi var: $expired_dumps. Kurulum dogrulandiysa silin: ssh $SERVER 'rm $APP_DIR/yedek-*.sql.gz' (KR-144, runbook §3.6)."
+# Bos alan (#450). Derleme onbellegi ve eski imajlar hic temizlenmiyordu; disk 6 gunde %50'den
+# %72'ye cikti (18.11.2026 konfigurasyon denetimi D-21). Backend derlemesi birkac GB ara katman
+# ve yaklasik 2 GB imaj birakir; disk dolarsa PostgreSQL yazamaz ve UAT durur. Esigin altinda
+# kurulum, sunucuya hicbir sey yazmadan durur.
+MIN_FREE_GB=15
+free_gb=$(ssh "$SERVER" "df -BG --output=avail / | tail -1 | tr -dc 0-9")
+[[ "${free_gb:-0}" -ge "$MIN_FREE_GB" ]] \
+  || fail "Sunucuda bos alan ${free_gb:-?} GB; kurulum icin en az $MIN_FREE_GB GB gerekir. Saklama kurali disindaki imajlari ve derleme onbellegini temizleyin (runbook §3.7)."
 
 info 'Kaynak aktariliyor'
 # git archive: yalnizca commit'teki dosyalar gider. Calisma kopyasindaki yerel
@@ -285,7 +296,38 @@ done
 log_errors=$(ssh "$SERVER" "docker logs --since $STACK_STARTED dsg-hrms-uat-api 2>&1 | grep -cE '\"Level\":\"(Error|Fatal)\"' || true")
 [[ "${log_errors:-0}" -eq 0 ]] || fail "API gunlugunde $log_errors hata kaydi var (docker logs --since $STACK_STARTED dsg-hrms-uat-api)"
 
-A6_RESULT="A6 ✓ sağlık 3/3, migration \`${repo_migration%%_*}\`, port $(tr ' ' '/' <<<"${open_ports% }"), sır dizini, günlük 0 hata"
+info 'Eski imajlar ve derleme onbellegi temizleniyor (#450)'
+# Imaj saklama kurali (runbook §3.7, KO-20). Tutulanlar:
+#   - calisan surum (bu commit);
+#   - geri donus icin onceki surum: sunucu kaydinda bu commit'ten farkli son satir (KR-144);
+#   - son baseline: commit'ten onceki, rc olmayan son etiket (ornegin v0.2.0).
+# Gerisi silinir. Imaj, commit'i OCI etiketinden taninir; etiketsiz imaja dokunulmaz. Derleme
+# onbellegi en cok 10 GB tutulur, en eski kayitlar once gider. Bu adim kurulumu durdurmaz:
+# temizlik basarisizsa uyari yazilir, bir sonraki kurulumun bos alan esigi yine korur.
+prev_commit=$(ssh "$SERVER" "cat $APP_DIR/deployments.log 2>/dev/null || true" \
+  | awk -F'\t' -v c="${COMMIT:0:7}" 'substr($3, 1, 7) != c { p = substr($3, 1, 7) } END { print p }')
+baseline_tag=$(git describe --tags --abbrev=0 --exclude '*-rc*' "$COMMIT" 2>/dev/null || true)
+baseline_commit=''
+if [[ -n "$baseline_tag" ]]; then baseline_commit=$(git rev-parse --short=7 "$baseline_tag^{commit}"); fi
+KEEP_COMMITS="${COMMIT:0:7} $prev_commit $baseline_commit"
+echo "  Tutulan commit'ler: $KEEP_COMMITS (calisan, onceki, baseline ${baseline_tag:-yok})"
+ssh "$SERVER" "bash -s -- $KEEP_COMMITS" <<'CLEANUP' || echo '  UYARI: temizlik tamamlanamadi; runbook §3.7 ile elle temizleyin.'
+set -u
+keep=" $* "
+for img in $(docker images --format '{{.Repository}}:{{.Tag}}' | grep -E '^dsg-hrms-(api|web):' | grep -v ':uat$'); do
+  rev=$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$img" | cut -c1-7)
+  [ -n "$rev" ] || continue
+  case "$keep" in
+    *" $rev "*) ;;
+    *) docker rmi "$img" >/dev/null && echo "  silindi: $img" ;;
+  esac
+done
+docker image prune -f >/dev/null
+docker builder prune -af --reserved-space 10GB >/dev/null
+CLEANUP
+disk_used=$(ssh "$SERVER" "df --output=pcent / | tail -1 | tr -dc 0-9")
+
+A6_RESULT="A6 ✓ sağlık 3/3, migration \`${repo_migration%%_*}\`, port $(tr ' ' '/' <<<"${open_ports% }"), sır dizini, günlük 0 hata, disk %${disk_used}"
 # Kurulum oncesi kopya alindiysa kayitta gorunur; dogrulamadan sonra silinir (BK-13).
 [[ -n "$PRE_DUMP" ]] && A6_RESULT="$A6_RESULT; kurulum öncesi kopya \`$(basename "$PRE_DUMP")\`"
 echo "  $A6_RESULT"

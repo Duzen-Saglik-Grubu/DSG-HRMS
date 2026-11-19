@@ -1,7 +1,7 @@
 # UAT Ortamı — Kurulum ve Dağıtım Runbook'u
 
 **Belge kimliği:** TEC.10-RB-001
-**Son güncelleme:** 2026-11-18
+**Son güncelleme:** 2026-11-19
 **İlgili süreçler:** TEC.10 (Geçiş), MAN.5 (Konfigürasyon Yönetimi)
 **İlgili kararlar:** `KR-024`, `KR-038`, `KR-065`, `KR-097`
 
@@ -233,7 +233,7 @@ Doğrulama (§4) geçince betik dağıtımı iki yere yazar:
 | Kayıt | Yer | İçerik |
 |---|---|---|
 | Sunucu | `/opt/dsg-hrms/deployments.log`; son sürüm `/opt/dsg-hrms/VERSION` | Zaman (UTC), sürüm, commit, dağıtan, A6 sonucu |
-| Depo | `docs/33061/TEC.10-gecis/kayitlar/uat-dagitim-kaydi.md` | Aynı bilgi ve A6 özeti (sağlık uçları, son migration, açık portlar, sır dizini, günlük); betik satırı ekler, PR ile commit edilir |
+| Depo | `docs/33061/TEC.10-gecis/kayitlar/uat-dagitim-kaydi.md` | Aynı bilgi ve A6 özeti (sağlık uçları, son migration, açık portlar, sır dizini, günlük, disk doluluğu); betik satırı ekler, PR ile commit edilir |
 
 Betik, çalışan konteynerlerin etiketindeki commit'i dağıtılan commit'le karşılaştırır.
 Eşleşmezse, yani eski imaj ayakta kalmışsa, dağıtım başarısız sayılır ve kayıt yazılmaz.
@@ -242,7 +242,7 @@ Eşleşmezse, yani eski imaj ayakta kalmışsa, dağıtım başarısız sayılı
 
 Kurulumdan sonra önceki sürüme dönmek gerekirse `./docker/rollback-uat.sh` kullanılır. Betik
 sır dosyasına dokunmaz: önceki sürümün imajlarını `:uat` olarak etiketler ve yığını başlatır.
-Sunucuda her kurulumun sürüm etiketli imajları durur (`docker images | grep dsg-hrms`).
+Sunucuda saklama kuralının tuttuğu sürüm etiketli imajlar durur (§3.7; `docker images | grep dsg-hrms`).
 
 **Kurulum öncesi kopya.** Şema değişecekse, yani bekleyen migration varsa, `deploy-uat.sh` kurulumdan **önce**
 veritabanının kopyasını kendisi alır: `/opt/dsg-hrms/yedek-<UTC zaman>-<önceki sürüm>.sql.gz`
@@ -285,6 +285,47 @@ kapsayıcısında sınandı: canlı veritabanının kopyası alındı (14,7 MB, 
 (2 sn); 36 tablonun 36'sında satır sayısı ve son migration canlıyla aynıydı. Çalışma rolünün
 yetkileri kopyayla taşındı. Kopya ve geçici kapsayıcı silindi. Betiğin kuru çalıştırması üç
 durumda doğru davrandı. Kayıt: `kayitlar/2026-11-15-uat-geri-donus-sinamasi.md`.
+
+### 3.7 İmaj saklama ve boş alan (#450)
+
+Her kurulum sunucuda derleme yapar. Derleme önbelleği ve sürüm etiketli imajlar kendiliğinden
+silinmez. 18.11.2026'da disk 6 günde %50'den %72'ye çıkmıştı: önbellek 46 GB, 22 imaj.
+Disk dolarsa PostgreSQL yazamaz ve UAT durur.
+
+**Saklama kuralı.** Sunucuda yalnızca şu imajlar tutulur (`api` ve `web` için):
+
+| Tutulan | Neden | Nasıl bulunur |
+|---|---|---|
+| Çalışan sürüm (ve `:uat`) | Yığın onu çalıştırır | Kurulan commit |
+| Önceki sürüm | Geri dönüş hedefi (§3.6, `KR-144`) | `deployments.log`'da bu commit'ten farklı son satır |
+| Son baseline | Kabul edilmiş son yapı; ondan da geri dönülebilir | Commit'ten önceki, `-rc` olmayan son etiket (örn. `v0.2.0` → `rc.5` imajı) |
+
+Gerisi silinir. İmaj, commit'i OCI etiketinden (`org.opencontainers.image.revision`, §3.2)
+tanınır; etiketsiz imaja dokunulmaz. Derleme önbelleği en çok **10 GB** tutulur.
+
+**Betik ne yapar?**
+- **Kurulumdan önce:** Kökte boş alan **15 GB**'ın altındaysa kurulum, sunucuya bir şey yazmadan durur.
+- **A6 geçtikten sonra:**
+  - kural dışındaki imajları siler;
+  - önbelleği 10 GB'a indirir;
+  - disk doluluğunu A6 sonucuna yazar (`disk %NN`).
+- Temizlik başarısız olursa kurulumu durdurmaz; uyarı yazar. Bir sonraki kurulumdaki boş alan eşiği yine korur.
+
+**Elle temizlik** (betik eşikte durduysa ya da uyarı verdiyse). Silinecek etiketler
+kural tablosuna göre önce listelenir:
+
+```bash
+# Sunucuda
+df -h / && docker system df
+docker images --format '{{.Repository}}:{{.Tag}}' | grep dsg-hrms | sort
+docker rmi dsg-hrms-api:<etiket> dsg-hrms-web:<etiket>   # kural dışındaki her sürüm için
+docker image prune -f
+docker builder prune -af --reserved-space 10GB
+df -h / && docker system df
+```
+
+İşlemden önceki ve sonraki ölçüm, işi açan issue'ya yazılır. İlk temizlik 19.11.2026'da
+yapıldı (#450): disk %72'den %18'e indi, 14 imaj etiketi silindi, önbellek 46 GB'tan 0'a düştü.
 
 ---
 
@@ -809,3 +850,4 @@ curl -sI https://insankaynaklaritest.duzen.com.tr/health/live | grep -i "^date";
 | 2026-11-15 | 1.16 | §3.6 geri dönüş: `rollback-uat.sh`, şema değişen kurulumda otomatik kopya, 7 gün kuralı, şifreli veri; §3.6.1 sınama; §5.1 adım 4 kopya varken eski yuva boşaltılmaz (`KR-144`, #394) | Bilgi İşlem |
 | 2026-11-16 | 1.17 | §5: "Yeniden başlat" (`restart`) yerine "Ortam dosyası değişikliğini uygula" (`up -d`); §5.1 adım 2 ve 4 buna bağlandı; §10.2 izin listesi değişikliği yordamı; §10.3 `correction-notice-recipient` (#423) | Bilgi İşlem |
 | 2026-11-18 | 1.18 | §3.0: beşinci koşul, commit'in CI'ı başarılı olmalı (`KR-150`, #434) | Bilgi İşlem |
+| 2026-11-19 | 1.20 | §3.7 imaj saklama ve boş alan: saklama kuralı (çalışan, önceki, son baseline), kurulum öncesi 15 GB eşiği, kurulum sonrası temizlik, elle temizlik; §3.5 A6 özetinde disk doluluğu; §3.6 imaj notu §3.7'ye bağlandı (#450) | Bilgi İşlem |
