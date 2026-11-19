@@ -3,7 +3,7 @@
 **Belge kimliği:** TEC.9-RPR-2026-11-10-PERF
 **Süreç:** TEC.9 — Doğrulama (gereksinim doğrulama yöntemi: Analiz)
 **Ortam:** UAT sunucusu (`insankaynaklaritest.duzen.com.tr`): 2 çekirdek, 7,4 GB bellek, Docker yığını; sürüm `v0.2.0-89-g6dbe9d5` (09.11.2026 21:26 UTC'de kuruldu, #381)
-**Ölçüm tarihi:** 2026-11-10 (00:20–01:05, Türkiye saati; mesai dışı); KPÖ-PERS-3 iş günü boyunca (08:00–18:00)
+**Ölçüm tarihi:** 2026-11-10 (00:20–01:05, Türkiye saati; mesai dışı); KPÖ-PERS-3 iş günü boyunca (08:00–18:00). KPÖ-PERS-1, 2, 5 kabul adayı `v0.3.0-rc.1` ile 2026-11-18'de yinelendi (§3.4)
 **Ölçen:** Bilgi İşlem (Claude, Doğuş Uçanok onayıyla)
 
 > Bu rapor SYG-PERS-076, 077, 078 ve 079'un (KPÖ-PERS-1…5) UAT'de ölçülen sonuçlarını
@@ -21,6 +21,8 @@
 | KPÖ-PERS-3 — fotoğrafı değişmeyen senkronizasyon | SYG-PERS-078, 013 | < 2 dk; kişi ve istihdam adımı < 60 sn | p95 **1,16 sn**, en kötü 1,20 sn (iş günü, 40 çalışma) | ✅ Karşılanıyor |
 | KPÖ-PERS-4 — fotoğraf özeti sorgusunun LOGO'daki maliyeti | SYG-PERS-014, 078 | < 10 sn; okunan sayfa kaydedilir | **0,36 sn**; 144.732 LOB mantıksal okuma | ✅ Karşılanıyor |
 | KPÖ-PERS-5 — kan grubu süzgeçli liste | SYG-PERS-079 | p95 < 2 sn | **0,249 sn** (2.336 ölçüm) | ✅ Karşılanıyor |
+
+Kabul adayı `v0.3.0-rc.1` ile (18.11.2026, §3.4): KPÖ-PERS-1 p95 **0,133 sn**, KPÖ-PERS-2 **0,049 sn**, KPÖ-PERS-5 **0,194 sn**; üçü de hatasız ✅.
 
 ---
 
@@ -104,6 +106,34 @@ Kan grubu UAT'de LOGO'dan şifreli okunur (`KR-125`, KVKK Sorumlusu onayı 22.10
   - Bellek içi süzgecin bedeli p95'te ≈70 ms'dir (liste senaryosuna göre).
   - ADR-0021'deki `pg_trgm` dizinine ve ADR-0020'deki süzgeç alternatiflerine gerek görülmedi.
 - **Sınır:** Ölçüm TLS'siz ve ağ gecikmesiz yapıldı. Ölçülen değerlerle hedef arasındaki pay (≥ 8 kat) bunu karşılar.
+
+### 3.4 Kabul adayında yeniden ölçüm — `v0.3.0-rc.1` (18.11.2026)
+
+**Neden?** Kabul adayının üretim kodu ölçülen `6dbe9d5`'ten farklıdır:
+- liste ve kart esas sicili elle sıraya göre seçer (#424);
+- kart, tarihçeyi LOGO görevlendirme geçmişinden gösterir (#425, #432).
+
+G2'nin yeniden kaydı bu ölçüme koşulluydu (doğrulama raporu §5.2, #399).
+
+**Yöntem:** §3.1 ile aynı. Farklar:
+- **İmajlar ve betikler:** `v0.3.0-rc.1` (`42d62bf`) imajları; kurulum A6.1 provasından sonra etiketten yeniden yapıldı. Yük betikleri (`tools/load-test/`, #397) aynı commit'ten sunucuya aktarıldı. Kurulum bu dizini aktarmıyordu; elle aktarıldı ve hata #446'ya kaydedildi.
+- **Veri:** UAT'nin güncel toplamı 1.381 kişi / 568 aktif (`LOAD_PERSONS`, `LOAD_ACTIVE`). Sentetik yığında uçtan uca tohumuyla 1.386 kişi / 573 aktif, 902 fotoğraf. Kan grubu 1.381 kişide kayıtlı, yine en kötü durum.
+- **Zaman:** 18.11.2026 22:10–22:41 Türkiye saati (19:10–19:41 UTC); mesai dışı.
+
+| Senaryo | Ölçüm | Hatalı | p50 | p90 | p95 | p99 | En az | En çok | Sayfa/sn | Ort. fotoğraf | 10.11 p95 | Hedef |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Liste (19:10–19:20 UTC) | 2.354 | 0 | 89 | 120 | **133** | 180 | 54 | 291 | 3,89 | 20,3 | 178 | p95 < 2.000 ✅ |
+| Kart (19:20–19:30 UTC) | 2.383 | 0 | 32 | 43 | **49** | 63 | 14 | 232 | 3,94 | 1 | 45 | p95 < 2.000 ✅ |
+| Kan grubu süzgeçli liste (19:30–19:41 UTC) | 2.345 | 0 | 114 | 169 | **194** | 242 | 57 | 381 | 3,88 | 20 | 249 | p95 < 2.000 ✅ |
+
+- **Hatalar:** Bütün yanıtlar `200` döndü; hata, zaman aşımı veya `5xx` olmadı.
+- **Sunucu yükü (1 dk ortalama):** liste sonunda 3,59; kart sonunda 0,28; kan grubu sonunda 5,24. Kan grubu senaryosundaki yük 10.11'deki ≈3,0'ın üstündedir; yanıt süresi buna rağmen hedefin onda birinin altında kaldı.
+- **Temizlik:** Yığın `down.sh` ile kapatıldı. Kalan kapsayıcı, sahipsiz birim ve iş klasörü 0. Elle aktarılan `tools/` dizini ve ölçüm günlüğü sunucudan silindi.
+
+**Değerlendirme:** SYG-PERS-076, 077 ve 079 kabul adayında da ✅ karşılanıyor.
+- #424, #425 ve #432 liste ve kart süresini ölçülebilir biçimde artırmadı.
+- Kartta +4 ms ölçüm farkı içindedir.
+- Liste ve kan grubu senaryolarının daha kısa çıkması aynı donanımdaki dalgalanma kadardır; iyileşme olarak yorumlanmaz.
 
 ---
 
@@ -209,3 +239,4 @@ ORDER BY PERREF, LREF;
 | 2026-11-10 | 0.2 | §4.3–4.4: KPÖ-PERS-3 iş günü ölçümü (40 çalışma, p95 1,16 sn) (#381) | Bilgi İşlem |
 | 2026-11-12 | 0.3 | §6: sentetik yığının kalan anonim birimi; düzeltme ve silme (T1 denetimi A-05, #385) | Bilgi İşlem |
 | 2026-11-15 | 0.4 | §6: ölçüm betikleri depoya alındı (`tools/load-test/`, #397) | Bilgi İşlem |
+| 2026-11-18 | 0.5 | §3.4: KPÖ-PERS-1, 2, 5 kabul adayı `v0.3.0-rc.1` ile yinelendi (p95 0,133 / 0,049 / 0,194 sn; #399) | Bilgi İşlem |
