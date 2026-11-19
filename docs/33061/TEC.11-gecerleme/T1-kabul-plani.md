@@ -5,7 +5,7 @@
 **Modül:** T1 Personel Yönetimi
 **Ölçüt:** `PG-PERS` 1.9: 45 onaylı paydaş gereksinimi ve kabul kriterleri (İK onayı 19.10.2026; PG-PERS-45 20.10.2026)
 **Hazırlayan:** Bilgi İşlem · **Gözden geçirecek ve kabul kararını verecek:** İK
-**Son güncelleme:** 2026-11-18 · **Durum:** **Taslak 0.8.** Plan–kod–gereksinim karşılaştırması yapıldı (#419, #420). Bilgi İşlem provası 15.11.2026'da yapıldı: 13 senaryo uygulandı; 2 farklılık (PKS-05: UAT #419'dan önceki sürümdeydi; PKS-07: #423) ve 2 değişiklik talebi (PKS-01: #424; PKS-03: #425). İK iki talebi 16.11.2026'da kabulden önce yapılmak üzere onayladı; #424 T-15, #425 T-16 olarak eklendi. İK ön denemesi 17.11.2026'da UAT'de (`v0.2.0-111-g44731d7`) yapıldı; sorun bildirilmedi. İK, aktarılan LOGO geçmişi dönemlerinin bir kısmını LOGO'da düzelteceğini bildirdi; düzeltmelerin yansıması için değişiklik talebi #432 (T-16 genişledi). Provanın bulguları kapandı: farklı sonuç veren ve değişiklik talebi doğuran senaryolar (PKS-01, 03, 05, 07) 17.11.2026'da UAT'de (`v0.2.0-113-g1eaee8f`) yeniden denendi; sorun yok. İK gözden geçirmesi bekleniyor (#399)
+**Son güncelleme:** 2026-11-18 · **Durum:** **Taslak 0.9.** Plan–kod–gereksinim karşılaştırması yapıldı (#419, #420). Bilgi İşlem provası 15.11.2026'da yapıldı: 13 senaryo uygulandı; 2 farklılık (PKS-05: UAT #419'dan önceki sürümdeydi; PKS-07: #423) ve 2 değişiklik talebi (PKS-01: #424; PKS-03: #425). İK iki talebi 16.11.2026'da kabulden önce yapılmak üzere onayladı; #424 T-15, #425 T-16 olarak eklendi. İK ön denemesi 17.11.2026'da UAT'de (`v0.2.0-111-g44731d7`) yapıldı; sorun bildirilmedi. İK, aktarılan LOGO geçmişi dönemlerinin bir kısmını LOGO'da düzelteceğini bildirdi; düzeltmelerin yansıması için değişiklik talebi #432 (T-16 genişledi). Provanın bulguları kapandı: farklı sonuç veren ve değişiklik talebi doğuran senaryolar (PKS-01, 03, 05, 07) 17.11.2026'da UAT'de (`v0.2.0-113-g1eaee8f`) yeniden denendi; sorun yok. İK gözden geçirmesi bekleniyor (#399)
 
 > **Kimlikler:** T3 planındaki `KS-` ve `KG-` kimlikleri izlenebilirlik matrisinin T3
 > satırlarında kullanılıyor. T1'de karışmasın diye senaryolar `PKS-`, kanıt gösterimleri
@@ -76,13 +76,13 @@ yalnızca kendi profilini, "İK'ya bildir"i ve telefonu dener.
 Kabul oturumu ancak aşağıdakilerin tamamı sağlanınca yapılır:
 
 - [x] **G2 "Geliştirme tamam"** kapısı geçti: T1 doğrulama raporu §5, `main` @ `18b7611` (15.11.2026, PR #414)
-- [ ] G2 kabul adayı için yeniden kaydedildi; doğrulama raporu ve CI kanıt özeti `v0.3.0-rc.1`'i gösteriyor (TEC.9 YAKLAŞIM §2.2 madde 4; #399)
+- [x] G2 kabul adayı için yeniden kaydedildi; doğrulama raporu ve CI kanıt özeti `v0.3.0-rc.1`'i gösteriyor (TEC.9 YAKLAŞIM §2.2 madde 4; #399). 18.11.2026: rapor 2.1; G2'nin koşulu olan KPÖ-PERS-1, 2, 5 yeniden ölçümü hedefi karşıladı
 - [x] **İK ön denemesi:** İK, UAT'de sistemi serbestçe denedi; bulgular kayda geçti (TEC.11 YAKLAŞIM §2 adım 1a; #399). 17.11.2026: sorun yok; LOGO geçmişi düzeltmeleri için #432
 - [x] **Bilgi İşlem provası:** Her senaryo ekranda bir kez denendi; her beklenen sonuç gereksinimin kabul kriteriyle karşılaştırıldı; örnek kişilerin varlığı sayıyla doğrulandı (#399). 15.11.2026: 13 senaryo; bulgular #423, #424, #425 ve #432 ile kapandı; PKS-01, 03, 05 ve 07 17.11.2026'da UAT'de (`v0.2.0-113-g1eaee8f`) yeniden denendi, sorun yok
-- [ ] Kabul adayı sürüm **etiketlendi** ve UAT'ye bu etiketten kuruldu; dağıtım kaydında A6 geçti (#399)
+- [x] Kabul adayı sürüm **etiketlendi** ve UAT'ye bu etiketten kuruldu; dağıtım kaydında A6 geçti (#399). 18.11.2026: `v0.3.0-rc.1` (`42d62bf`); canlı geri dönüş provasından (A6.1) sonra yeniden kuruldu, A6 yine geçti
 - [ ] Katılımcılar İK tarafından belirlendi; listede olmayanların adresi ve telefonu UAT izin listesine eklendi
 - [x] İK'nın düzeltme talebi e-posta adresi `PRM-PRS-02`'ye girildi (15.11.2026; adres depoya yazılmaz)
-- [ ] `PRM-PRS-02` adresi **çalışan uygulamanın** izin listesinde: `/health/notifications` yanıtında `correction-notice-recipient` `Healthy`. Ortam dosyasına bakmak yetmez; kapsayıcı dosyayı oluşturulurken okur (#423). `v0.3.0-rc.1` kurulumunda dağıtım sonrası denetim bunu sınar
+- [x] `PRM-PRS-02` adresi **çalışan uygulamanın** izin listesinde: `/health/notifications` yanıtında `correction-notice-recipient` `Healthy`. Ortam dosyasına bakmak yetmez; kapsayıcı dosyayı oluşturulurken okur (#423). `v0.3.0-rc.1` kurulumunda dağıtım sonrası denetim bunu sınar. 18.11.2026: `Healthy` (yalnızca durum alanı okundu)
 - [ ] Katılımcılara kısa kullanım notu verildi (`T1-kullanim-notu.md`)
 - [ ] Kabul formu hazır: Word taslağı İK belge setinde (A10). Oturumda doldurulan form, `kayitlar/<tarih>-t1-kabul-formu.md` kaydı ve üst verisi temizlenmiş Word kopyası olarak depoya alınır (`KR-107`)
 - [ ] Bilinen açık `[HATA]` kaydı yok veya her biri kabul öncesinde İK'ya bildirildi
@@ -448,3 +448,4 @@ Kabul kararından önce düzeltilmesi gerekenler İK ile birlikte belirlenir.
 | 2026-11-17 | 0.6 | İK ön denemesi yapıldı (17.11.2026); değişiklik talebi #432 (İK onayı 17.11.2026): T-16 genişledi (LOGO düzeltmeleri yansır), PKS-03 beklenen ve T-10 yorumu güncellendi | Bilgi İşlem |
 | 2026-11-17 | 0.7 | Bilgi İşlem provası tamamlandı: bulgular kapandı; PKS-01, 03, 05 ve 07 UAT'de (`v0.2.0-113-g1eaee8f`) yeniden denendi (durum satırı, §4) | Bilgi İşlem |
 | 2026-11-18 | 0.8 | §3 sürüm satırı: `v0.3.0-rc.1` sürüm hazırlığı (sürüm kontrol listesi A1; #399) | Bilgi İşlem |
+| 2026-11-18 | 0.9 | §4: G2 kabul adayı için yeniden kaydedildi (rapor 2.1); aday etiketten kuruldu ve A6 geçti; `PRM-PRS-02` çalışan uygulamada `Healthy` (#399) | Bilgi İşlem |

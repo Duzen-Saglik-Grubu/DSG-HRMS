@@ -77,7 +77,9 @@ fi
 
 if [[ "$DRY_RUN" == 'true' ]]; then
   info 'Kuru calisma: degisiklik yapilmadi'
-  echo "  Plan: $([[ -n "$DUMP" ]] && echo "api ve web durur; veritabani $DUMP'dan geri yuklenir; calisma rolu uygulanir; ")dsg-hrms-api:$TARGET ve dsg-hrms-web:$TARGET -> :uat; yigin baslar; saglik, commit ve migration dogrulanir; kayda '(geri donus)' satiri."
+  restore_plan=''
+  if [[ -n "$DUMP" ]]; then restore_plan="api ve web durur; veritabani $DUMP'dan geri yuklenir; calisma rolu uygulanir; "; fi
+  echo "  Plan: ${restore_plan}dsg-hrms-api:$TARGET ve dsg-hrms-web:$TARGET -> :uat; yigin baslar; saglik, commit ve migration dogrulanir; kayda '(geri donus)' satiri."
   exit 0
 fi
 
@@ -125,11 +127,14 @@ done
 info 'Geri donus kaydediliyor'
 AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 WHO=$(git config user.name || echo bilinmiyor)
-NOTE="geri dönüş; migration \`${target_migration%%_*}\`$([[ -n "$DUMP" ]] && echo "; veritabanı $(basename "$DUMP")'dan")"
+# Kosul "if" ile kurulur: "$([[ ... ]] && ...)" kosul yanlisken 1 doner ve set -e atamada betigi
+# mesajsiz durdurur (#444; kopyasiz her geri donus kaydi yazamiyordu).
+NOTE="geri dönüş; migration \`${target_migration%%_*}\`"
+if [[ -n "$DUMP" ]]; then NOTE="$NOTE; veritabanı $(basename "$DUMP")'dan"; fi
 ssh "$SERVER" "printf '%s\t%s\t%s\t%s\t%s\n' '$AT' '$TARGET (geri donus)' '$target_commit' '$WHO' 'rollback' >> $APP_DIR/deployments.log \
   && printf '%s %s\n' '$TARGET' '$target_commit' > $APP_DIR/VERSION"
 RECORD=docs/33061/TEC.10-gecis/kayitlar/uat-dagitim-kaydi.md
 printf '| %s | %s (geri dönüş) | `%s` | %s | %s |\n' "$AT" "$TARGET" "${target_commit:0:7}" "$WHO" "$NOTE" >> "$RECORD"
 echo "  $RECORD dosyasina satir eklendi; PR ile commit edin."
-[[ -n "$DUMP" ]] && echo "  Kopya ($DUMP) dogrulamadan sonra silinir: ssh $SERVER rm $DUMP (BK-13)"
+if [[ -n "$DUMP" ]]; then echo "  Kopya ($DUMP) dogrulamadan sonra silinir: ssh $SERVER rm $DUMP (BK-13)"; fi
 printf '\n\033[1;32mGeri donus tamam.\033[0m %s\n' "$TARGET"
