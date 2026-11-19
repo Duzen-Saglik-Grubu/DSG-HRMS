@@ -55,9 +55,13 @@ ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
 # guvenlik duzeltmeleri de imaja girer. Onceki surum yukseltme yapmiyordu; 30.09.2026'da
 # tarama taban imajdaki libssl3t64'te duzeltmesi yayimlanmis bir acik (CVE-2026-84782,
 # HIGH) buldu ve derleme durdu (#107).
-RUN apt-get update \
-    && apt-get upgrade --no-install-recommends --yes \
-    && apt-get install --no-install-recommends --yes curl \
+#
+# Yeniden deneme: apt ilk baglanti hatasinda durur. 19.11.2026'da Ubuntu paket arsivine
+# birkac dakika baglanilamadi ve main'in imaj taramasi dustu (#455). Denemeler arasinda
+# bekleme artar (en cok 30 sn). Kural CI'da denetlenir (apt-retry-check.mjs).
+RUN apt-get -o Acquire::Retries=10 update \
+    && apt-get -o Acquire::Retries=10 upgrade --no-install-recommends --yes \
+    && apt-get -o Acquire::Retries=10 install --no-install-recommends --yes curl \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

@@ -388,6 +388,12 @@ jobs:
         working-directory: src/frontend/dsg-hrms-web
         run: npm ci
 
+      # --with-deps tarayici kutuphanelerini apt ile kurar; apt ilk baglanti hatasinda durur.
+      # 19.11.2026'da Ubuntu paket arsivine birkac dakika baglanilamadi ve main kirmiziya
+      # dondu (#455). Ayar sonraki tum apt cagrilarini kapsar (apt-retry-check.mjs denetler).
+      - name: apt yeniden denemesini ayarla
+        run: echo 'Acquire::Retries "10";' | sudo tee /etc/apt/apt.conf.d/80-retries
+
       - name: Tarayiciyi kur
         working-directory: src/frontend/dsg-hrms-web
         run: npx playwright install --with-deps chromium
