@@ -57,7 +57,7 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 
 | KÖ | Öğe | Yer | Değişiklik yolu | Doğrulama |
 |---|---|---|---|---|
-| KÖ-20 | API ve web imajları | Sunucuda `dsg-hrms-api:<sürüm>`, `dsg-hrms-web:<sürüm>` (ve `:uat`) | Yalnızca `deploy-uat.sh` | `docker inspect` OCI etiketi (runbook §3.2) |
+| KÖ-20 | API ve web imajları | Sunucuda `dsg-hrms-api:<sürüm>`, `dsg-hrms-web:<sürüm>` (ve `:uat`). Saklama kuralı: çalışan sürüm, önceki sürüm ve son baseline tutulur, gerisi silinir; derleme önbelleği en çok 10 GB (runbook §3.7, #450) | Yalnızca `deploy-uat.sh`; geri dönüşte `rollback-uat.sh` `:uat` etiketini taşır | `docker inspect` OCI etiketi (runbook §3.2) |
 | KÖ-21 | Dağıtım kaydı | `/opt/dsg-hrms/deployments.log`, `/opt/dsg-hrms/VERSION` | Yalnızca `deploy-uat.sh` yazar | Depodaki kayıtla karşılaştırma |
 | KÖ-22 | Sunucudaki kaynak kopyası | `/opt/dsg-hrms/src`, `/opt/dsg-hrms/docker`, `/opt/dsg-hrms/global.json`, `/opt/dsg-hrms/assets/`, `/opt/dsg-hrms/tools/load-test/` (yük betikleri, #446); dağıtımın ürettiği idempotent şema betiği `/opt/dsg-hrms/sema.sql` | Her dağıtımda silinip `git archive` ile yeniden yazılır; `sema.sql` her dağıtımda migration'lardan yeniden üretilir (`deploy-uat.sh`) | Elle değiştirilmez |
 
@@ -117,3 +117,4 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | 2026-11-15 | 1.8 | KÖ-11: yük testi yığını `tools/load-test/` (#397) | Bilgi İşlem |
 | 2026-11-18 | 1.9 | KÖ-14: kapıların veri dosyaları, `npm-audit-exceptions.json` (`v0.3.0-rc.1` konfigürasyon denetimi B-3; #399) | Bilgi İşlem |
 | 2026-11-19 | 1.10 | KÖ-22: sunucuya aktarılan yük betikleri `/opt/dsg-hrms/tools/load-test/` (#446) | Bilgi İşlem |
+| 2026-11-19 | 1.11 | KÖ-20: imaj saklama kuralı ve derleme önbelleği sınırı (`v0.3.0-rc.1` konfigürasyon denetimi B-1, D-21; #450) | Bilgi İşlem |

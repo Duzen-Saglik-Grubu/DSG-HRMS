@@ -1,7 +1,8 @@
 // Ornek ortam dosyalari ve gecici yiginlar (MAN.5; #391, konfigurasyon denetimi D-07, D-15)
 //
 // Iki kural: (1) ornek ortam dosyalari compose ile birebir; (2) gecici yiginlar "down -v" ile
-// kapatilir (ayrintisi asagida kendi bolumunde).
+// kapatilir (ayrintisi asagida kendi bolumunde). Sonradan eklenen betik kurallari (#430, #441,
+// #444, #450) da asagida, her biri kendi bolumunde ve kendi sinamasiyla.
 //
 // Compose dosyasinin kullandigi her ${DEGISKEN}, eslesen ornek dosyada bir satir olarak
 // bulunmalidir; ornekteki her degisken de compose'da kullanilmalidir.
@@ -214,6 +215,68 @@ function conditionChainsInSubstitution(file, text) {
       console.error(`✗ Komut ikamesinde "[[ … ]] && …" var; koşul yanlışken set -e betiği mesajsız durdurur, "if" kullanın: ${found.join(', ')}`);
     } else {
       console.log(`✓ Komut ikamelerinde koşul zinciri yok (${files.length} betik ve iş akışı tarandı)`);
+    }
+  }
+}
+
+// --- Kurulum betigi diski korur (#450) ---
+// deploy-uat.sh her kurulumda sunucuda derler; derleme onbellegi ve surum etiketli imajlar hic
+// silinmiyordu. Disk 6 gunde %50'den %72'ye cikti (18.11.2026 konfigurasyon denetimi D-21); iki
+// onceki denetimin silme gozlemi (13.10 G-6, 12.11 G-4) betige girmemisti. Kural, betikte:
+//   (1) bos alan esigi (MIN_FREE_GB ve df) kaynak aktarimindan (git archive) ONCE denetlenir;
+//   (2) saklama kurali disindaki imajlar silinir (docker rmi) ve onbellek sinirlanir
+//       (docker builder prune --reserved-space);
+//   (3) disk dolulugu A6 sonucuna yazilir (A6_RESULT icinde "disk").
+const DEPLOY_SCRIPT = 'docker/deploy-uat.sh';
+function diskGuardProblems(text) {
+  const lines = text.split('\n');
+  const code = lines.map((l, i) => ({ l, n: i }))
+    .filter(({ l }) => !/^\s*#/.test(l));
+  const first = (re) => code.find(({ l }) => re.test(l))?.n ?? -1;
+  const problems = [];
+  const threshold = first(/\bMIN_FREE_GB=/);
+  const dfCheck = first(/\bdf\b.*--output=avail/);
+  const archive = first(/\bgit archive\b/);
+  if (threshold < 0 || dfCheck < 0) problems.push('boş alan eşiği (MIN_FREE_GB ve df --output=avail) yok');
+  else if (archive >= 0 && dfCheck > archive) problems.push('boş alan eşiği kaynak aktarımından (git archive) sonra denetleniyor');
+  if (first(/\bdocker rmi\b/) < 0) problems.push('saklama kuralı dışındaki imajlar silinmiyor (docker rmi)');
+  if (first(/\bdocker builder prune\b.*--reserved-space\b/) < 0) problems.push('derleme önbelleği sınırlanmıyor (docker builder prune --reserved-space)');
+  if (first(/^\s*A6_RESULT=.*\bdisk\b/) < 0) problems.push('disk doluluğu A6 sonucuna yazılmıyor');
+  return problems;
+}
+
+{
+  const good = [
+    'MIN_FREE_GB=15',
+    'free_gb=$(ssh "$SERVER" "df -BG --output=avail / | tail -1")',
+    'git archive --format=tar.gz "$COMMIT" src',
+    'docker rmi "$img"',
+    'docker builder prune -af --reserved-space 10GB',
+    'A6_RESULT="A6 ✓ sağlık 3/3, disk %${disk_used}"',
+  ];
+  const without = (re) => good.filter((l) => !re.test(l)).join('\n');
+  const probes = [
+    without(/MIN_FREE_GB/),
+    without(/docker rmi/),
+    without(/builder prune/),
+    without(/^A6_RESULT/),
+    // esik aktarimdan sonra
+    [good[2], good[0], good[1], ...good.slice(3)].join('\n'),
+    // yalnizca yorumda gecen komut sayilmaz
+    without(/docker rmi/) + '\n# docker rmi eski imajlar',
+  ];
+  const probesOk = diskGuardProblems(good.join('\n')).length === 0
+    && probes.every((t) => diskGuardProblems(t).length === 1);
+  if (!probesOk) {
+    console.error('✗ Kurulum betiği disk koruması kuralı kendi sınamasını geçemedi');
+    failures++;
+  } else {
+    const problems = diskGuardProblems(read(DEPLOY_SCRIPT));
+    if (problems.length) {
+      failures++;
+      console.error(`✗ ${DEPLOY_SCRIPT} diski korumuyor (runbook §3.7, #450): ${problems.join('; ')}`);
+    } else {
+      console.log(`✓ ${DEPLOY_SCRIPT}: boş alan eşiği aktarımdan önce, imaj saklama ve önbellek sınırı var, disk A6'da`);
     }
   }
 }

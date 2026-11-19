@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.10-KL-SURUM
 **Süreç:** TEC.10 — Geçiş, MAN.5 — Konfigürasyon Yönetimi, TEC.9 — Doğrulama, TEC.11 — Geçerleme
-**Son güncelleme:** 2026-11-18 · **Sahibi:** Bilgi İşlem
+**Son güncelleme:** 2026-11-19 · **Sahibi:** Bilgi İşlem
 **Dayanak:** `KR-097` (sürümleme), `KR-110` (konfigürasyon denetimi sıklığı), CONTRIBUTING §9
 
 > **Neden var?** T3'te sürüm adımları beş ayrı belgede yazılıydı ve kontrol listesi yoktu.
@@ -28,7 +28,7 @@ dener ve Bilgi İşlem kabul planının senaryolarını prova eder.
 | A3 | PR birleşince **`main` CI'ı yeşil** (CI, API sözleşme denetimi, Dal Koruma Denetimi) | Çalışma numarası |
 | A4 | Açıklamalı etiket `main`'deki commit'e konur ve gönderilir: `git tag -a vX.Y.0-rc.N -m "<CHANGELOG başlığı>" <commit>` | `git tag -n2` |
 | A5 | UAT'ye etiketten kurulum: `git checkout vX.Y.0-rc.N && bash docker/deploy-uat.sh`. Betik kendi doğrulamasını yapar ve dağıtım kaydına satır ekler | Betik çıktısı |
-| A6 | **Kurulum sonrası kısa kontrol** — her kurulumda, etiketsiz kurulum dahil; `deploy-uat.sh` yapar ve tutmazsa dağıtım başarısız sayılır (#391): konteynerler `healthy`; sağlık uçlarının üçü `Healthy`; çalışan imajın commit'i etiketle aynı; son migration depodakiyle aynı; dışarıya açık portlar (`ss -ltnup`) yalnız 22/80/443; `secrets/` dizininde yalnız `.env.uat`; API günlüğünde hata yok. Şema değiştiyse kurulum öncesi kopya alınmıştır ve geri dönüş yolu hazırdır (runbook §3.6, `KR-144`); kopya doğrulamadan sonra en geç 7 gün içinde silinir | Dağıtım kaydının A6 sütunu (betik yazar); kayıt PR'ında satır |
+| A6 | **Kurulum sonrası kısa kontrol** — her kurulumda, etiketsiz kurulum dahil; `deploy-uat.sh` yapar ve tutmazsa dağıtım başarısız sayılır (#391): konteynerler `healthy`; sağlık uçlarının üçü `Healthy`; çalışan imajın commit'i etiketle aynı; son migration depodakiyle aynı; dışarıya açık portlar (`ss -ltnup`) yalnız 22/80/443; `secrets/` dizininde yalnız `.env.uat`; API günlüğünde hata yok; disk doluluğu kayda yazılır. Kurulum kökte 15 GB boş alanın altında başlamaz; A6 geçince saklama kuralı dışındaki imajlar ve fazla derleme önbelleği silinir (runbook §3.7, #450). Şema değiştiyse kurulum öncesi kopya alınmıştır ve geri dönüş yolu hazırdır (runbook §3.6, `KR-144`); kopya doğrulamadan sonra en geç 7 gün içinde silinir | Dağıtım kaydının A6 sütunu (betik yazar); kayıt PR'ında satır |
 | A6.1 | **Canlı geri dönüş provası** — modülün **ilk** kabul adayında ve geri dönüş yordamı (`rollback-uat.sh`, runbook §3.6) değiştikten sonraki ilk adayda; A6'dan hemen sonra, aynı kurulum penceresinde. Önce `--kuru` ile plan görülür; sonra aynı şemadaki önceki sürüme dönülür (şema farklıysa kurulum öncesi kopyayla), betiğin doğrulaması geçer; ardından aday A5 ile yeniden kurulur ve A6 yeniden geçer. Sonuç ve süre bir kayda yazılır (`TEC.10-…/kayitlar/<tarih>-uat-geri-donus-sinamasi.md` biçiminde). Kuru çalıştırma ve geçici kapsayıcıda sınama bunun yerine geçmez (15.11.2026 sınaması §4) | Dağıtım kaydında "(geri dönüş)" satırı ve ardından adayın yeniden kurulum satırı; sınama kaydı; kayıt PR'ı (A9) |
 | A7 | **CI kanıt özeti** etiketin commit'inin CI çalışmasından **hemen** üretilir: `node .github/scripts/ci-evidence-summary.mjs <çalışma> docs/33061/TEC.9-dogrulama/kayitlar/<tarih>-vX.Y.0-rc.N-ci-kanit-ozeti.md "<başlık>"` | Özet dosyası |
 | A8 | **Tam konfigürasyon denetimi** — yalnız **İK kabul oturumuna sunulacak son adayda** (`KR-110`). Ara adaylarda A6 yeterlidir | `MAN.5-…/raporlar/` |
@@ -64,3 +64,4 @@ dener ve Bilgi İşlem kabul planının senaryolarını prova eder.
 | 2026-11-14 | 1.1 | A6 her kurulumda ve betikle; sonuç dağıtım kaydının A6 sütununda (#391) | Bilgi İşlem |
 | 2026-11-15 | 1.2 | A6: kurulum öncesi kopya ve geri dönüş (`KR-144`, #394) | Bilgi İşlem |
 | 2026-11-18 | 1.3 | A6.1: canlı geri dönüş provası, modülün ilk adayında ve geri dönüş yordamı değiştiğinde; A9'a kaydı (#399; 15.11.2026 geri dönüş sınaması §4'ün önerisi kalıcı adım oldu) | Bilgi İşlem |
+| 2026-11-19 | 1.4 | A6: boş alan eşiği, imaj saklama kuralı ve disk doluluğu (#450) | Bilgi İşlem |
