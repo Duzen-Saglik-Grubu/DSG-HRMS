@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.5-KOL
 **Süreç:** MAN.5 — Konfigürasyon Yönetimi (`MAN.5.BP2`, `BP3`)
-**Son güncelleme:** 2026-11-18 · **Sahibi:** Bilgi İşlem
+**Son güncelleme:** 2026-11-19 · **Sahibi:** Bilgi İşlem
 **Kaynak:** T3 süreç denetimi, bulgu BULGU-05 (#132)
 
 > Konfigürasyon öğesi (KÖ), değiştiğinde sistemin davranışını veya kanıtını değiştiren ve
@@ -59,7 +59,7 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 |---|---|---|---|---|
 | KÖ-20 | API ve web imajları | Sunucuda `dsg-hrms-api:<sürüm>`, `dsg-hrms-web:<sürüm>` (ve `:uat`) | Yalnızca `deploy-uat.sh` | `docker inspect` OCI etiketi (runbook §3.2) |
 | KÖ-21 | Dağıtım kaydı | `/opt/dsg-hrms/deployments.log`, `/opt/dsg-hrms/VERSION` | Yalnızca `deploy-uat.sh` yazar | Depodaki kayıtla karşılaştırma |
-| KÖ-22 | Sunucudaki kaynak kopyası | `/opt/dsg-hrms/src`, `/opt/dsg-hrms/docker`, `/opt/dsg-hrms/global.json`, `/opt/dsg-hrms/assets/`; dağıtımın ürettiği idempotent şema betiği `/opt/dsg-hrms/sema.sql` | Her dağıtımda silinip `git archive` ile yeniden yazılır; `sema.sql` her dağıtımda migration'lardan yeniden üretilir (`deploy-uat.sh`) | Elle değiştirilmez |
+| KÖ-22 | Sunucudaki kaynak kopyası | `/opt/dsg-hrms/src`, `/opt/dsg-hrms/docker`, `/opt/dsg-hrms/global.json`, `/opt/dsg-hrms/assets/`, `/opt/dsg-hrms/tools/load-test/` (yük betikleri, #446); dağıtımın ürettiği idempotent şema betiği `/opt/dsg-hrms/sema.sql` | Her dağıtımda silinip `git archive` ile yeniden yazılır; `sema.sql` her dağıtımda migration'lardan yeniden üretilir (`deploy-uat.sh`) | Elle değiştirilmez |
 
 ### 3.2 Sunucu yapılandırması (UAT)
 
@@ -116,3 +116,4 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | 2026-11-15 | 1.7 | KÖ-13: `rollback-uat.sh` (#394) | Bilgi İşlem |
 | 2026-11-15 | 1.8 | KÖ-11: yük testi yığını `tools/load-test/` (#397) | Bilgi İşlem |
 | 2026-11-18 | 1.9 | KÖ-14: kapıların veri dosyaları, `npm-audit-exceptions.json` (`v0.3.0-rc.1` konfigürasyon denetimi B-3; #399) | Bilgi İşlem |
+| 2026-11-19 | 1.10 | KÖ-22: sunucuya aktarılan yük betikleri `/opt/dsg-hrms/tools/load-test/` (#446) | Bilgi İşlem |

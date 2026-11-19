@@ -107,8 +107,9 @@ expired_dumps=$(ssh "$SERVER" "find $APP_DIR -maxdepth 1 -name 'yedek-*.sql.gz' 
 info 'Kaynak aktariliyor'
 # git archive: yalnizca commit'teki dosyalar gider. Calisma kopyasindaki yerel
 # dosyalar (appsettings.Local.json, .env gibi .gitignore'dakiler) sunucuya ULASMAZ.
-git archive --format=tar.gz "$COMMIT" src docker global.json assets \
-  | ssh "$SERVER" "rm -rf $APP_DIR/src $APP_DIR/docker && mkdir -p $APP_DIR && tar xzf - -C $APP_DIR"
+# tools/load-test: KPO olcumu kurulan commit'in betikleriyle yapilir (#446; README §3.1).
+git archive --format=tar.gz "$COMMIT" src docker global.json assets tools/load-test \
+  | ssh "$SERVER" "rm -rf $APP_DIR/src $APP_DIR/docker $APP_DIR/tools && mkdir -p $APP_DIR && tar xzf - -C $APP_DIR"
 
 info 'Sema betigi uretiliyor'
 # --context: projede ikinci bir baglam (LogoDbContext) vardir; LOGO semasi
