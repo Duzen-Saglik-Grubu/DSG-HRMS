@@ -2,7 +2,7 @@
 //
 // Iki kural: (1) ornek ortam dosyalari compose ile birebir; (2) gecici yiginlar "down -v" ile
 // kapatilir (ayrintisi asagida kendi bolumunde). Sonradan eklenen betik kurallari (#430, #441,
-// #444, #450) da asagida, her biri kendi bolumunde ve kendi sinamasiyla.
+// #444, #450, #451) da asagida, her biri kendi bolumunde ve kendi sinamasiyla.
 //
 // Compose dosyasinin kullandigi her ${DEGISKEN}, eslesen ornek dosyada bir satir olarak
 // bulunmalidir; ornekteki her degisken de compose'da kullanilmalidir.
@@ -277,6 +277,59 @@ function diskGuardProblems(text) {
       console.error(`✗ ${DEPLOY_SCRIPT} diski korumuyor (runbook §3.7, #450): ${problems.join('; ')}`);
     } else {
       console.log(`✓ ${DEPLOY_SCRIPT}: boş alan eşiği aktarımdan önce, imaj saklama ve önbellek sınırı var, disk A6'da`);
+    }
+  }
+}
+
+// --- Dagitan tek kaynaktan (#451) ---
+// Betikler "Dagitan"i git kullanici adindan aliyordu; depodaki kayitta satir elle duzeltiliyordu.
+// Sunucudaki ve depodaki kayit her kurulumda ayrisiyordu (18.11.2026 konfigurasyon denetimi D-02:
+// 12 satirin 5'i). Kural, iki betikte de: Dagitan HRMS_DEPLOYER'dan alinir; "git config user.name"
+// yalnizca onun varsayilani olarak gecer; iki kayit satiri da ayni degiskeni ($DEPLOYER) yazar.
+const DEPLOYER_SCRIPTS = ['docker/deploy-uat.sh', 'docker/rollback-uat.sh'];
+function deployerProblems(text) {
+  const code = text.split('\n').filter((l) => !/^\s*#/.test(l));
+  const problems = [];
+  if (!code.some((l) => /^\s*DEPLOYER="\$\{HRMS_DEPLOYER:-\$\(git config user\.name\b/.test(l))) {
+    problems.push('Dağıtan HRMS_DEPLOYER değişkeninden alınmıyor');
+  }
+  if (code.some((l) => /git config user\.name/.test(l) && !/\$\{HRMS_DEPLOYER:-/.test(l))) {
+    problems.push('git config user.name varsayılan dışında kullanılıyor');
+  }
+  const recordLines = code.filter((l) => /deployments\.log|>>\s*"\$RECORD"/.test(l) && /printf/.test(l));
+  if (recordLines.length < 2 || !recordLines.every((l) => /\$DEPLOYER\b/.test(l))) {
+    problems.push('sunucu ve depo kayıt satırları $DEPLOYER yazmıyor');
+  }
+  return problems;
+}
+
+{
+  const good = [
+    'DEPLOYER="${HRMS_DEPLOYER:-$(git config user.name || echo bilinmiyor)}"',
+    'ssh "$SERVER" "printf \'%s\\t%s\\n\' \'$AT\' \'$DEPLOYER\' >> $APP_DIR/deployments.log"',
+    'printf \'| %s | %s |\\n\' "$AT" "$DEPLOYER" >> "$RECORD"',
+  ];
+  const probes = [
+    // 18.11.2026'ya kadarki bicim
+    ['WHO=$(git config user.name || echo bilinmiyor)', good[1].replace('$DEPLOYER', '$WHO'), good[2].replace('$DEPLOYER', '$WHO')],
+    // degisken var ama depo satiri baska ad yaziyor
+    [good[0], good[1], good[2].replace('"$DEPLOYER"', '"Claude"')],
+    // varsayilan disinda ikinci bir git adi okumasi
+    [...good, 'WHO=$(git config user.name)'],
+  ].map((l) => l.join('\n'));
+  const probesOk = deployerProblems(good.join('\n')).length === 0
+    && probes.every((t) => deployerProblems(t).length >= 1)
+    && deployerProblems(good.join('\n') + '\n# git config user.name yorumda').length === 0;
+  if (!probesOk) {
+    console.error('✗ Dağıtan kuralı kendi sınamasını geçemedi');
+    failures++;
+  } else {
+    const found = DEPLOYER_SCRIPTS.flatMap((f) => deployerProblems(read(f)).map((p) => `${f}: ${p}`));
+    if (found.length) {
+      failures++;
+      console.error(`✗ Dağıtan tek kaynaktan yazılmıyor (runbook §3.5, #451): ${found.join('; ')}`);
+    } else {
+      console.log(`✓ Dağıtan iki betikte de HRMS_DEPLOYER'dan; sunucu ve depo kaydı aynı değeri yazıyor (${DEPLOYER_SCRIPTS.length} betik)`);
     }
   }
 }

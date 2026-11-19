@@ -83,8 +83,15 @@ fi
 echo "  CI: ${CI_STATE}"
 # Etiketli commit'te etiketin kendisi (v0.2.0-rc.1), degilse en yakin etiket + uzaklik + kisa SHA.
 VERSION=$(git describe --tags --always)
-DEPLOYER=$(git config user.name || echo bilinmiyor)
-echo "  Surum: $VERSION  Commit: $COMMIT"
+# Dagitan (#451): HRMS_DEPLOYER verilmisse o, yoksa git kullanici adi. Ayni deger hem sunucudaki
+# deployments.log'a hem depodaki kayda yazilir; depodaki satir elle duzeltilmez (runbook §3.5).
+#   HRMS_DEPLOYER="Claude (Doğuş Uçanok onayıyla)" ./docker/deploy-uat.sh
+DEPLOYER="${HRMS_DEPLOYER:-$(git config user.name || echo bilinmiyor)}"
+# Deger sunucuya tek tirnak icinde, depoya tablo hucresi olarak yazilir; tirnak, | ve sekme kaydi bozar.
+if [[ "$DEPLOYER" == *"'"* || "$DEPLOYER" == *'|'* || "$DEPLOYER" == *$'\t'* ]]; then
+  fail "Dagitan adinda tek tirnak, | veya sekme olamaz: $DEPLOYER"
+fi
+echo "  Surum: $VERSION  Commit: $COMMIT  Dagitan: $DEPLOYER"
 git describe --tags --exact-match >/dev/null 2>&1 \
   || echo '  Uyari: commit etiketli degil. Kabul oturumu yalnizca etiketli surumle yapilir.'
 

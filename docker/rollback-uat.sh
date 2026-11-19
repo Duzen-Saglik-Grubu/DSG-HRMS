@@ -52,6 +52,12 @@ psql_q() {
 
 [[ -f docker/compose.uat.yml ]] || fail 'Bu betik depo kokunden calistirilmalidir.'
 [[ "$TARGET" =~ ^[A-Za-z0-9._-]+$ ]] || fail "Gecersiz surum etiketi: $TARGET"
+# Dagitan (#451): kurulum betigiyle ayni kural; HRMS_DEPLOYER, yoksa git kullanici adi. Basta
+# denetlenir: gecersiz ad geri donus yapildiktan sonra kayit adiminda fark edilmesin.
+DEPLOYER="${HRMS_DEPLOYER:-$(git config user.name || echo bilinmiyor)}"
+if [[ "$DEPLOYER" == *"'"* || "$DEPLOYER" == *'|'* || "$DEPLOYER" == *$'\t'* ]]; then
+  fail "Dagitan adinda tek tirnak, | veya sekme olamaz: $DEPLOYER"
+fi
 
 info "Donulecek surum: $TARGET"
 target_commit=$(ssh "$SERVER" "docker image inspect --format '{{index .Config.Labels \"org.opencontainers.image.revision\"}}' dsg-hrms-api:$TARGET 2>/dev/null" || true)
@@ -126,15 +132,14 @@ done
 
 info 'Geri donus kaydediliyor'
 AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-WHO=$(git config user.name || echo bilinmiyor)
 # Kosul "if" ile kurulur: "$([[ ... ]] && ...)" kosul yanlisken 1 doner ve set -e atamada betigi
 # mesajsiz durdurur (#444; kopyasiz her geri donus kaydi yazamiyordu).
 NOTE="geri dönüş; migration \`${target_migration%%_*}\`"
 if [[ -n "$DUMP" ]]; then NOTE="$NOTE; veritabanı $(basename "$DUMP")'dan"; fi
-ssh "$SERVER" "printf '%s\t%s\t%s\t%s\t%s\n' '$AT' '$TARGET (geri donus)' '$target_commit' '$WHO' 'rollback' >> $APP_DIR/deployments.log \
+ssh "$SERVER" "printf '%s\t%s\t%s\t%s\t%s\n' '$AT' '$TARGET (geri donus)' '$target_commit' '$DEPLOYER' 'rollback' >> $APP_DIR/deployments.log \
   && printf '%s %s\n' '$TARGET' '$target_commit' > $APP_DIR/VERSION"
 RECORD=docs/33061/TEC.10-gecis/kayitlar/uat-dagitim-kaydi.md
-printf '| %s | %s (geri dönüş) | `%s` | %s | %s |\n' "$AT" "$TARGET" "${target_commit:0:7}" "$WHO" "$NOTE" >> "$RECORD"
+printf '| %s | %s (geri dönüş) | `%s` | %s | %s |\n' "$AT" "$TARGET" "${target_commit:0:7}" "$DEPLOYER" "$NOTE" >> "$RECORD"
 echo "  $RECORD dosyasina satir eklendi; PR ile commit edin."
 if [[ -n "$DUMP" ]]; then echo "  Kopya ($DUMP) dogrulamadan sonra silinir: ssh $SERVER rm $DUMP (BK-13)"; fi
 printf '\n\033[1;32mGeri donus tamam.\033[0m %s\n' "$TARGET"
