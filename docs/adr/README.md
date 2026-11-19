@@ -147,4 +147,5 @@ değerlendirilmelidir:
 | 2026-11-18 | 0.21 | ADR-0011 son değişikliği: §6 A23 bağlı issue'nun milestone'u (#438) | Bilgi İşlem |
 | 2026-11-18 | 0.22 | ADR-0011 son değişikliği: §6 A31 kapsayıcı sağlık okuması (#441) | Bilgi İşlem |
 | 2026-11-18 | 0.23 | ADR-0011 son değişikliği: §6 A31 komut ikamesinde koşul zinciri (#444) | Bilgi İşlem |
+| 2026-11-19 | 0.24 | ADR-0011 son değişikliği: §6 A21 (7) ve (8) sunucu yolları (#446) | Bilgi İşlem |
 | 2026-11-19 | 0.25 | ADR-0011 son değişikliği: §6 A31 kurulum disk koruması (#450) | Bilgi İşlem |

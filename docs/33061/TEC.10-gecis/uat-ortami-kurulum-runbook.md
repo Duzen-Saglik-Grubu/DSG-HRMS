@@ -139,8 +139,8 @@ etiketli sürümle yapılır.
 
 ```bash
 # Geliştirici makinesinde, depo kökünde:
-git archive --format=tar.gz HEAD src docker global.json assets \
-  | ssh root@192.168.3.202 'rm -rf /opt/dsg-hrms/src /opt/dsg-hrms/docker \
+git archive --format=tar.gz HEAD src docker global.json assets tools/load-test \
+  | ssh root@192.168.3.202 'rm -rf /opt/dsg-hrms/src /opt/dsg-hrms/docker /opt/dsg-hrms/tools \
       && mkdir -p /opt/dsg-hrms && tar xzf - -C /opt/dsg-hrms'
 ```
 
@@ -850,4 +850,5 @@ curl -sI https://insankaynaklaritest.duzen.com.tr/health/live | grep -i "^date";
 | 2026-11-15 | 1.16 | §3.6 geri dönüş: `rollback-uat.sh`, şema değişen kurulumda otomatik kopya, 7 gün kuralı, şifreli veri; §3.6.1 sınama; §5.1 adım 4 kopya varken eski yuva boşaltılmaz (`KR-144`, #394) | Bilgi İşlem |
 | 2026-11-16 | 1.17 | §5: "Yeniden başlat" (`restart`) yerine "Ortam dosyası değişikliğini uygula" (`up -d`); §5.1 adım 2 ve 4 buna bağlandı; §10.2 izin listesi değişikliği yordamı; §10.3 `correction-notice-recipient` (#423) | Bilgi İşlem |
 | 2026-11-18 | 1.18 | §3.0: beşinci koşul, commit'in CI'ı başarılı olmalı (`KR-150`, #434) | Bilgi İşlem |
+| 2026-11-18 | 1.19 | §3.1: yük betikleri (`tools/load-test`) de aktarılır; KPÖ ölçümü kurulan commit'in betikleriyle yapılır (#446) | Bilgi İşlem |
 | 2026-11-19 | 1.20 | §3.7 imaj saklama ve boş alan: saklama kuralı (çalışan, önceki, son baseline), kurulum öncesi 15 GB eşiği, kurulum sonrası temizlik, elle temizlik; §3.5 A6 özetinde disk doluluğu; §3.6 imaj notu §3.7'ye bağlandı (#450) | Bilgi İşlem |

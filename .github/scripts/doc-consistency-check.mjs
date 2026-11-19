@@ -350,6 +350,44 @@ function checkComposeRestart(files) {
     .map(({ path }) => `${path}: "docker compose ... restart" ortam dosyasını yeniden okumaz; "up -d" yazın`);
 }
 
+// ------------------------------------------------------------------ 8. sunucu yollari kuruluma bagli (#446)
+//
+// Belgelerdeki "/opt/dsg-hrms/<ad>" yollari ve "cd /opt/dsg-hrms" ile baslayan kod blogunda
+// calistirilan betikler (bash x/..., ./x/...) sunucuda bulunmalidir. Sunucuya yalnizca
+// deploy-uat.sh'nin "git archive" listesi gider; geri kalani betiklerin sunucuda yazdigi
+// dosyalardir. Yuk betiklerinin README'si "kurulum betik kaynagini koyar" diyordu ama tools/
+// aktarilmiyordu; ilk kullanimda (18.11.2026, rc.1 KPO olcumu) ilk komut dustu (#446).
+const SERVER_DIR = '/opt/dsg-hrms';
+// Kurulum ve geri donus betiklerinin sunucuda yazdigi veya elle kurulan yollar (runbook §2).
+const SERVER_WRITTEN = ['secrets', 'tls', 'VERSION', 'deployments.log', 'sema.sql', 'yedek-'];
+
+function archivedPaths(deployScript) {
+  const m = deployScript.match(/git archive --format=tar\.gz "\$COMMIT" ([^\\|\n]+)/);
+  return m ? m[1].trim().split(/\s+/) : [];
+}
+
+function checkServerPaths(files, archived) {
+  const topOk = (top) => archived.some((a) => a === top || a.startsWith(`${top}/`) || top.startsWith(`${a}/`));
+  const errors = [];
+  for (const { path, text } of files) {
+    for (const m of text.matchAll(/\/opt\/dsg-hrms\/([A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)?)/g)) {
+      const name = m[1];
+      if (SERVER_WRITTEN.some((w) => name.startsWith(w))) continue;
+      if (!topOk(name)) errors.push(`${path}: ${SERVER_DIR}/${name} kurulumla sunucuya gitmiyor (deploy-uat.sh git archive)`);
+    }
+    for (const block of text.match(/```[^\n]*\n[\s\S]*?```/g) ?? []) {
+      const lines = block.split('\n');
+      const at = lines.findIndex((l) => new RegExp(`^\\s*cd ${SERVER_DIR}\\s*$`).test(l));
+      if (at < 0) continue;
+      for (const line of lines.slice(at + 1)) {
+        const run = line.match(/^\s*(?:(?:bash|sh|node)\s+|\.\/)([A-Za-z0-9._-]+\/[A-Za-z0-9._-]+)/);
+        if (run && !topOk(run[1])) errors.push(`${path}: "${line.trim()}" sunucuda yok; ${run[1].split('/')[0]}/ kurulumla aktarılmıyor (deploy-uat.sh git archive)`);
+      }
+    }
+  }
+  return [...new Set(errors)];
+}
+
 // ------------------------------------------------------------------ calistir
 
 function markdownFiles() {
@@ -559,6 +597,35 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ compose restart: ${files.length} belge ve betikte yok; ortam değişikliği "up -d" ile uygulanır`);
+    }
+  }
+}
+
+// --- 8. sunucu yollari kuruluma bagli (#446)
+{
+  const deployPath = join(ROOT, 'docker/deploy-uat.sh');
+  const archived = existsSync(deployPath) ? archivedPaths(read(deployPath)) : [];
+  const allMarkdown = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '*.md'], { cwd: ROOT, encoding: 'utf8' })
+    .split('\0').filter((p) => p && !EXCLUDED.test(p) && existsSync(join(ROOT, p)))
+    .map((path) => ({ path, text: read(join(ROOT, path)) }));
+  // Once denetimin kendisi: 18.11.2026'da dusen blok, tools/ aktarilmazken yakalanmali; yazilan
+  // dosyalar (secrets, yedek-*) ve aktarilan dizinler gecmeli.
+  const block = { path: 'sinama.md', text: '```bash\ncd /opt/dsg-hrms\nbash tools/load-test/up.sh\n```' };
+  const fine = { path: 'sinama.md', text: '`/opt/dsg-hrms/secrets/.env.uat`, `/opt/dsg-hrms/yedek-x.sql.gz`, `/opt/dsg-hrms/docker`' };
+  const without = archivedPaths('git archive --format=tar.gz "$COMMIT" src docker \\');
+  if (!archived.includes('docker')
+      || checkServerPaths([block], without).length !== 1
+      || checkServerPaths([{ path: 'sinama.md', text: '/opt/dsg-hrms/olmayan' }], without).length !== 1
+      || checkServerPaths([fine], without).length !== 0
+      || checkServerPaths([block], [...without, 'tools/load-test']).length !== 0) {
+    fail('Sunucu yolları denetimi kendi sınamasını geçemedi (deploy-uat.sh git archive satırı okunamamış olabilir)');
+  } else {
+    const errors = checkServerPaths(allMarkdown, archived);
+    if (errors.length) {
+      fail(`Sunucu yolları: ${errors.length} sorun (#446)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ Sunucu yolları: ${allMarkdown.length} belgedeki ${SERVER_DIR} yolları kurulumla aktarılıyor (${archived.join(' ')})`);
     }
   }
 }
