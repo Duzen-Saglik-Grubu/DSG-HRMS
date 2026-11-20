@@ -235,6 +235,16 @@ Doğrulama (§4) geçince betik dağıtımı iki yere yazar:
 | Sunucu | `/opt/dsg-hrms/deployments.log`; son sürüm `/opt/dsg-hrms/VERSION` | Zaman (UTC), sürüm, commit, dağıtan, A6 sonucu |
 | Depo | `docs/33061/TEC.10-gecis/kayitlar/uat-dagitim-kaydi.md` | Aynı bilgi ve A6 özeti (sağlık uçları, son migration, açık portlar, sır dizini, günlük, disk doluluğu); betik satırı ekler, PR ile commit edilir |
 
+**Dağıtan (#451).** İki kayda da aynı değer yazılır: `HRMS_DEPLOYER` ortam değişkeni verilmişse o, yoksa
+`git config user.name`. Kurulumu bir yazılım ajanı onayla yapıyorsa değişken verilir; depodaki
+satır sonradan elle düzeltilmez. Aynı kural geri dönüş betiğinde (§3.6) de geçerlidir. Tek tırnak,
+`|` ve sekme içeren ad reddedilir; kaydı bozar.
+
+```bash
+# Gelistirici makinesinde, depo kokunde
+HRMS_DEPLOYER="Claude (Doğuş Uçanok onayıyla)" ./docker/deploy-uat.sh
+```
+
 Betik, çalışan konteynerlerin etiketindeki commit'i dağıtılan commit'le karşılaştırır.
 Eşleşmezse, yani eski imaj ayakta kalmışsa, dağıtım başarısız sayılır ve kayıt yazılmaz.
 
@@ -852,3 +862,4 @@ curl -sI https://insankaynaklaritest.duzen.com.tr/health/live | grep -i "^date";
 | 2026-11-18 | 1.18 | §3.0: beşinci koşul, commit'in CI'ı başarılı olmalı (`KR-150`, #434) | Bilgi İşlem |
 | 2026-11-18 | 1.19 | §3.1: yük betikleri (`tools/load-test`) de aktarılır; KPÖ ölçümü kurulan commit'in betikleriyle yapılır (#446) | Bilgi İşlem |
 | 2026-11-19 | 1.20 | §3.7 imaj saklama ve boş alan: saklama kuralı (çalışan, önceki, son baseline), kurulum öncesi 15 GB eşiği, kurulum sonrası temizlik, elle temizlik; §3.5 A6 özetinde disk doluluğu; §3.6 imaj notu §3.7'ye bağlandı (#450) | Bilgi İşlem |
+| 2026-11-19 | 1.21 | §3.5: "Dağıtan" `HRMS_DEPLOYER` değişkeninden; iki kayda aynı değer, elle düzeltme yok (#451) | Bilgi İşlem |

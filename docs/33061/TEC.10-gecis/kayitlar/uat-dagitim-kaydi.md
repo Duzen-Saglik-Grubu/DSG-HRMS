@@ -10,6 +10,7 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 
 - **Sürüm:** `git describe --tags --always` çıktısı. Etiketli commit'te etiketin kendisidir (örn. `v0.2.0-rc.1`). Etiketsiz commit'te en yakın etiket, uzaklık ve kısa SHA'dır (örn. `v0.1.0-74-g89a027c`).
 - **Zaman:** UTC.
+- **Dağıtan:** Betik `HRMS_DEPLOYER` değişkenini, yoksa git kullanıcı adını yazar; sunucudaki kayıtla aynıdır (#451). 19.11.2026'dan önceki satırlarda depodaki değer elle düzeltilmişti; sunucudakiyle farkı `v0.3.0-rc.1` konfigürasyon denetiminde (D-02) kayıtlıdır. Geçmiş satırlar değiştirilmez.
 - **A6:** Kurulum sonrası kısa kontrolün sonucu; betik 14.11.2026'dan (#391) itibaren her kurulumda yazar. Önceki satırlarda "—": A6 elle ve yalnızca adaylarda yapılıyordu (`KR-110`). Sürüme eklenen "(dal)", `main`'in atası olmayan bir commit'in bilerek kurulduğunu gösterir (`ALLOW_NON_MAIN=1`).
 
 > **Kayıt öncesi:** Bu kayıt 04.10.2026'da başladı (#125). Bilinen son dağıtım `2d79f01`'dir

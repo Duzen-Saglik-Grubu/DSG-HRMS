@@ -18,6 +18,9 @@ sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına daya
 ### Güvenlik
 - **picomatch istisnası kaldırıldı (#443, `KR-149`).** GitHub, 17.11.2026'da yayımlanan GHSA-fc5q-39xc-vjpf duyurusunu 18.11.2026'da geri çekti; npm denetimi artık raporlamıyor. Kapı, rapordan kalkan duyurunun istisnasını "bayat" sayarak `main`'i düşürdü. Süreli istisna listesi boş; ön yüz bağımlılık kapısında orta ve üstü açık yok.
 
+### Değiştirildi
+- **Dağıtım kaydında "Dağıtan" tek kaynaktan (#451).** Kurulum ve geri dönüş betikleri "Dağıtan"ı `HRMS_DEPLOYER` değişkeninden, yoksa git kullanıcı adından alır ve sunucudaki kayda da depodaki kayda da aynı değeri yazar. Önceden depodaki satır elle düzeltiliyordu; iki kayıt 18.11.2026 denetiminde 12 satırın 5'inde farklıydı (D-02). Kural CI'da denetlenir (ADR-0011 A31). Runbook §3.5.
+
 ### Düzeltildi
 - **UAT kurulumu ve geri dönüşü kapsayıcıların sağlıklı olmasını bekler (#441).** `deploy-uat.sh` ve `rollback-uat.sh` Docker'ın kapsayıcı sağlık durumunu tek seferde okuyordu. Docker ilk yoklamaya kadar durumu "health: starting" gösterir; imajları önbellekten gelen `v0.3.0-rc.1` kurulumu 26 saniyede bu satıra geldi ve çalışan sistemde "sağlıksız kapsayıcı" diye durdu. Betikler artık en çok iki dakika bekler; "unhealthy" görülürse hemen durur. Sağlık durumunu okuyan her betik satırının beklediği CI'da denetlenir.
 - **UAT geri dönüşü, veritabanı kopyası olmadan dönüldüğünde de kaydı yazar (#444).** `rollback-uat.sh` geri dönüşü yapıp doğruladıktan sonra kayıt adımında mesajsız duruyordu: kaydın notu, koşul yanlışken başarısız olan bir komut ikamesiyle kuruluyordu ve `set -e` betiği orada kesiyordu. Aynı şemadaki her geri dönüşte sunucudaki sürüm bilgisi ve dağıtım kaydı yazılmıyordu. Hata 18.11.2026 canlı geri dönüş provasında (A6.1) bulundu. Bu biçim betiklerde ve iş akışlarında artık CI'da denetlenir.
