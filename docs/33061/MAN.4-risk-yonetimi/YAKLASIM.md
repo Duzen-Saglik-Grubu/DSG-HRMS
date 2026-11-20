@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.4-YAK
 **Süreç:** MAN.4 — Risk Yönetimi
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-20
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: hedefler, gözden geçirme sıklığı, sorumluluklar ve yetkiler, arayüzler. `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -145,7 +145,7 @@ yetmez; özet de aynı anda düzeltilir.
 
 Durum sütunu 14.10.2026'da T3 modül sonu denetimine (MAN.8 Ek A §3) göre güncellendi (#214).
 
-| # | Açık nokta | İzlendiği yer | Durum (14.10.2026) |
+| # | Açık nokta | İzlendiği yer | Durum |
 |---|---|---|---|
 | 1 | `R-25` (puan 6) kabul için Üst Yönetime sunulmadı | #127 | ✅ Kapandı: Üst Yönetim kabul etti (09.10.2026, `KR-103`) |
 | 2 | Risk profili hiçbir zaman Üst Yönetime iletilmedi; durum raporu yok | #127 | ✅ Kapandı: durum raporu 1 (06.10.2026) §4 ve durum raporu 2 (13.10.2026) |
@@ -167,3 +167,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) gözden geçirilir.
 | 2026-10-06 | 1.1 | §4 örnek: R-20 yeni bitiş tarihi (#179) | Bilgi İşlem |
 | 2026-10-14 | 1.2 | T3 modül sonu gözden geçirmesi: §2.1 kayıt sayısı (30), §2.2 olay kaynaklı yeni riskler, §2.4 R-25 kabulü (`KR-103`), §2.5 son gözden geçirme 13.10.2026, §7 durum sütunu (#214) | Bilgi İşlem |
 | 2026-11-14 | 1.3 | §2.1: kayıt sayısı 32; §7 #5 kapandı (#216) (T1 geliştirme sonu denetimi A-13; #392) | Bilgi İşlem |
+| 2026-11-20 | 1.4 | §7: sütun başlığı "Durum"; durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408) | Bilgi İşlem |

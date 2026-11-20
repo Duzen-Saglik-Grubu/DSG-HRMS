@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.2-YAK
 **Süreç:** MAN.2 — Proje Değerlendirme ve Kontrol
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-20
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: hedefler, izleme sıklığı, sorumluluklar, kaynaklar ve arayüzler. `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -165,15 +165,15 @@ aylık kalite raporu yazılmaz (`KR-111`, #217).
 
 Durumlar 14.10.2026'da T3 modül sonu denetimine (MAN.8 Ek A §2) göre güncellendi (#214).
 
-| # | Açık nokta | İzlendiği yer |
-|---|---|---|
-| 1 | ~~Hiç durum raporu yazılmadı. 18.09.2026'da "A2 başlarken" diye söz verilmişti; A2 24.09'da başladı~~ **Kapandı:** durum raporu 1 (06.10.2026) ve 2 (13.10.2026) `raporlar/` altında | #127, #206 |
-| 2 | §3'teki beş ölçütün hiçbiri henüz ölçülmedi; hedef değerleri yok. **Kısmen (14.10.2026):** ölçütler durum raporu 1 ve 2'de gerçek değerle verildi; hedef değerleri hâlâ yok | #127 |
-| 3 | ~~Kapanmış modül olmadığı için kapanış gözden geçirmesi ve alınan dersler kaydı yok~~ **Kapandı (13.10.2026):** T3 kapanış gözden geçirmesi ve alınan dersler `kayitlar/` altında; durum raporu 2 `raporlar/` altında | #206 |
-| 4 | ~~A1 kapanış değerlendirmesi "üst yönetim bilgisine sunulacak" durumunda kaldı; iletim kaydı yok~~ **Kapandı:** A1 durumu durum raporu 1 §2 ile Üst Yönetime sunuldu (06.10.2026) | #127 |
-| 5 | ~~`KR-077` fiilî bir yeniden planlamadır; plana etkisi analiz edilmedi~~ **Kapandı:** plan 0.3 §5.2 T3'ün öne alınmasını yansıtıyor (06.10.2026); Üst Yönetim onayladı (`KR-103`) | #127 (MAN.1) |
-| 6 | Ölçütleri GitHub'dan otomatik derleyen bir araç yok; değerler elle toplanacak | — |
-| 7 | Eskalasyon eşiği tanımlı değil. Bugünkü tek yazılı kural: puanı 6 ve üzeri risk Üst Yönetime gider (MAN.4) | — |
+| # | Açık nokta | İzlendiği yer | Durum |
+|---|---|---|---|
+| 1 | ~~Hiç durum raporu yazılmadı. 18.09.2026'da "A2 başlarken" diye söz verilmişti; A2 24.09'da başladı~~ | #127, #206 | ✅ Kapandı: durum raporu 1 (06.10.2026) ve 2 (13.10.2026) `raporlar/` altında |
+| 2 | §3'teki beş ölçütün hiçbiri henüz ölçülmedi; hedef değerleri yok | #127 | ⚠️ Kısmen: ölçütler durum raporu 1 ve 2'de gerçek değerle verildi (14.10.2026); hedef değerleri hâlâ yok |
+| 3 | ~~Kapanmış modül olmadığı için kapanış gözden geçirmesi ve alınan dersler kaydı yok~~ | #206 | ✅ Kapandı (13.10.2026): T3 kapanış gözden geçirmesi ve alınan dersler `kayitlar/` altında; durum raporu 2 `raporlar/` altında |
+| 4 | ~~A1 kapanış değerlendirmesi "üst yönetim bilgisine sunulacak" durumunda kaldı; iletim kaydı yok~~ | #127 | ✅ Kapandı (06.10.2026): A1 durumu durum raporu 1 §2 ile Üst Yönetime sunuldu |
+| 5 | ~~`KR-077` fiilî bir yeniden planlamadır; plana etkisi analiz edilmedi~~ | #127 (MAN.1) | ✅ Kapandı (06.10.2026): plan 0.3 §5.2 T3'ün öne alınmasını yansıtıyor; Üst Yönetim onayladı (`KR-103`) |
+| 6 | Ölçütleri GitHub'dan otomatik derleyen bir araç yok; değerler elle toplanacak | — | Açık |
+| 7 | Eskalasyon eşiği tanımlı değil. Bugünkü tek yazılı kural: puanı 6 ve üzeri risk Üst Yönetime gider (MAN.4) | — | Açık |
 
 ---
 
@@ -192,3 +192,4 @@ gözden geçirilir. Rapor dönemi pratikte işlemiyorsa burada değiştirilir.
 | 2026-10-14 | 1.3 | T3 modül sonu gözden geçirmesi: §2.2 G2 yeniden kaydı ve G3 kabulü; §8 açık nokta 1, 4, 5 kapandı, 2 kısmen (#214) | Bilgi İşlem |
 | 2026-10-15 | 1.4 | §2.5 ve §3: durum raporunun §3'ü kalite güvence ölçütlerini (K1–K6, MAN.8 YAKLAŞIM §2.5) de içerir; ayrı kalite raporu yazılmaz (`KR-111`, #217) | Bilgi İşlem |
 | 2026-11-14 | 1.5 | §2, §2.5: durum raporları 1–3 var; "henüz yok" ve "ilk rapor" ifadeleri bayattı (T1 geliştirme sonu denetimi A-13; #392) | Bilgi İşlem |
+| 2026-11-20 | 1.6 | §8: Durum sütunu eklendi; durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408) | Bilgi İşlem |

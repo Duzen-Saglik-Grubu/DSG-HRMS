@@ -133,6 +133,7 @@ sayıyordu).
 | A32 | PR gövdesi şablona uygun | Şablon başlıkları aynı sırada; şablondaki her tamamlanma maddesi metni aynen; üstü çizili madde gerekçeli; 33061 tablosu dolu (`pr-rules.cjs`, #390) | `pr-traceability-check.yml` · Denetle |
 | A33 | Ekran değişikliğinde yerel deneme | Ön yüz kaynağı değişen PR'da "yerel ortamda gerçek veriyle denendi" maddesi işaretli; üstü çizilemez (`KR-145`, #395) | `pr-traceability-check.yml` · Denetle |
 | A34 | Paket arşivinde yeniden deneme | Dockerfile, iş akışı ve `docker/` betiklerinde apt'yi çağıran her komut `-o Acquire::Retries=N` taşır ya da dosyada önceden `apt.conf` ayarı yazılır; `playwright install --with-deps` de bu ayardan sonra gelir (#455) (`apt-retry-check.mjs`) | `pr-traceability-check.yml` |
+| A35 | YAKLAŞIM "Açık noktalar" biçimi | Her YAKLAŞIM belgesindeki "Açık noktalar" tablosunun son sütunu Durum; hücre `Açık`, `⚠️ Kısmen`, `İzleniyor`, `✅ Kapandı` veya `Kabul edildi` ile başlar; açık durumda parantezde yalnızca dayanılan issue numaraları (MAN.6 YAKLAŞIM §2.4, #408) (`open-points-check.mjs`) | `pr-traceability-check.yml` |
 
 **B. `main`'de çalışanlar — tespit edici; başarısızlık issue açar.**
 
@@ -142,6 +143,7 @@ sayıyordu).
 | B2 | `main` kırmızı denetimi | `main`'de CI, API sözleşme denetimi veya Dal Koruma Denetiminin başarısız, iptal veya zaman aşımıyla bitmesi | `[HATA] main kırmızı` issue'su; kırmızıyken özellik birleştirilmez (CONTRIBUTING §1.1) | `main-failure-check.yml` |
 | B3 | `main` sağlık taraması | `main`'in son commit'inin izlenen iş akışlarında doğrulanmaması; B2'nin kendisinin çalışmaması | `[HATA]` issue'su | `main-health-sweep.yml` (6 saatte bir; `main-health-sweep.mjs`) |
 | B4 | Hata kaydı etiketleri | `[HATA]` kaydında `tur:hata`, `surec:TEC.13` veya öncelik etiketinin eksik olması | Eksik etiket eklenir; öncelik "Şiddet" alanından türetilir, alan yoksa issue'ya not yazılır (`issue-labels.cjs`, #393) | `issue-label-check.yml` (issue açılış ve düzenlemesinde) |
+| B5 | Kapanmış issue'ya dayanan açık nokta | YAKLAŞIM "Açık noktalar" tablolarında dayandığı issue'ların hepsi kapanmış açık satır (#408) | Tek `[GÖREV]` issue'su; bulgu değişirse aynı issue güncellenir, aynı bulgu ikinci kez yazılmaz | `main-health-sweep.yml` (6 saatte bir; `open-points-check.mjs --sweep`) |
 
 **C. İnsan kapısı.**
 
@@ -244,3 +246,4 @@ dönmek ise kalite kaybı demektir.
 | 2026-11-19 | 0.15 | §6 A31: kurulum betiğinde disk koruması (UAT diski 6 günde %50'den %72'ye çıktı; derleme önbelleği ve eski imajlar silinmiyordu; #450) | Bilgi İşlem |
 | 2026-11-19 | 0.16 | §6 A31: "Dağıtan" tek kaynaktan (sunucu ve depo kaydı 12 satırın 5'inde farklıydı; #451) | Bilgi İşlem |
 | 2026-11-19 | 0.17 | §6: A34 paket arşivinde yeniden deneme (Ubuntu arşivine birkaç dakika bağlanılamadı, `main` iki işte düştü; #455) | Bilgi İşlem |
+| 2026-11-20 | 0.18 | §6: A35 "Açık noktalar" biçimi ve B5 kapanmış issue'ya dayanan açık nokta taraması (T1 geliştirme sonu denetiminde dört açık satırdan ikisi kapanmış issue'ya dayanıyordu; #408) | Bilgi İşlem |
