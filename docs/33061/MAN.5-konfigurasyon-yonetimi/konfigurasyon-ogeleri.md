@@ -40,7 +40,7 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | KÖ-07 | Bağımlılık sürümleri ve derleme ayarları | `src/backend/Directory.Packages.props`, `src/backend/Directory.Build.props`, `global.json`, `src/frontend/dsg-hrms-web/package-lock.json` | Açık taraması CI'da (.NET ve npm) |
 | KÖ-08 | Gömülü veri | Yaygın parola listesi `src/backend/Dsg.Hrms.Infrastructure/Identity/Passwords/` | Kaynak ve lisans aynı klasörün README'sinde |
 | KÖ-08a | Kurumsal logo dosyası | `assets/duzen_logo.png`; web imajındaki kopyası `src/frontend/dsg-hrms-web/public/brand/duzen_logo.png` | UAT'ye dağıtılır (KÖ-22). İki dosyanın aynılığı CI'da denetlenir (`brand-asset-check.mjs`, #90). Uygulamada değiştirilen logo ayrı öğedir (KÖ-51) |
-| KÖ-09 | Konteyner imaj tanımları | `src/backend/Dsg.Hrms.Api/Dockerfile`, `src/frontend/dsg-hrms-web/Dockerfile` | Taban imajlar özetle (digest) sabit; trivy taraması CI'da |
+| KÖ-09 | Konteyner imaj tanımları | `src/backend/Dsg.Hrms.Api/Dockerfile`, `src/frontend/dsg-hrms-web/Dockerfile` | Taban imajlar özetle (digest) sabit; trivy taraması CI'da; apt komutları yeniden denemeli (#455) |
 | KÖ-10 | nginx yapılandırması | `src/frontend/dsg-hrms-web/nginx/` | TLS ve düz HTTP kipleri |
 | KÖ-11 | Compose yığınları | `docker/compose.yml` (geliştirme), `compose.uat.yml`, `compose.e2e.yml`; uçtan uca yığının betikleri ve tohum verisi `docker/e2e/` (`up.sh`, `down.sh`, `seed.sql`); yük testi yığını `tools/load-test/` (uçtan uca yığınının üzerine; betikler, sentetik tohum ve fotoğraf; #397); TLS'siz kip için boş klasör `docker/tls-empty/` | Geçici yığınlar `down -v` ile kapanır; CI denetler (`env-example-check.mjs`, #391) |
 | KÖ-12 | Örnek ortam dosyaları | `docker/.env.example`, `docker/.env.uat.example` | Yığının kullandığı her değişkeni içermeli ve fazlasını içermemeli (§ denetim D-04). **CI denetler (#391):** `env-example-check.mjs`, compose ↔ örnek birebir; T1'de iki zorunlu sır örneğe eklenmemişti (D-07) |
@@ -119,3 +119,4 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | 2026-11-19 | 1.10 | KÖ-22: sunucuya aktarılan yük betikleri `/opt/dsg-hrms/tools/load-test/` (#446) | Bilgi İşlem |
 | 2026-11-19 | 1.11 | KÖ-20: imaj saklama kuralı ve derleme önbelleği sınırı (`v0.3.0-rc.1` konfigürasyon denetimi B-1, D-21; #450) | Bilgi İşlem |
 | 2026-11-19 | 1.12 | KÖ-21: geri dönüş betiği de yazar; "Dağıtan" tek kaynaktan (`v0.3.0-rc.1` konfigürasyon denetimi B-2, D-02; #451) | Bilgi İşlem |
+| 2026-11-19 | 1.13 | KÖ-09: imaj tanımlarında apt yeniden denemeli (#455) | Bilgi İşlem |

@@ -74,6 +74,11 @@ jobs:
       - name: Ornek ortam dosyalarini denetle
         run: node .github/scripts/env-example-check.mjs
 
+      # Paket arsivine erisimde yeniden deneme (#455): Ubuntu arsivine birkac dakika
+      # baglanilamadi; apt ilk hatada durdugu icin main kirmiziya dondu. Betik once kendini sinar.
+      - name: apt yeniden denemesini denetle
+        run: node .github/scripts/apt-retry-check.mjs
+
       - name: Denetle
         uses: actions/github-script@v7
         with:

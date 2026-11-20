@@ -132,6 +132,7 @@ sayıyordu).
 | A31 | Örnek ortam dosyaları, geçici yığınlar, sağlık ucu bekleme ve kurulum disk koruması | Compose'un kullandığı her değişken örnek ortam dosyasında ve tersi; geçici yığınlar `down -v` ile kapanır (#391); betiklerde sağlık durumunu okuyan her satır (`/health/` isteği; `docker ps`/`docker inspect` ile kapsayıcı sağlığı, #441) yeniden deneme döngüsünde ya da gerekçesiyle `# tek-deneme:` işaretli (#430); betik ve iş akışlarında komut ikamesinde koşul zinciri (`$([[ … ]] && …)`) yok, `set -e` koşul yanlışken mesajsız durdurur (#444); `deploy-uat.sh` boş alan eşiğini kaynak aktarımından önce denetler, saklama kuralı dışındaki imajları siler, derleme önbelleğini sınırlar ve disk doluluğunu A6 sonucuna yazar (#450); kurulum ve geri dönüş betikleri "Dağıtan"ı `HRMS_DEPLOYER`'dan alır, `git config user.name` yalnızca varsayılandır, iki kayıt satırı aynı değeri yazar (#451) (`env-example-check.mjs`) | `pr-traceability-check.yml` |
 | A32 | PR gövdesi şablona uygun | Şablon başlıkları aynı sırada; şablondaki her tamamlanma maddesi metni aynen; üstü çizili madde gerekçeli; 33061 tablosu dolu (`pr-rules.cjs`, #390) | `pr-traceability-check.yml` · Denetle |
 | A33 | Ekran değişikliğinde yerel deneme | Ön yüz kaynağı değişen PR'da "yerel ortamda gerçek veriyle denendi" maddesi işaretli; üstü çizilemez (`KR-145`, #395) | `pr-traceability-check.yml` · Denetle |
+| A34 | Paket arşivinde yeniden deneme | Dockerfile, iş akışı ve `docker/` betiklerinde apt'yi çağıran her komut `-o Acquire::Retries=N` taşır ya da dosyada önceden `apt.conf` ayarı yazılır; `playwright install --with-deps` de bu ayardan sonra gelir (#455) (`apt-retry-check.mjs`) | `pr-traceability-check.yml` |
 
 **B. `main`'de çalışanlar — tespit edici; başarısızlık issue açar.**
 
@@ -242,3 +243,4 @@ dönmek ise kalite kaybı demektir.
 | 2026-11-19 | 0.14 | §6 A21: (7) compose restart kuralı listeye yazıldı (#423'te eksik kalmıştı); (8) sunucu yolları kuruluma bağlı (yük betikleri sunucuya aktarılmıyordu; #446) | Bilgi İşlem |
 | 2026-11-19 | 0.15 | §6 A31: kurulum betiğinde disk koruması (UAT diski 6 günde %50'den %72'ye çıktı; derleme önbelleği ve eski imajlar silinmiyordu; #450) | Bilgi İşlem |
 | 2026-11-19 | 0.16 | §6 A31: "Dağıtan" tek kaynaktan (sunucu ve depo kaydı 12 satırın 5'inde farklıydı; #451) | Bilgi İşlem |
+| 2026-11-19 | 0.17 | §6: A34 paket arşivinde yeniden deneme (Ubuntu arşivine birkaç dakika bağlanılamadı, `main` iki işte düştü; #455) | Bilgi İşlem |
