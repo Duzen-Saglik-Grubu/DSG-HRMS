@@ -134,6 +134,7 @@ sayıyordu).
 | A33 | Ekran değişikliğinde yerel deneme | Ön yüz kaynağı değişen PR'da "yerel ortamda gerçek veriyle denendi" maddesi işaretli; üstü çizilemez (`KR-145`, #395) | `pr-traceability-check.yml` · Denetle |
 | A34 | Paket arşivinde yeniden deneme | Dockerfile, iş akışı ve `docker/` betiklerinde apt'yi çağıran her komut `-o Acquire::Retries=N` taşır ya da dosyada önceden `apt.conf` ayarı yazılır; `playwright install --with-deps` de bu ayardan sonra gelir (#455) (`apt-retry-check.mjs`) | `pr-traceability-check.yml` |
 | A35 | YAKLAŞIM "Açık noktalar" biçimi | Her YAKLAŞIM belgesindeki "Açık noktalar" tablosunun son sütunu Durum; hücre `Açık`, `⚠️ Kısmen`, `İzleniyor`, `✅ Kapandı` veya `Kabul edildi` ile başlar; açık durumda parantezde yalnızca dayanılan issue numaraları (MAN.6 YAKLAŞIM §2.4, #408) (`open-points-check.mjs`) | `pr-traceability-check.yml` |
+| A36 | Amaçlanmayan kapatma ifadesi | PR gövdesinde kapatma ifadesi (close, fix, resolve ailesi ve issue numarası) yalnızca "Bağlantılı issue" bölümünde; PR commit'lerinin mesajlarında yalnızca o bölümde kapatılan issue için, zaten kapalı issue hariç (#460) (`pr-rules.cjs`) | `pr-traceability-check.yml` · Denetle |
 
 **B. `main`'de çalışanlar — tespit edici; başarısızlık issue açar.**
 
@@ -247,3 +248,4 @@ dönmek ise kalite kaybı demektir.
 | 2026-11-19 | 0.16 | §6 A31: "Dağıtan" tek kaynaktan (sunucu ve depo kaydı 12 satırın 5'inde farklıydı; #451) | Bilgi İşlem |
 | 2026-11-19 | 0.17 | §6: A34 paket arşivinde yeniden deneme (Ubuntu arşivine birkaç dakika bağlanılamadı, `main` iki işte düştü; #455) | Bilgi İşlem |
 | 2026-11-20 | 0.18 | §6: A35 "Açık noktalar" biçimi ve B5 kapanmış issue'ya dayanan açık nokta taraması (T1 geliştirme sonu denetiminde dört açık satırdan ikisi kapanmış issue'ya dayanıyordu; #408) | Bilgi İşlem |
+| 2026-11-20 | 0.19 | §6: A36 amaçlanmayan kapatma ifadesi (bir dal commit'indeki kod örneği squash ile `main`'e girdi ve gereksinim #42'yi kapattı; #460) | Bilgi İşlem |

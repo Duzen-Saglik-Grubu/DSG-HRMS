@@ -272,6 +272,37 @@ jobs:
                 '\n    Ayrinti: CONTRIBUTING.md §5.2, WBS §5.2');
             }
 
+            // --- 7d. Amaclanmayan kapatma ifadesi (#460) ---
+            //
+            // #439'un dal commit'indeki kod ornegi squash ile main'e girdi ve gereksinim #42'yi kapatti.
+            // Kapatma ifadesi yalnizca "Bagli issue" bolumunde; commit mesajinda yalnizca orada kapatilan
+            // acik issue icin. Kural pr-rules.cjs'te; test ayni modulu sinar.
+            const prCommits = await github.paginate(github.rest.pulls.listCommits, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+            const commitRefs = new Set(prCommits.flatMap(c => prRules.closingRefs(c.commit.message).map(r => r.number)));
+            const openIssues = new Set();
+            for (const number of commitRefs) {
+              try {
+                const { data: issue } = await github.rest.issues.get({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: number,
+                });
+                if (issue.state === 'open') openIssues.add(number);
+              } catch (e) {
+                // Bulunamayan numara (baska depo, silinmis) acik sayilir; ileti yine de gosterilir.
+                openIssues.add(number);
+              }
+            }
+            for (const problem of prRules.strayClosingRefs(
+              body, prCommits.map(c => ({ sha: c.sha, message: c.commit.message })), n => openIssues.has(n))) {
+              problems.push(problem + '\n    Ayrinti: CONTRIBUTING.md §5.2');
+            }
+
             // --- 7. PR etiketleri (#216) ---
             //
             // 04.10–13.10.2026 arasinda acilan 23 issue'nun 13'unde tur etiketi yoktu,

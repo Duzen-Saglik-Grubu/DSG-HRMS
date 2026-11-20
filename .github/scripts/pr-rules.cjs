@@ -237,8 +237,67 @@ function issueMilestoneProblems(prMilestone, issues) {
   return problems;
 }
 
+// --- Amaclanmayan kapatma ifadesi (#460) ---
+// 18.11.2026'da gereksinim #42 yanlislikla kapandi: PR #439'un dal commit'lerinden birinin
+// govdesinde, kod ornegi olarak kapatma sozcugu ve #42 yan yana geciyordu. Squash birlestirme dal
+// commit'lerinin mesajlarini main commit'ine tasir; GitHub commit mesajini duz metin okur, ters
+// tirnak onu korumaz. 20.11'de PR #461'in Notlar bolumunde ayni ifade yazildi; denetim yalnizca
+// #42'nin milestone'u farkli oldugu icin dolayli olarak dustu.
+// Kural: kapatma ifadesi yalnizca "Bagli issue" bolumunde yazilir. Commit mesajlarinda yalnizca o
+// bolumde kapatilan issue'lar icin bulunabilir. Govdenin diger bolumlerinde kod icinde de sayilir:
+// #403'te kod icindeki ifade #389'u kapatmadi, ama bu belgelenmis bir GitHub davranisi degil;
+// yeniden yazmak ucuzdur. HTML yorumu sayilmaz (sablon ornegi her govdede, hicbir issue kapatmadi).
+const CLOSING_REF = new RegExp(
+  '\\b(?:clos(?:e[sd]?)|fix(?:e[sd]?)?|resolv(?:e[sd]?))(?:\\s+|\\s*:\\s*)' +
+  '(?:[\\w.-]+\\/[\\w.-]+#(\\d+)|#(\\d+)|https:\\/\\/github\\.com\\/[\\w.-]+\\/[\\w.-]+\\/issues\\/(\\d+))',
+  'gi');
+
+function closingRefs(text) {
+  return [...(text || '').matchAll(CLOSING_REF)]
+    .map((m) => ({ number: Number(m[1] || m[2] || m[3]), phrase: m[0] }));
+}
+
+const LINK_SECTION = 'Bağlantılı issue';
+
+// commits: [{ sha, message }]. isOpen(number): issue acik mi (verilmezse hepsi acik sayilir).
+// Commit mesajinda zaten kapali issue'ya kapatma ifadesi zararsizdir ve duzeltmesi pahalidir
+// (yeni dal); yiginli PR'da taban dalin commit'leri listede kalir (#312'de "#309"). Govde ise
+// kolayca duzeltilir ve her zaman denetlenir.
+function strayClosingRefs(prBody, commits, isOpen = () => true) {
+  const text = stripComments(prBody);
+  const lines = text.split('\n');
+  const start = lines.findIndex((l) => l.trim() === `## ${LINK_SECTION}`);
+  const section = sectionBody(prBody || '', LINK_SECTION) || '';
+  const intended = new Set(closingRefs(section).map((r) => r.number));
+  let outside = text;
+  if (start >= 0) {
+    const rest = lines.slice(start + 1);
+    const end = rest.findIndex((l) => /^## \S/.test(l) || l.trim() === '---');
+    outside = [...lines.slice(0, start), ...(end < 0 ? [] : rest.slice(end))].join('\n');
+  }
+  const problems = [];
+  for (const ref of closingRefs(outside)) {
+    problems.push(`PR govdesinde "${LINK_SECTION}" bolumu disinda kapatma ifadesi var: "${ref.phrase}". ` +
+      `Birlestirmede #${ref.number} kapanabilir. Kapatma ifadesi yalnizca o bolumde yazilir; ` +
+      'baska yerde issue numarasi kapatma sozcugu olmadan anilir (orn. "#42 yeniden acildi").');
+  }
+  for (const commit of commits || []) {
+    for (const ref of closingRefs(commit.message)) {
+      if (intended.has(ref.number) || !isOpen(ref.number)) continue;
+      problems.push(`${(commit.sha || '').slice(0, 7)} commit mesajinda "${ref.phrase}" var; #${ref.number} bu PR'in ` +
+        `"${LINK_SECTION}" bolumunde kapatilan issue'lar arasinda degil. Squash birlestirme mesaji main'e tasir ` +
+        've GitHub issue\'yu kapatir (ters tirnak korumaz, #460). Yeni bir commit eski mesaji silmez ve zorla ' +
+        'gonderim (force-push) kullanilmaz: main\'den yeni dal acilir, eski dal "git merge --squash" ile tek ' +
+        'commit\'e alinir, mesaj ifadesiz yazilir; yeni PR acilir, eskisi kapatilir.');
+    }
+  }
+  return problems;
+}
+
 module.exports = {
   SIZE_LIMIT,
+  closingRefs,
+  strayClosingRefs,
   missingMandatoryDod,
   changesScreens,
   localTrialMissing,
