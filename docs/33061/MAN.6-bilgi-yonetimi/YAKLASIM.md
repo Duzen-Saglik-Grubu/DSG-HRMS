@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.6-YAK
 **Süreç:** MAN.6 — Bilgi Yönetimi
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-20
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: amaç, planlama, sorumluluk, kaynak ve arayüzler (§1–§4). `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir (§5). `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir (§6).
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -57,6 +57,30 @@ Bilgi yönetimi, projenin ürettiği ve kullandığı bilginin bulunabilir, gün
 - **UAT veritabanı** düzenli yedeklenmez. Riskli işlemden önce elle kopya alınır ve işlem doğrulanınca silinir (`KR-098`). Kayıp olursa veri LOGO'dan yeniden çekilir.
 - **CI kayıtları** 90 gün sonra GitHub tarafından silinir. Kalıcı özet her kabul adayında depoya alınır (#136, TEC.9 YAKLASIM §6).
 - **İmha** defterdeki yönteme göre yapılır. Gizli sınıftaki bir kümenin silinmesi kayda geçer (örn. #73: eski volume'ler ve sır kopyası içeren dizin silindi, issue'da kayıtlı).
+
+### 2.4 YAKLAŞIM belgelerinde "Açık noktalar" tablosu (#408)
+
+Her YAKLAŞIM belgesinin "Açık noktalar" bölümü bir tablodur.
+
+- **Durum sütunu:** Tablonun son sütunu **Durum**'dur.
+- **Durum hücresi** şu anahtar sözcüklerden biriyle başlar:
+
+  | Anahtar sözcük | Anlamı |
+  |---|---|
+  | `Açık` | Nokta çözülmedi |
+  | `⚠️ Kısmen` | Bir kısmı çözüldü, kalanı açık |
+  | `İzleniyor` | Kalıcı bir sınırlama; risk veya dönemsel denetimle izleniyor |
+  | `✅ Kapandı` | Çözüldü; tarih ve dayanak parantezde yazılır: `✅ Kapandı (14.10.2026, #214): …` |
+  | `Kabul edildi` | Çözülmeyecek; dayanağı olan karar parantezde yazılır: `Kabul edildi (`KR-055`): …` |
+
+- **Dayanılan issue:** Açık bir nokta bir issue ile izleniyorsa issue numarası anahtar sözcükten hemen sonra parantezde yazılır: `Açık (#72)`, `⚠️ Kısmen (#42, #189)`. Açık durumdaki bu parantezde yalnızca issue numarası olur.
+- **Açıklama** iki noktadan sonra gelir: `Açık (#42): elle; …`.
+- **Kapanan nokta silinmez.** Durumu `✅ Kapandı` yapılır; istenirse "Açık nokta" metninin üstü çizilir.
+
+**Denetim:**
+- **Biçim:** PR'da denetlenir (ADR-0011 §6 A35). Kurala uymayan tablo PR'ı düşürür.
+- **Kapanmış issue:** Zamanlanmış tarama (B5), dayandığı issue'ların hepsi kapanmış açık satırları bulur. 6 saatte bir çalışır. Bulguları tek bir `[GÖREV]` issue'sunda toplar; bulgu değişirse aynı issue güncellenir.
+- **Sınır:** Issue'ya dayanmayan açık satırın bayatlığı otomatik görülmez. Modül sonu denetiminde gözden geçirilir.
 
 ---
 
@@ -130,9 +154,9 @@ Durum sütunu 14.10.2026'da T3 modül sonu denetimine (MAN.8 Ek A §5) göre gü
 | 2 | **Ö-2:** "Öneri" saklama ve imha süreleri KVKK Sorumlusu onayını bekliyor. KVKK Sorumlusunun projedeki rolü de resmen bildirilmedi (RACI §7 iş 3) | ✅ Kapandı (14.10.2026, `KR-109`, #215): KVKK Sorumlusu (Doğuş Uçanok) denetim kayıtları için 10 yılı belirledi, defterdeki diğer önerilen süreleri onayladı |
 | 3 | **Ö-3:** İmzalı kabul formlarının saklanacağı yer belirlenmedi | ✅ Kapandı (14.10.2026, `KR-107`, #213): konum depodur; doldurulmuş formlar `kayitlar/` altında, taranmış imzalı nüshalar proje sonunda |
 | 4 | Doküman haritası 24.09.2026'dan beri güncellenmedi. Bilgi kayıt defteri ve yaklaşım belgeleri haritada yok. Harita var olmayan `tamamlanma-tanimi.md` ve `kod-gozden-gecirme-kontrol-listesi.md` dosyalarını gösteriyor | ✅ Kapandı: harita 0.5 (14.10.2026, #214). "Son güncelleme" alanının değişiklik geçmişiyle tutarlılığı artık CI'da denetlenir (`doc-consistency-check.mjs`) |
-| 5 | Paydaşlara hangi bilginin hangi kanalla sunulduğu kayda geçmiyor (örn. İK inceleme seti) | Dağıtım kaydı tanımlanmadı |
+| 5 | Paydaşlara hangi bilginin hangi kanalla sunulduğu kayda geçmiyor (örn. İK inceleme seti) | Açık: dağıtım kaydı tanımlanmadı |
 | 6 | Deponun ve geliştirici makinesindeki kümelerin planlı yedeği tanımlı değil (plan B5, B9 "bekliyor") | Açık |
-| 7 | Depo dışı konumlarla ilk karşılaştırma (`KR-101`, 13.10.2026) defterde olmayan kümeler buldu (MAN.8 Ek A §5.3) | ✅ Kapandı (#215). 12.11.2026'daki ikinci karşılaştırmanın bulguları (T1 Ek A §5.3) deftere 14.11.2026'da işlendi: BK-30, BK-31 (#392) |
+| 7 | Depo dışı konumlarla ilk karşılaştırma (`KR-101`, 13.10.2026) defterde olmayan kümeler buldu (MAN.8 Ek A §5.3) | ✅ Kapandı (#215): ilk karşılaştırmanın kümeleri deftere işlendi. 12.11.2026'daki ikinci karşılaştırmanın bulguları (T1 Ek A §5.3) deftere 14.11.2026'da işlendi: BK-30, BK-31 (#392) |
 
 ---
 
@@ -148,3 +172,4 @@ Bu belge ve bilgi kayıt defteri her modül sonu süreç denetiminde (MAN.8) gö
 | 2026-10-06 | 1.1 | Defterin modül sonu denetiminde sınanması onaylandı (`KR-101`, #177) | Bilgi İşlem |
 | 2026-10-14 | 1.2 | §8 durum sütunu: Ö-1, Ö-3 ve madde 4 kapandı; madde 7 eklendi (#214) | Bilgi İşlem |
 | 2026-11-14 | 1.3 | §8 #2 ve #7 kapandı (`KR-109`, #215; T1 Ek A §5.3 bulguları #392) | Bilgi İşlem |
+| 2026-11-20 | 1.4 | §2.4 "Açık noktalar" tablosu biçimi: son sütun Durum, anahtar sözcük, dayanılan issue parantezde; PR'da biçim (A35), zamanlanmış taramada kapanmış issue (B5). §8 durum hücreleri biçime getirildi (#408) | Bilgi İşlem |

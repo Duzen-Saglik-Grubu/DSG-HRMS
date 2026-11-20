@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.5-YAK
 **Süreç:** MAN.5 — Konfigürasyon Yönetimi
-**Son güncelleme:** 2026-11-18
+**Son güncelleme:** 2026-11-20
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: amaç, planlama, sorumluluk, kaynak ve arayüzler (§1–§4). `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir (§5). `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir (§6).
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -149,13 +149,13 @@ Durum sütunu 14.10.2026'da T3 modül sonu denetimlerine göre güncellendi (#21
 
 | # | Konu | Durum |
 |---|---|---|
-| 1 | Sunucu tarafı dal koruma yok; kontrol olayı önlemez, sonradan yakalar | Bilinçli kabul (`KR-055`, `R-16`) |
+| 1 | Sunucu tarafı dal koruma yok; kontrol olayı önlemez, sonradan yakalar | Kabul edildi (`KR-055`, `R-16`): bilinçli kabul |
 | 2 | Telafi kontrollerinin dönemsel örneklenmesi (`dal-koruma-telafi-kontrolleri.md` §6 iş 3) konfigürasyon denetiminin maddeleri arasında yok | ✅ Kapandı: 13.10.2026 denetiminde D-19 olarak ilk kez yapıldı; `main` kırmızı denetiminin 05.10'daki iptalini buldu (B-4). Kontrollerin kendisinin izlenmesi #208 ile eklendi (zamanlanmış `main` sağlık taraması) |
 | 3 | İlk denetimin D-11 (NTP) ve D-12 (sır dosyası izni) maddeleri sınanmadı | ✅ Kapandı: 06.10.2026'da sınandı (ilk denetim raporu 1.1–1.2); 13.10'da da uygun (D-13, D-14) |
 | 4 | `00-DOKUMAN-HARITASI.md` sürüm kontrolü için "GitHub Releases" diyor; GitHub Release hiç oluşturulmadı. Uygulama: CHANGELOG + açıklamalı etiket | ✅ Kapandı: harita düzeltildi (#214) |
-| 5 | CHANGELOG yalnızca sürüm hazırlık PR'ında güncellenir; unutulursa onu yalnızca konfigürasyon denetimi yakalar (D-01) | İzleniyor. 13.10 denetiminde 7 etiketin 7'sinin bölümü var |
-| 6 | Örnek ortam dosyası ile compose değişkenlerinin uyumu (D-04/D-08) elle denetleniyor | Açık: 13.10 denetiminde de elle yapıldı (G-2, Ö-9) |
-| 7 | 04.10.2026'dan önceki UAT dağıtımlarının commit kaydı yok | Geriye dönük kapatılamaz; kayıtta yazılı |
+| 5 | CHANGELOG yalnızca sürüm hazırlık PR'ında güncellenir; unutulursa onu yalnızca konfigürasyon denetimi yakalar (D-01) | İzleniyor: 13.10 denetiminde 7 etiketin 7'sinin bölümü var |
+| 6 | Örnek ortam dosyası ile compose değişkenlerinin uyumu (D-04/D-08) elle denetleniyor | ✅ Kapandı (14.11.2026, #391): CI'da denetlenir (`env-example-check.mjs`, ADR-0011 §6 A31). 13.10 denetiminde elle yapılmıştı (G-2, Ö-9) |
+| 7 | 04.10.2026'dan önceki UAT dağıtımlarının commit kaydı yok | Kabul edildi: geriye dönük kapatılamaz; kayıtta yazılı |
 | 8 | Kabul adayları `rc.3`, `rc.4`, `rc.5` için konfigürasyon denetimi yapılmadı (§2.4 kuralı) | ✅ Kapandı (#218): tam denetim yalnızca İK kabul oturumuna sunulan son adayda ve modül kapanışında, ara adaylarda A6 (`KR-110`); A6 14.11.2026'dan beri her kurulumda betikle (`KR-142`, #391) |
 
 ---
@@ -173,3 +173,4 @@ Bu belge her konfigürasyon denetiminde ve her modül sonu süreç denetiminde (
 | 2026-10-15 | 1.2 | §2.4: denetim sıklığı `KR-110`; sürüm kontrol listesi (#218) | Bilgi İşlem |
 | 2026-11-14 | 1.3 | §8 #8 kapandı (`KR-110`, #218; A6 her kurulumda `KR-142`) (T1 geliştirme sonu denetimi A-13; #392) | Bilgi İşlem |
 | 2026-11-18 | 1.4 | §2 yapılan denetimler: T1 geliştirme sonu (12.11) ve `v0.3.0-rc.1` (18.11, A8; #399) | Bilgi İşlem |
+| 2026-11-20 | 1.5 | §8: durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408). #6 kapandı: örnek ortam dosyası uyumu CI'da (`env-example-check.mjs`, #391) | Bilgi İşlem |

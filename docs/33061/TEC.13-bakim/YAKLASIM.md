@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.13-YAK
 **Süreç:** TEC.13 — Bakım
-**Son güncelleme:** 2026-11-18
+**Son güncelleme:** 2026-11-20
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -119,12 +119,12 @@ Tek kişilik düzende hatayı kaydeden, düzelten ve kapatan aynı kişidir (R-0
 
 | Konu | Durum |
 |---|---|
-| **Hedef çözüm süreleri** | Yazılı değil. Şiddet ve öncelik var, ama öncelik başına hedef süre yok; kapanma süreleri bu yüzden değerlendirilemez. T3 denetimine göre T3 dönemindeki 6 hatanın 5'i bir gün içinde kapandı |
-| **Eğilim ve maliyet verisi, bakım raporu** | ✅ Kısmen kapandı (#393): bakım eğilim raporu her modül sonunda yazılır; ilki `raporlar/2026-11-14-t1-bakim-egilim-raporu.md` (sınıf, kapanma süresi, kök neden ve önlem). Maliyet verisi (harcanan emek) tutulmuyor |
-| **Destek modeli** | Üretim için yok: kullanıcı sorunu nasıl bildirir, kim ilk yanıtı verir, mesai dışı ne olur |
-| **Sertifika ve sır süreleri izleme listesi** | Tek bir listede değil; bitiş tarihleri runbook §1 ve risk defterinde (R-18, R-20). Sistem içi uyarı Y4'te gelecek (#42) |
-| **Zamanlanmış güvenlik taraması** | Kısmen. Bağımlılıklar için GitHub Dependabot uyarıları açık: yeni yayımlanan bir açık, PR beklemeden depoda uyarı olarak görünür (ör. Dependabot #5; #393). Orta ve üstü bağımlılık açığı CI'ı düşürür (`KR-143`); düşük önemli uyarı CI'ı düşürmez, bakım eğilim raporunda değerlendirilir (düzeltilir veya gerekçesiyle kapatılır). Konteyner imajı taraması (trivy) hâlâ yalnızca PR'da ve `main` gönderiminde çalışır |
-| **Müşteri memnuniyeti** | Ölçülmüyor; üretim kullanıcısı yok |
+| **Hedef çözüm süreleri** | Açık: yazılı değil. Şiddet ve öncelik var, ama öncelik başına hedef süre yok; kapanma süreleri bu yüzden değerlendirilemez. T3 denetimine göre T3 dönemindeki 6 hatanın 5'i bir gün içinde kapandı |
+| **Eğilim ve maliyet verisi, bakım raporu** | ⚠️ Kısmen: bakım eğilim raporu her modül sonunda yazılır (#393); ilki `raporlar/2026-11-14-t1-bakim-egilim-raporu.md` (sınıf, kapanma süresi, kök neden ve önlem). Maliyet verisi (harcanan emek) tutulmuyor |
+| **Destek modeli** | Açık: üretim için yok; kullanıcı sorunu nasıl bildirir, kim ilk yanıtı verir, mesai dışı ne olur tanımlı değil |
+| **Sertifika ve sır süreleri izleme listesi** | Açık (#42): tek bir listede değil; bitiş tarihleri runbook §1 ve risk defterinde (R-18, R-20). Sistem içi uyarı Y4'te gelecek |
+| **Zamanlanmış güvenlik taraması** | ⚠️ Kısmen: bağımlılıklar için GitHub Dependabot uyarıları açık: yeni yayımlanan bir açık, PR beklemeden depoda uyarı olarak görünür (ör. Dependabot #5; #393). Orta ve üstü bağımlılık açığı CI'ı düşürür (`KR-143`); düşük önemli uyarı CI'ı düşürmez, bakım eğilim raporunda değerlendirilir (düzeltilir veya gerekçesiyle kapatılır). Konteyner imajı taraması (trivy) hâlâ yalnızca PR'da ve `main` gönderiminde çalışır |
+| **Müşteri memnuniyeti** | Açık: ölçülmüyor; üretim kullanıcısı yok |
 
 ---
 
@@ -140,3 +140,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) ve üretime geçişten önc
 | 2026-11-14 | 1.1 | §2 zamanlanmış `main` sağlık taraması (#208); §7 Dependabot uyarıları (T1 geliştirme sonu denetimi YB-06; #392) | Bilgi İşlem |
 | 2026-11-14 | 1.2 | §2 öncelik kuralı iş akışında ve npm kapısı orta ve üstü (`KR-143`); §5 etiket kuralı; §7 eğilim raporu ve düşük önemli uyarı kuralı (T1 geliştirme sonu denetimi YB-07, YB-08, YB-09; #393) | Bilgi İşlem |
 | 2026-11-18 | 1.3 | §2 ön yüz bağımlılık kapısı: süreli istisna (`KR-149`, #434) | Bilgi İşlem |
+| 2026-11-20 | 1.4 | §7: durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408); sertifika listesi #42'ye bağlandı | Bilgi İşlem |

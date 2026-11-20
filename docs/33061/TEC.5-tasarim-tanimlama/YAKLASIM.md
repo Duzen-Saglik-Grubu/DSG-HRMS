@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.5-YAK
 **Süreç:** TEC.5 — Tasarım Tanımlama
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-20
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir. Ayrıca `PA 2.1` için hedef, sorumluluk, kaynak ve arayüzler (§1, §3, §4).
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -181,13 +181,13 @@ riskleri R-05 ve R-23 olarak izlenir.
 
 ## 8. Açık noktalar
 
-| No | Açık nokta | Bağlantı |
-|---|---|---|
-| 1 | ~~Modül yalıtım testi fiilen boş geçiyor~~ — **Kapandı (05.10.2026, #171):** test kodun gerçek düzenine uyarlandı; modüller arası bağımlılıklar gerekçeli bir tabloda bildiriliyor ve ölçülen kümeyle birebir karşılaştırılıyor (ADR-0016, `KR-100`) | ADR-0016 |
-| 2 | ~~SYG → tasarım öğesi tahsis tablosu yok~~ — **Kapandı (20.10.2026, #234):** SYG-KMLK §2.2 ve §2.5 | Denetim TEC.5-3 |
-| 3 | ~~Tasarım gözden geçirme raporu hiç üretilmedi~~ — **Kapandı (20.10.2026, #234):** ilk rapor yazıldı; adım §2.5'te tanımlandı. Bulgular #244, #245, #246 | Denetim TEC.5-6 |
-| 4 | ~~Depoda diyagram yok (hesap/oturum durumu, üyelik akışı)~~ — **Kapandı (20.10.2026, #234):** `docs/mimari/kimlik-tasarim-diyagramlari.md`. ~~`docs/mimari/entegrasyon-arayuzleri.md` yok~~ — bu kısım **kapandı (15.10.2026):** ayrı belge yazılmaz; entegrasyon arayüzleri OpenAPI belgesi, SYG §2.3 ve TEC.8 entegrasyon raporundadır (doküman haritası, TEC.5 ve TEC.8) | Denetim TEC.5-5 → #234; belge kısmı `KR-111` |
-| 5 | ~~`KR-093` (API'de HTTPS zorunluluğu) hiçbir ADR'de geçmiyor; T3'ün mimari nitelikli kararlarının ADR'ye alınıp alınmayacağı kararlaştırılmadı~~ — **Kapandı (15.10.2026):** kural §2.3 (adım 2) ve §2.4'tedir; `KR-082` (ADR-0012 §7), `KR-086` (ADR-0006 §8) ve `KR-089` (ADR-0007 §1) gerçekleştirme notları zaten vardı; `KR-093` ADR-0010 §5'e gerçekleştirme notu olarak yazıldı | Denetim TEC.5-4 → `KR-111`, #217 |
+| No | Açık nokta | Bağlantı | Durum |
+|---|---|---|---|
+| 1 | ~~Modül yalıtım testi fiilen boş geçiyor~~ | ADR-0016 | ✅ Kapandı (05.10.2026, #171): test kodun gerçek düzenine uyarlandı; modüller arası bağımlılıklar gerekçeli bir tabloda bildiriliyor ve ölçülen kümeyle birebir karşılaştırılıyor (ADR-0016, `KR-100`) |
+| 2 | ~~SYG → tasarım öğesi tahsis tablosu yok~~ | Denetim TEC.5-3 | ✅ Kapandı (20.10.2026, #234): SYG-KMLK §2.2 ve §2.5 |
+| 3 | ~~Tasarım gözden geçirme raporu hiç üretilmedi~~ | Denetim TEC.5-6 | ✅ Kapandı (20.10.2026, #234): ilk rapor yazıldı; adım §2.5'te tanımlandı. Bulgular #244, #245, #246 |
+| 4 | ~~Depoda diyagram yok (hesap/oturum durumu, üyelik akışı); `docs/mimari/entegrasyon-arayuzleri.md` yok~~ | Denetim TEC.5-5 → #234; belge kısmı `KR-111` | ✅ Kapandı (20.10.2026, #234): `docs/mimari/kimlik-tasarim-diyagramlari.md`. Entegrasyon arayüzleri kısmı 15.10.2026'da kapandı: ayrı belge yazılmaz; entegrasyon arayüzleri OpenAPI belgesi, SYG §2.3 ve TEC.8 entegrasyon raporundadır (doküman haritası, TEC.5 ve TEC.8) |
+| 5 | ~~`KR-093` (API'de HTTPS zorunluluğu) hiçbir ADR'de geçmiyor; T3'ün mimari nitelikli kararlarının ADR'ye alınıp alınmayacağı kararlaştırılmadı~~ | Denetim TEC.5-4 → `KR-111`, #217 | ✅ Kapandı (15.10.2026): kural §2.3 (adım 2) ve §2.4'tedir; `KR-082` (ADR-0012 §7), `KR-086` (ADR-0006 §8) ve `KR-089` (ADR-0007 §1) gerçekleştirme notları zaten vardı; `KR-093` ADR-0010 §5'e gerçekleştirme notu olarak yazıldı |
 
 ---
 
@@ -206,3 +206,4 @@ geçirilir.
 | 2026-10-20 | 1.3 | §1.1, §5: SYG §2.5 tahsis ve diyagram belgesi; §2.5 tasarım gözden geçirmesi adımı; §7 a, b, h ve §8 madde 2, 3, 4 kapandı (#234) | Bilgi İşlem |
 | 2026-10-22 | 1.4 | §2.5: T1 tasarım gözden geçirmesi uygulandı (#267) | Bilgi İşlem |
 | 2026-11-14 | 1.5 | §1.1, §7 (a): T1 diyagram belgesi; SYG §2.2 ve §2.5 yollarının ve kapsamının CI denetimi (T1 geliştirme sonu denetimi TEC.5-11, #389) | Bilgi İşlem |
+| 2026-11-20 | 1.6 | §8: Durum sütunu eklendi; durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408) | Bilgi İşlem |

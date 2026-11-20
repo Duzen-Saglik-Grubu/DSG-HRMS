@@ -30,3 +30,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .github/scripts/main-health-sweep.mjs
+
+      # YAKLASIM "Acik noktalar" tablolarinda dayandigi issue'larin hepsi kapanmis acik
+      # satirlar (#408). Tek [GOREV] issue'su acar ya da gunceller; PR'lari engellemez.
+      # Onceki adim dusse de calisir.
+      - name: Kapanmis issue'ya dayanan acik noktalari tara
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/open-points-check.mjs --sweep
