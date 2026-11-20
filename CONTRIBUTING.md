@@ -1,6 +1,6 @@
 # Katkı Rehberi
 
-**Son güncelleme:** 2026-11-18
+**Son güncelleme:** 2026-11-20
 **İlgili süreçler:** TEC.7 (Gerçekleştirme), TEC.9 (Doğrulama), MAN.5 (Konfigürasyon Yönetimi), MAN.8 (Kalite Güvence)
 
 Bu belge, depoda çalışma kurallarını tanımlar. Kurallar aynı zamanda
@@ -389,6 +389,15 @@ Her iki alan da **CI tarafından denetlenir**
 PR'ın veya bağlı issue'nun milestone'u ya da issue bağlantısı eksikse kontrol başarısız olur. Issue'ya
 milestone atamak PR denetimini tetiklemez; atamadan sonra denetim yeniden çalıştırılır.
 
+> **Kapatma ifadesi yalnızca "Bağlantılı issue" bölümünde yazılır** (#460). GitHub, `main`'e giren
+> commit mesajındaki kapatma ifadesini (close, fix, resolve ailesi ve bir issue numarası) ters tırnak
+> içinde olsa da uygular; squash birleştirme dal commit'lerinin mesajlarını `main`'e taşır. 18.11.2026'da
+> bir dal commit'indeki kod örneği gereksinim #42'yi kapattı. Gövdenin diğer bölümlerinde ve commit
+> mesajlarında issue numarası kapatma sözcüğü olmadan anılır ("#42 yeniden açıldı"). Commit mesajında
+> kapatma ifadesi yalnızca bu PR'ın kapattığı issue için bulunabilir. CI ikisini de denetler. Commit
+> mesajı yeni commit ile düzeltilemez; `main`'den yeni dal açılır, eski dal `git merge --squash` ile tek
+> commit'e alınır ve yeni PR açılır.
+
 ### 5.3 Taslak (draft) PR
 
 İş yarımken PR **taslak** olarak açılabilir. Bu, CI'ın erken çalışmasını ve geri
@@ -548,3 +557,4 @@ kayıt PR'ı, kabul ve modül kapanışı) tek bir kontrol listesindedir:
 | 2026-10-15 | 1.8 | §6: Tamamlanma Tanımının tek kaynağı PR şablonu; liste şablona taşındı, onay maddesi şablona eklendi (`KR-111`, #217) | Bilgi İşlem |
 | 2026-11-14 | 1.9 | §5: boyut gerekçesi kendi paragrafı; büyük PR'da `İncelenen:` satırı CI'da (`KR-140`); §6: gövdenin şablona uygunluğu CI'da (#390) | Bilgi İşlem |
 | 2026-11-18 | 1.10 | §5: bağlı issue'nun milestone'u CI'da; otomatik açılan kayıtlar dahil (#438) | Bilgi İşlem |
+| 2026-11-20 | 1.11 | §5.2: kapatma ifadesi yalnızca "Bağlantılı issue" bölümünde; commit mesajlarında yalnızca PR'ın kapattığı issue için; CI'da (#460) | Bilgi İşlem |

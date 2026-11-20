@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const {
   missingMandatoryDod, reviewableLines, needsSizeJustification, hasSizeJustification,
   templateProblems, hasReviewNote, needsReviewNote, localTrialMissing,
-  linkedIssues, issueMilestoneProblems,
+  linkedIssues, issueMilestoneProblems, closingRefs, strayClosingRefs,
 } = require('./pr-rules.cjs');
 const workflowText = readFileSync('.github/workflows/pr-traceability-check.yml', 'utf8');
 const template = readFileSync('.github/PULL_REQUEST_TEMPLATE.md', 'utf8').replace(/\r\n/g, '\n');
@@ -201,5 +201,33 @@ check('Ileti issue numarasini ve beklenen milestone\'u soyler',
   /#434.*"A2 — Temel Modüller"/.test(issueMilestoneProblems(A2, [{ number: 434, closing: true, milestone: null }])[0]), true);
 check('Is akisi kurali bu modulden calistiriyor',
   workflowText.includes('prRules.linkedIssues(body)') && workflowText.includes('prRules.issueMilestoneProblems('), true);
+
+console.log('Amaclanmayan kapatma ifadesi (#460):');
+// #439'un dal commit'i 4d29917, aynen. Squash birlestirmede main'e tasindi ve #42'yi kapatti.
+const MSG_439 = "fix(izlenebilirlik): koddaki issue ornegi baglanti sayilmaz (#438)\n\n" +
+  "Ilk CI calismasi PR'in kendi govdesini dusurdu: govdedeki `Closes #42`\n" +
+  'ornegi kapatilan issue sanildi. GitHub kod ve HTML yorumundaki ifadeyi\n' +
+  'baglanti saymaz; kural da artik saymaz. Iki yeni ornek.\n\n' +
+  'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>';
+const body438 = filled(template).replace(/^Closes #\d*$/m, 'Closes #438');
+const stray = strayClosingRefs(body438, [{ sha: '4d29917abc', message: MSG_439 }]);
+check('NEGATIF: #439 commit mesaji, ters tirnak icinde #42: duser', stray.length, 1);
+check('Ileti commit\'i ve issue numarasini soyler', /4d29917.*#42/.test(stray[0] || ''), true);
+check('Kendi issue\'sunu kapatan commit mesaji gecer',
+  strayClosingRefs(body438, [{ sha: 'a', message: 'ci: x\n\nCloses #438' }]), []);
+check('Zaten kapali issue\'ya commit ifadesi gecer (yiginli PR, #312)',
+  strayClosingRefs(body438, [{ sha: 'a', message: MSG_439 }], (n) => n !== 42), []);
+check('NEGATIF: govde Notlar\'inda duz metin (PR #461): duser',
+  strayClosingRefs(body438.replace('## Notlar', '## Notlar\n\nYanlislikla kapandi; ifade Closes #42 idi.'), []).length, 1);
+check('NEGATIF: govdede kod icinde de duser (#403 bicimi)',
+  strayClosingRefs(body438 + '\n\nIkinci PR\'da `Closes #389` ile gelecek.', []).length, 1);
+check('Govdede HTML yorumundaki sablon ornegi sayilmaz', strayClosingRefs(template.replace(/^Closes #$/m, 'Closes #1'), []), []);
+check('Govdede kapatma sozcugu olmadan anma gecer',
+  strayClosingRefs(body438 + '\n\n#42 yeniden acildi; fix(ci) basligi ve "fixture #3" sayilmaz.', []), []);
+check('Iki nokta, depo onekli ve adresli bicimler de bulunur',
+  closingRefs('Fixes: #5, resolves o/r#6, closes https://github.com/o/r/issues/7').map((r) => r.number), [5, 6, 7]);
+check('Is akisi kurali bu modulden calistiriyor (#460)',
+  workflowText.includes('prRules.strayClosingRefs(') && workflowText.includes('pulls.listCommits'), true);
+
 console.log(failures === 0 ? '\nTum ornekler beklendigi gibi.' : `\n${failures} ornek beklenenden farkli!`);
 process.exit(failures ? 1 : 0);
