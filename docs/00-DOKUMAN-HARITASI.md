@@ -3,7 +3,7 @@
 **Proje:** DSG-HRMS — Düzen Sağlık Grubu İnsan Kaynakları Yönetim Sistemi
 **Amaç:** Bu doküman, TS ISO/IEC TS 33061 Seviye 2 kapsamında üretilen tüm kanıtların nerede tutulduğunu tek sayfadan gösterir. Bir denetçi ya da yeni katılan bir ekip üyesi aradığı kaydı buradan bulur.
 
-**Son güncelleme:** 2026-11-15
+**Son güncelleme:** 2026-11-21
 **Doküman sahibi:** Bilgi İşlem Birim Sorumlusu
 
 ---
@@ -228,6 +228,7 @@ Aşağıdaki tablolarda "33061 Süreç Çıktısı" sütunu, standardın Madde 5
 | Yaklaşım | `YAKLASIM.md` |
 | Kalite kriterleri ve yöntemleri | Tamamlanma Tanımı (DoD): tek kaynak PR şablonu (`.github/PULL_REQUEST_TEMPLATE.md`), `CONTRIBUTING.md` §6 ona atıf yapar; ADR-0011 §6 kalite kapısı tanımı ve tek kapı listesi; kalite güvence ölçütleri K1–K6 (YAKLASIM §2.5); `docs/33061/00-OLGUNLUK-SEVIYESI-KRITERLERI.md` |
 | Kalite güvence sistemi | CI/CD kalite kapıları (GitHub Actions) |
+| Kural denetim envanteri | `kural-denetim-envanteri.md` — CONTRIBUTING'deki her kuralın denetim yöntemi (CI, ayar, kanca, test, inceleme) ve denetlenmeyenler için karar (#72) |
 | Düzeltici faaliyet | GitHub Issue (`[DÜZELTİCİ]`, etiket `tur:duzeltici-faaliyet`) |
 | Kalite güvence raporu | Ayrı rapor yazılmaz: K1–K6 değerleri MAN.2 durum raporu §3'te ve modül sonu denetiminde verilir (`KR-111`); T3 başlangıç değerleri `kayitlar/2026-10-15-kg-olcutleri-t3-baslangic.md` |
 | **Süreç değerlendirme raporu** (`MAN.8.BP3`) | `raporlar/YYYY-AA-GG-surec-gozden-gecirme-raporu.md` ve modül sonu denetimleri (`2026-10-02-t3-surec-denetimi*.md`, `2026-10-13-t3-modul-sonu-denetimi*.md`, `2026-11-12-t1-gelistirme-sonu-denetimi*.md`) — 33061 süreçlerinin standarda karşı değerlendirilmesi |
@@ -289,3 +290,4 @@ Bazı kanıtlar birden fazla sürece hizmet eder. Tek kopya tutulur:
 | 2026-11-14 | 0.11 | Tasarım diyagramları: `personel-tasarim-diyagramlari.md` (T1, #389) | Bilgi İşlem |
 | 2026-11-15 | 0.12 | TEC.8 ve TEC.9: T1 entegrasyon ve doğrulama raporları; klasör düzeninde `tools/load-test/` (#397) | Bilgi İşlem |
 | 2026-11-15 | 0.13 | TEC.11: T1 kabul planı ve kullanım notu (#398) | Bilgi İşlem |
+| 2026-11-21 | 0.14 | MAN.8: kural denetim envanteri (#72) | Bilgi İşlem |

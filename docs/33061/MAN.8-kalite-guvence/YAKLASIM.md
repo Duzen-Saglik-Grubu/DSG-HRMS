@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.8-YAK
 **Süreç:** MAN.8 — Kalite Güvencesi
-**Son güncelleme:** 2026-11-20
+**Son güncelleme:** 2026-11-21
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: amaç, planlama, sorumluluk, kaynak ve arayüzler (§1–§4). `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir (§5). `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir (§6).
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -163,7 +163,7 @@ RACI'de MAN.8'in sorumlusu ve hesap vereni Bilgi İşlem'dir. İK danışılan, 
 | 1 | İnceleme bağımsız değil (`R-23`); onay yorumu kanıt üretir ama ikinci bir göz sağlamaz | İzleniyor: riskle (`R-23`) |
 | 2 | ~~"Dönemsel kalite raporu" hiç üretilmedi. PR inceleme oranı, bulgu kapanma süresi gibi kalite ölçütleri izlenmiyor~~ | ✅ Kapandı (15.10.2026; `KR-111`, #217): K1–K6 §2.5'te; ayrı rapor yerine durum raporu §3 ve modül sonu denetimi; T3 başlangıç değerleri kayda geçti |
 | 3 | ~~`CONTRIBUTING.md` §5'teki "< 400 satır" PR boyutu kuralı T3'te uygulanmadı; kural ne değiştirildi ne ölçülüyor~~ | ✅ Kapandı (15.10.2026; #216, PR #232, `KR-111`): üretilen dosyalar hariç 1.500 satırı aşan PR gerekçe yazar; CI denetler (ADR-0011 §6 A29) |
-| 4 | Yazılı olup otomatik denetlenmeyen kuralların envanteri | Açık (#72) |
+| 4 | ~~Yazılı olup otomatik denetlenmeyen kuralların envanteri~~ | ✅ Kapandı (21.11.2026, #72): `kural-denetim-envanteri.md`; 50 kural, on kural için #463, #464, #465; güncelliği CI'da (ADR-0011 §6 A21 (9)) |
 | 5 | ~~Doküman haritası MAN.8 için var olmayan `tamamlanma-tanimi.md` ve `kod-gozden-gecirme-kontrol-listesi.md` dosyalarını gösteriyor; uygulamada bunlar `CONTRIBUTING.md` §6 ve §7'dir. Haritadaki etiket adları da (`duzeltici-faaliyet`, `hata`) gerçek etiketlerle (`tur:` ön ekli) uyuşmuyor~~ | ✅ Kapandı (14.10.2026, #214): harita 0.5 |
 | 6 | ~~İki Tamamlanma Tanımı hâlâ aynı değil: `CONTRIBUTING.md` §6'daki "onay PR'a yorum olarak yazıldı" maddesi PR şablonunda yok. PR'dan PR'a madde düşmesini yakalayan bir denetim de yok~~ | ✅ Kapandı (15.10.2026; `KR-111`, #217): tek liste PR şablonunda, onay maddesi eklendi; atlanamaz iki maddenin düşmesini CI yakalar (#216). Diğer maddelerin silinmesini CI aramaz; inceleyen görür |
 | 7 | Süreç denetimi "modül sonunda" yapılıyor. Modül uzun sürerse ara denetim için bir tetikleyici tanımlı değil; plan yalnızca "en geç 3 ayda bir" diyor | Açık |
@@ -181,3 +181,4 @@ Bu belge her modül sonu süreç denetiminde gözden geçirilir. Denetim bu belg
 | 2026-10-05 | 1.0 | İlk oluşturma (#130) | Bilgi İşlem |
 | 2026-10-15 | 1.1 | §2.1: Tamamlanma Tanımının tek kaynağı PR şablonu, gerekçe maddenin satırına; kapı listesi ADR-0011 §6'ya bırakıldı. §2.2: sağlık taraması. §2.5: kalite güvence ölçütleri K1–K6. §8: açık nokta 2, 3, 5 ve 6 kapandı (`KR-111`, #217) | Bilgi İşlem |
 | 2026-11-20 | 1.2 | §8: durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408); #4 izleyen issue #72 | Bilgi İşlem |
+| 2026-11-21 | 1.3 | §8: açık nokta 4 kapandı; kural denetim envanteri (#72) | Bilgi İşlem |

@@ -1,6 +1,6 @@
 // Belge tutarliligi denetimi (MAN.6 / TEC.3; #214, denetim A-06 ve TEC.3-7)
 //
-// Yedi kural denetlenir; 3-7 sonradan eklendi, ayrintisi kendi bolumunde:
+// Dokuz kural denetlenir; 3-9 sonradan eklendi, ayrintisi kendi bolumunde:
 //   1. "Son guncelleme" basligi, degisiklik gecmisinin en yeni satirindan eski olamaz
 //      (harita bolum 4.4, MAN.6 YAKLASIM bolum 2.1). docs/ altindaki her .md dosyasinda, hem
 //      basinda "**Son guncelleme:** YYYY-AA-GG" hem sonunda "Degisiklik Gecmisi"
@@ -15,6 +15,8 @@
 //   6. ADR-0011 §6 kalite kapilari listesi is akislariyla ayni: is akislari, cagirdiklari
 //      betikler ve npm esigi listede (#413).
 //   7. Yordamlar "docker compose ... restart" yazmaz: restart ortam dosyasini yeniden okumaz (#423).
+//   8. Belgelerdeki sunucu yollari kurulumun aktardigi dizinlerde (#446).
+//   9. Kural denetim envanteri CONTRIBUTING'in her bolumunu kapsar; anilan kapilar ADR-0011 §6'da (#72).
 //
 // Neden otomatik? 13.10.2026 modul sonu denetiminde 13 belgenin basligi gecmisin
 // gerisindeydi ve SYG bolum 1 sayimlari iki degisiklik talebi sonrasinda bayatti. Yazili
@@ -388,6 +390,40 @@ function checkServerPaths(files, archived) {
   return [...new Set(errors)];
 }
 
+// ------------------------------------------------------------------ 9. kural denetim envanteri (#72)
+//
+// CONTRIBUTING'deki her kuralin nasil denetlendigi MAN.8 envanterinde tek tabloda tutulur.
+// Envanter yazildigi gun dogrudur; CONTRIBUTING'e bolum eklenip envantere satir eklenmezse
+// yeni kural yine "yazili ama kimse bakmiyor" durumuna duser (#17, #44, #67, #438, #460).
+// Kural: (a) CONTRIBUTING'in numarali her bolumu (## N. / ### N.N) envanterin "Bolum"
+// sutununda en az bir kez gecer; (b) "Kapi / dayanak" sutununda anilan her A/B kapisi
+// ADR-0011 §6'da vardir; (c) kural numaralari (K-NN) tekrar etmez.
+const RULE_INVENTORY = 'docs/33061/MAN.8-kalite-guvence/kural-denetim-envanteri.md';
+
+function checkRuleInventory(contributing, inventory, adrText) {
+  const sections = [...contributing.matchAll(/^#{2,3} (\d+(?:\.\d+)?)\.? /gm)].map((m) => m[1]);
+  const rows = inventory.split('\n').filter((l) => /^\| K-\d+ \|/.test(l)).map((l) => l.split('|').map((c) => c.trim()));
+  const errors = [];
+  if (sections.length === 0) errors.push('CONTRIBUTING.md: numaralı bölüm bulunamadı');
+  if (rows.length === 0) errors.push(`${RULE_INVENTORY}: kural satırı (| K-NN |) bulunamadı`);
+  const cited = new Set(rows.flatMap((r) => [...(r[3] ?? '').matchAll(/§(\d+(?:\.\d+)?)/g)].map((m) => m[1])));
+  for (const s of sections) {
+    if (!cited.has(s)) errors.push(`CONTRIBUTING §${s} envanterde yok; kuralları için satır eklenir`);
+  }
+  const gates = gateSection(adrText);
+  for (const r of rows) {
+    for (const m of (r[5] ?? '').matchAll(/\b([AB]\d+)\b/g)) {
+      if (!gates.includes(`| ${m[1]} |`)) errors.push(`${r[1]}: ${m[1]} ADR-0011 §6 listesinde yok`);
+    }
+  }
+  const seen = new Set();
+  for (const r of rows) {
+    if (seen.has(r[1])) errors.push(`${r[1]} iki kez kullanılmış`);
+    seen.add(r[1]);
+  }
+  return [...new Set(errors)];
+}
+
 // ------------------------------------------------------------------ calistir
 
 function markdownFiles() {
@@ -626,6 +662,37 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ Sunucu yolları: ${allMarkdown.length} belgedeki ${SERVER_DIR} yolları kurulumla aktarılıyor (${archived.join(' ')})`);
+    }
+  }
+}
+
+// --- 9. kural denetim envanteri (#72)
+{
+  const contribPath = join(ROOT, 'CONTRIBUTING.md');
+  const invPath = join(ROOT, RULE_INVENTORY);
+  const adrPath = join(ROOT, GATE_ADR);
+  if (!existsSync(contribPath) || !existsSync(invPath) || !existsSync(adrPath)) {
+    fail(`Kural envanteri: CONTRIBUTING.md, ${RULE_INVENTORY} veya ${GATE_ADR} bulunamadı`);
+  } else {
+    const contributing = read(contribPath);
+    const inventory = read(invPath);
+    const adrText = read(adrPath);
+    // Once denetimin kendisi: yeni bolum, olmayan kapi ve tekrar eden numara yakalanmali.
+    const newSection = checkRuleInventory(`${contributing}\n## 99. Sinama\n`, inventory, adrText);
+    const badGate = checkRuleInventory(contributing, `${inventory}\n| K-98 | x | §0 | CI | A999 | — |\n`, adrText);
+    const dup = checkRuleInventory(contributing, `${inventory}\n| K-01 | x | §0 | Yok | — | — |\n`, adrText);
+    if (!newSection.some((e) => e.includes('§99')) || !badGate.some((e) => e.includes('A999'))
+        || !dup.some((e) => e.includes('K-01 iki kez'))) {
+      fail('Kural envanteri denetimi kendi sınamasını geçemedi');
+    } else {
+      const errors = checkRuleInventory(contributing, inventory, adrText);
+      const sections = [...contributing.matchAll(/^#{2,3} (\d+(?:\.\d+)?)\.? /gm)].length;
+      if (errors.length) {
+        fail(`Kural envanteri: ${errors.length} sorun (#72); CONTRIBUTING değişince envanter aynı PR'da güncellenir`);
+        for (const e of errors) console.error(`    ${e}`);
+      } else {
+        console.log(`✓ Kural envanteri: CONTRIBUTING'in ${sections} bölümü envanterde; anılan kapılar ADR-0011 §6'da`);
+      }
     }
   }
 }

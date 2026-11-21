@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.7-YAK
 **Süreç:** TEC.7 — Gerçekleştirme
-**Son güncelleme:** 2026-11-20
+**Son güncelleme:** 2026-11-21
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir. Ayrıca `PA 2.1` için hedef, plan, sorumluluk ve kaynaklar (§1–§4).
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -41,7 +41,7 @@ gerçekleştirmeyle aynı PR'da yazılır, ama kanıt olarak TEC.9'a aittir.
 |---|---|---|
 | 1. Issue | Modülün SYG'leri iş paketlerine bölünür; başlık SYG aralığını taşır (ör. #74 "SYG-KMLK-001…012") | — |
 | 2. Dal | `<tür>/<issue-no>-<kısa-açıklama>` (ör. `ozellik/130-yaklasim-belgeleri`); trunk-based, kısa ömürlü | CI: dal adı ve bağlı issue (#67) |
-| 3. Commit | Conventional Commits; gövdede "neden"; `Refs: #<issue>` | Yerel `commit-msg` kancası; `pre-push` `main`'e gönderimi engeller |
+| 3. Commit | Conventional Commits; özetin sonunda `(#<issue>)`; gövdede "neden" | Yerel `commit-msg` kancası; `pre-push` `main`'e gönderimi engeller |
 | 4. Kod ve test | Kodlama kuralları §2.2; testler aynı PR'da; kodda ve testte gereksinim kimliği anılır (ör. `(SYG-KMLK-060)`) | Derleme, test, kapsam, mimari testi |
 | 5. PR | Başlık Conventional Commits; şablon doldurulur (Ne / Neden / Nasıl doğrulandı / Tamamlanma Tanımı); `Closes` veya `Refs`; milestone | CI: başlık, issue bağı, milestone, izlenebilirlik |
 | 6. Belgeler | Matris "Gerçekleştirme" ve "Doğrulama" sütunları, karar defteri, gerekiyorsa ADR aynı PR'da | CI: SYG ↔ test bağı |
@@ -96,7 +96,7 @@ Node 22, Testcontainers (PostgreSQL), Docker, yerel git kancaları (`.githooks/`
 | Bilgi | Yer | Biçim | Kim |
 |---|---|---|---|
 | Kaynak kod ve testler | `src/` | Kod yorumları Türkçe; gereksinim kimliği anılır | PR sahibi |
-| Commit geçmişi | Git, `main` | Conventional Commits, `Refs: #<issue>` | PR sahibi |
+| Commit geçmişi | Git, `main` | Conventional Commits, özetin sonunda `(#<issue>)` | PR sahibi |
 | İş paketi | GitHub issue | Şablon; `tur:`, `modul:`, `surec:` etiketleri (CONTRIBUTING §10) | Bilgi İşlem |
 | PR özeti | GitHub PR | Şablon: Ne / Neden / Nasıl doğrulandı / Tamamlanma Tanımı | PR sahibi |
 | İnceleme kaydı | PR yorumu; geçmiş onaylar `MAN.8-kalite-guvence/kayitlar/2026-10-04-pr-onay-kaydi.md` | "İnceledim ve onaylıyorum." | İnceleyen |
@@ -165,3 +165,4 @@ değiştiren bir değişiklikte gözden geçirilir.
 | 2026-10-15 | 1.3 | §4: matrisin "Gerçekleştirme" sütunu PR numarası, kod ve test bağı CI'da; §7: açık nokta 2–5 kapandı (`KR-111`, #217) | Bilgi İşlem |
 | 2026-11-15 | 1.4 | §2.1 adım 7: ekran değişikliğinde onaydan önce yerel deneme ve CI denetimi (#395; T1 denetimi TEC.7-12) | Bilgi İşlem |
 | 2026-11-20 | 1.5 | §7: Durum sütunu eklendi; durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408) | Bilgi İşlem |
+| 2026-11-21 | 1.6 | §2 ve §4: commit mesajında issue numarası özet satırında; `Refs:` dipnotu kaldırıldı (CONTRIBUTING 1.12, #72) | Bilgi İşlem |
