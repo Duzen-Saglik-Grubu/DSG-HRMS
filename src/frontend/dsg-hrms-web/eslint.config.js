@@ -47,6 +47,17 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
+          // React Router'in useSearchParams guncelleyicisi en guncel adresi degil son cizimdekini
+          // alir; art arda yazimlar birbirini ezer (#469, #373). Sarmalayici en guncelini kullanir.
+          paths: [
+            {
+              name: 'react-router',
+              importNames: ['useSearchParams'],
+              message:
+                'useSearchParams yerine @/shared/routing/useUrlSearchParams kullanin (#469): ' +
+                'kutuphanenin guncelleyicisi eski parametrelerle yazar.',
+            },
+          ],
           patterns: [
             {
               group: ['@/features/*/*', '../../features/*'],

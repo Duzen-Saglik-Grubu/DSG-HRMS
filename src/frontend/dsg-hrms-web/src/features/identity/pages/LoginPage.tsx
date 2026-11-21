@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, Box, CircularProgress, Link, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink, Navigate, useSearchParams } from 'react-router';
+import { Link as RouterLink, Navigate } from 'react-router';
+import { useUrlSearchParams } from '@/shared/routing/useUrlSearchParams';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { session, useSession } from '@/shared/auth/session';
 import type { SessionEndReason, SessionResponse } from '@/shared/auth/sessionManager';
@@ -60,7 +61,7 @@ const END_SEVERITY: Record<SessionEndReason, 'info' | 'warning'> = {
 export function LoginPage() {
   const { t } = useTranslation();
   const state = useSession();
-  const [params] = useSearchParams();
+  const [params] = useUrlSearchParams();
   const returnTo = safeReturnPath(params.get(RETURN_TO_PARAM));
   const [step, setStep] = useState<Step>({ name: 'credentials' });
   const headingRef = useRef<HTMLHeadingElement>(null);
