@@ -294,8 +294,106 @@ function strayClosingRefs(prBody, commits, isOpen = () => true) {
   return problems;
 }
 
+// --- Birlestirme kurallari (#463) ---
+// Kural denetim envanterinde (#72) yazili ama denetlenmeyen dort birlestirme kurali. Free planinda
+// ozel depoda birlestirme engellenemez (KR-055); PR denetimi onler, Dal Koruma Denetimi (B1)
+// birlestirmeden sonra kayda gecirir.
+
+// K-28: gereksinim issue'su modul kabulune kadar acik kalir; "Refs" ile baglanir (CONTRIBUTING §5.2).
+// #42 bir gereksinimdi ve bir dal commit'indeki kapatma ifadesiyle kapandi (#460). PR govdesi
+// gereksinimi kapatmak isterse de ayni sonuc dogardi.
+// issues: [{ number, closing, labels: [ad] }]
+function requirementClosingProblems(issues) {
+  return (issues || [])
+    .filter((i) => i.closing && (i.labels || []).includes('tur:gereksinim'))
+    .map((i) => `#${i.number} bir gereksinim issue'su (tur:gereksinim); kapatma ifadesiyle baglanamaz. ` +
+      'Gereksinim issue\'su "Refs" ile baglanir ve modul kabul edilene kadar acik kalir (CONTRIBUTING §5.2).');
+}
+
+// K-04: main kirmiziyken ozellik birlestirilmez (CONTRIBUTING §1.1). Kirmizi kaydi
+// main-failure-check.yml ve main-health-sweep.mjs acar. Yalnizca "feat" turu durur; duzeltme,
+// CI ve belge isleri kirmiziyi gidermek icin gerekir. Kaydi kapatan PR her turde gecer.
+const RED_MAIN_TITLES = [/^\[HATA\] main kırmızı: /, /^\[HATA\] main doğrulanmadı: /];
+
+function isRedMainIssue(issue) {
+  return RED_MAIN_TITLES.some((p) => p.test(issue.title || ''));
+}
+
+// openIssues: [{ number, title }]; closing: PR'in kapattigi issue numaralari.
+function redMainProblems(prTitle, openIssues, closing = []) {
+  if (!/^feat(\(|!|:)/.test(prTitle || '')) return [];
+  const red = (openIssues || []).filter(isRedMainIssue);
+  if (red.length === 0 || red.some((i) => closing.includes(i.number))) return [];
+  return [`main kirmizi (${red.map((i) => `#${i.number}`).join(', ')}); ozellik PR'i birlestirilmez. ` +
+    'Once kirmiziyi gideren duzeltme birlesir; kayit kapaninca bu denetim yeniden calistirilir (CONTRIBUTING §1.1).'];
+}
+
+// K-33: tum kalite kapilari gecmeden birlestirilmez (CONTRIBUTING §5, §11). B1, birlesen PR'in
+// son commit'indeki denetim calismalarini okur. Ayni ad icin birden cok calisma olur (PR denetimi
+// her etiket, milestone ve govde degisikliginde yeniden calisir); en son baslayan (en buyuk id)
+// gecerlidir. PR izlenebilirlik denetimi her PR'da calisir; hic yoksa birlestirme denetimsizdir.
+const TRACEABILITY_CHECK = 'Baslik, dal adi, milestone ve issue baglantisi';
+const PASSING = ['success', 'skipped', 'neutral'];
+
+// checkRuns: [{ id, name, status, conclusion }]. Sorunlu denetimlerin listesini dondurur.
+function failedChecks(checkRuns) {
+  const latest = new Map();
+  for (const run of checkRuns || []) {
+    const prev = latest.get(run.name);
+    if (!prev || run.id > prev.id) latest.set(run.name, run);
+  }
+  const problems = [];
+  if (!latest.has(TRACEABILITY_CHECK)) problems.push(`"${TRACEABILITY_CHECK}" hic calismamis`);
+  for (const run of [...latest.values()].sort((a, b) => a.name.localeCompare(b.name))) {
+    if (run.status !== 'completed') problems.push(`"${run.name}" bitmemis (${run.status})`);
+    else if (!PASSING.includes(run.conclusion)) problems.push(`"${run.name}" ${run.conclusion}`);
+  }
+  return problems;
+}
+
+// K-48: main gecmisi zorla gonderimle degistirilmez (CONTRIBUTING §11). Gonderim olayinin
+// "forced" alani; kaydin basligi ve govdesi. Olay degilse null.
+function forcedPushIssue(payload) {
+  if (!payload || payload.forced !== true) return null;
+  const before = (payload.before || '').slice(0, 7);
+  const after = (payload.after || '').slice(0, 7);
+  return {
+    title: `[DÜZELTİCİ] main'e zorla gönderim yapıldı (${before} → ${after})`,
+    body: [
+      '## Tespit edilen uygunsuzluk',
+      '',
+      '`main` dalına zorla gönderim (force-push) yapıldı; geçmiş yeniden yazıldı. Bu, `CONTRIBUTING.md` §11 kuralına aykırıdır (#463).',
+      '',
+      '| Alan | Değer |',
+      '|---|---|',
+      `| Önceki uç | ${payload.before || '—'} |`,
+      `| Yeni uç | ${payload.after || '—'} |`,
+      `| Gönderen | ${(payload.pusher && payload.pusher.name) || '—'} |`,
+      '',
+      '## Etkisi',
+      '',
+      '`main`\'den silinen commit\'ler, etiketlerin ve UAT kurulumlarının dayandığı geçmişi bozabilir. Birleşmiş PR\'ların squash commit\'leri kaybolmuş olabilir.',
+      '',
+      '## Yapılması gerekenler',
+      '',
+      '- [ ] Önceki uçtan bu yana silinen commit\'ler listelendi (`git log <yeni>..<önceki>`)',
+      '- [ ] Kaybolan değişiklik varsa PR ile geri getirildi',
+      '- [ ] Etiketlerin ve UAT\'deki sürümün commit\'i hâlâ `main` geçmişinde',
+      '- [ ] Neden yapıldığı yazıldı',
+      '',
+      '> Sunucu tarafı dal koruma Free planında özel depoda kullanılamadığı için bu kontrol **tespit edicidir** (`R-16`).',
+    ].join('\n'),
+  };
+}
+
 module.exports = {
   SIZE_LIMIT,
+  TRACEABILITY_CHECK,
+  requirementClosingProblems,
+  isRedMainIssue,
+  redMainProblems,
+  failedChecks,
+  forcedPushIssue,
   closingRefs,
   strayClosingRefs,
   missingMandatoryDod,

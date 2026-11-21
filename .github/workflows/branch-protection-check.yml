@@ -18,6 +18,7 @@ permissions:
   contents: read
   issues: write
   pull-requests: read
+  checks: read
 
 jobs:
   audit:
@@ -36,6 +37,23 @@ jobs:
           retries: 3
           script: |
             const sha = context.sha;
+            const rules = require(process.env.GITHUB_WORKSPACE + '/.github/scripts/pr-rules.cjs');
+
+            // Zorla gonderim (#463, CONTRIBUTING §11). Gecmis yeniden yazildiysa yeni ucun bir PR'la
+            // gelmis olmasi yetmez: silinen commit'ler hicbir yerde gorunmez. Kayit acilir ve
+            // denetim olagan akisla surer.
+            const forced = rules.forcedPushIssue(context.payload);
+            if (forced) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: forced.title,
+                body: forced.body,
+                labels: ['tur:duzeltici-faaliyet', 'surec:MAN.5', 'oncelik:yuksek'],
+              });
+              core.setOutput('issue_opened', 'true');
+              core.setFailed('main\'e zorla gonderim yapildi. Duzeltici faaliyet issue\'su acildi.');
+            }
 
             // Commit-PR iliskisi birlestirmeden hemen sonra API'de gecikmeli gorunebilir.
             // 20.10.2026'da denetim birlestirmeden 3 sn sonra basladi, #249'u bulamadi ve
@@ -81,7 +99,6 @@ jobs:
                 // Buyuk PR'da inceleme notu (#390, KR-140). Boyut gerekcesi gereken PR'in onayi,
                 // neyin incelendigini "Incelenen:" satiriyla yazar. T1'de 1.500 satiri asan 7 PR'in
                 // hicbirinde yoktu; kural yaziliydi, denetlenmiyordu.
-                const rules = require(process.env.GITHUB_WORKSPACE + '/.github/scripts/pr-rules.cjs');
                 const files = await github.paginate(github.rest.pulls.listFiles, {
                   owner: context.repo.owner,
                   repo: context.repo.repo,
@@ -173,6 +190,76 @@ jobs:
                     labels: ['tur:duzeltici-faaliyet', 'surec:TEC.2', 'oncelik:yuksek'],
                   });
                   failures.push(`#${pr.number} değişiklik talebi #${number} için ${missing.join(', ')} onayı olmadan birleştirildi.`);
+                }
+
+                // Kalite kapilari gecmeden birlestirme (#463, CONTRIBUTING §5, §11). Free planinda
+                // kirmizi PR birlestirilebilir (KR-055). PR'in son commit'indeki denetimlerin en son
+                // calismasi okunur; basarisiz, bitmemis veya hic calismamis PR denetimi kayda gecer.
+                const checkRuns = await github.paginate(github.rest.checks.listForRef, {
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  ref: pr.head.sha,
+                  per_page: 100,
+                });
+                const failedChecks = rules.failedChecks(checkRuns);
+                if (failedChecks.length === 0) {
+                  core.info(`UYGUN: #${pr.number} son commit'inde ${checkRuns.length} denetim calismasi; hepsi gecti.`);
+                } else {
+                  await github.rest.issues.create({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    title: `[DÜZELTİCİ] #${pr.number} kalite kapıları geçmeden birleştirildi`,
+                    body: [
+                      '## Tespit edilen uygunsuzluk',
+                      '',
+                      `#${pr.number} birleştirildiğinde son commit'inin (${pr.head.sha.substring(0, 7)}) denetimleri geçmemişti (CONTRIBUTING §5, §11; #463).`,
+                      '',
+                      ...failedChecks.map(f => `- ${f}`),
+                      '',
+                      '## Yapılması gerekenler',
+                      '',
+                      '- [ ] Başarısız denetimin `main`\'de de geçip geçmediği kontrol edildi',
+                      '- [ ] Gerekliyse düzeltme PR ile yapıldı',
+                      '- [ ] Neden beklenmeden birleştirildiği yazıldı',
+                    ].join('\n'),
+                    labels: ['tur:duzeltici-faaliyet', 'surec:MAN.8', 'oncelik:yuksek'],
+                  });
+                  failures.push(`#${pr.number} kalite kapilari gecmeden birlestirildi (${failedChecks.join('; ')}).`);
+                }
+
+                // main kirmiziyken ozellik birlestirme (#463, CONTRIBUTING §1.1). PR denetimi acilista
+                // ve her gonderimde bakar; main PR acildiktan sonra kirmiziya donebilir. Burada
+                // birlestirme anindan once acilmis ve hala acik kirmizi kayitlar sayilir.
+                const openBugs = await github.paginate(github.rest.issues.listForRepo, {
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  state: 'open',
+                  labels: 'tur:hata',
+                  per_page: 100,
+                });
+                const redBefore = openBugs.filter(i => !i.pull_request && new Date(i.created_at) <= mergedAt);
+                const closing = cr.closingIssueNumbers(pr.body);
+                const red = rules.redMainProblems(pr.title, redBefore, closing);
+                if (red.length > 0) {
+                  await github.rest.issues.create({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    title: `[DÜZELTİCİ] #${pr.number} main kırmızıyken birleştirildi`,
+                    body: [
+                      '## Tespit edilen uygunsuzluk',
+                      '',
+                      `#${pr.number} bir özellik PR'ı ve \`main\` kırmızıyken birleştirildi (CONTRIBUTING §1.1; #463).`,
+                      '',
+                      ...redBefore.filter(i => rules.isRedMainIssue(i)).map(i => `- #${i.number} ${i.title}`),
+                      '',
+                      '## Yapılması gerekenler',
+                      '',
+                      '- [ ] Kırmızının bu birleştirmeyle büyüyüp büyümediği kontrol edildi',
+                      '- [ ] Neden beklenmeden birleştirildiği yazıldı',
+                    ].join('\n'),
+                    labels: ['tur:duzeltici-faaliyet', 'surec:MAN.8', 'oncelik:orta'],
+                  });
+                  failures.push(`#${pr.number} main kirmiziyken birlestirildi.`);
                 }
 
                 if (failures.length > 0) {
