@@ -130,6 +130,12 @@ public static class MaskRules
         };
 
     /// <summary>
+    /// Ad benzerligiyle maskelenen alan adlari. Gunluk sablonu denetimi ayni listeyi kullanir
+    /// (<c>LogTemplatePersonalDataTests</c>, #464); liste tek yerde tutulur.
+    /// </summary>
+    public static IReadOnlyCollection<string> SensitiveNames => ByName.Keys;
+
+    /// <summary>
     /// Bir uye icin karar uretir: once oznitelikler, sonra ad benzerligi.
     /// </summary>
     public static MaskDecision For(MemberInfo member)

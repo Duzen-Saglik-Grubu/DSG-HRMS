@@ -101,7 +101,7 @@ sayıyordu).
 |---|---|---|---|
 | A1 | Derleme ve statik analiz | Uyarı yok (`TreatWarningsAsErrors`, .NET analiz kuralları); NuGet güvenlik denetimi derlemede | `ci.yml` · `build-and-test` |
 | A2 | Biçim (backend) | `dotnet format` temiz | `ci.yml` · `build-and-test` |
-| A3 | Backend testleri | Birim, entegrasyon ve mimari testlerinin tamamı geçer. Mimari testi şunları denetler: katman ve modül sınırları (ADR-0002, ADR-0016); uç nokta yetkisi; veri sınıflandırması; **geri yön kapsamı**, yani her parametre, izin ve uç noktanın onaylı bir SYG'ye dayanması (`ParameterCatalogScopeTests`, `RequirementBackwardScopeTests`; #211, #395); 1–3 karakterlik `ShouldNotContain` iddialarının gerekçesi (`ShortSubstringAssertionTests`, #404) | `ci.yml` · `build-and-test` |
+| A3 | Backend testleri | Birim, entegrasyon ve mimari testlerinin tamamı geçer. Mimari testi şunları denetler: katman ve modül sınırları (ADR-0002, ADR-0016); uç nokta yetkisi; veri sınıflandırması; **geri yön kapsamı**, yani her parametre, izin ve uç noktanın onaylı bir SYG'ye dayanması (`ParameterCatalogScopeTests`, `RequirementBackwardScopeTests`; #211, #395); 1–3 karakterlik `ShouldNotContain` iddialarının gerekçesi (`ShortSubstringAssertionTests`, #404); günlük şablonunda hassas adlı yer tutucuya maskelenmemiş değer verilmemesi (`LogTemplatePersonalDataTests`, #464) | `ci.yml` · `build-and-test` |
 | A4 | Kapsam eşiği (backend) | Genel %75, Domain %90 (`coverage-check.sh`) | `ci.yml` · `build-and-test` |
 | A5 | Ön yüz bağımlılık güvenliği | `npm-audit-gate.mjs --audit-level=moderate`: orta ve üstü açık yok (`KR-143`, #393; 14.11.2026'ya kadar yüksek ve üstü). Tek istisna `.github/npm-audit-exceptions.json`'daki süreli kayıttır: yamasız, kritik olmayan, üretimde bulunmayan açık için en çok 31 gün; süresi geçen veya bayat istisna da kapıyı düşürür (`KR-149`, #434) | `ci.yml` · `frontend` |
 | A6 | Biçim (ön yüz) | Prettier temiz | `ci.yml` · `frontend` |
@@ -252,3 +252,4 @@ dönmek ise kalite kaybı demektir.
 | 2026-11-20 | 0.19 | §6: A36 amaçlanmayan kapatma ifadesi (bir dal commit'indeki kod örneği squash ile `main`'e girdi ve gereksinim #42'yi kapattı; #460) | Bilgi İşlem |
 | 2026-11-21 | 0.20 | §6: A21 (9) kural denetim envanteri CONTRIBUTING'i kapsar (#72) | Bilgi İşlem |
 | 2026-11-21 | 0.21 | §6: A37 gereksinim kapatma ve kırmızı `main`; B1 kalite kapıları geçmeden birleştirme, kırmızı `main`'e özellik ve zorla gönderim (kural envanteri K-04, K-28, K-33, K-48; #463) | Bilgi İşlem |
+| 2026-11-21 | 0.22 | §6 A3: günlük şablonunda ham kişisel veri yer tutucusu (kural envanteri K-15; #464) | Bilgi İşlem |
