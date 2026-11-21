@@ -3,7 +3,7 @@
 **Belge kimliği:** MAN.8-KDE
 **Süreç:** MAN.8 — Kalite Güvencesi
 **Son güncelleme:** 2026-11-21
-**Kapsam:** `CONTRIBUTING.md` 1.12'deki her kural
+**Kapsam:** `CONTRIBUTING.md` 1.13'deki her kural
 **Karşıladığı öznitelik maddeleri:** `MAN.8.BP5` (problemlerin eğilimi ve önlenmesi); `PA 2.2 (c)` (bilginin kontrolü)
 
 > **Bu belge neyi cevaplar?** CONTRIBUTING'deki her kural için: **bu kural otomatik
@@ -22,7 +22,7 @@
 
 | Tür | Anlamı | Atlatılabilir mi? |
 |---|---|---|
-| **CI** | PR denetimi düşer; ADR-0011 §6 A satırı | Free planında özel depoda birleştirme engellenemez (`KR-055`); kırmızı PR'ın birleştirilmesi #463 ile tespit edilecek |
+| **CI** | PR denetimi düşer; ADR-0011 §6 A satırı | Free planında özel depoda birleştirme engellenemez (`KR-055`); kırmızı PR'ın birleştirilmesi B1'de kayda geçer (K-33) |
 | **CI (tespit)** | `main`'de veya zamanlanmış çalışır, kayıt açar; ADR-0011 §6 B satırı | Hayır; sonradan kayda geçer |
 | **Ayar** | GitHub depo ayarı | Yalnızca depo yöneticisi değiştirebilir |
 | **Kanca** | Yerel `commit-msg` / `pre-push` (CONTRIBUTING §0) | Evet; kurulmamış olabilir. Sonuçları CI'da yakalanır |
@@ -42,7 +42,7 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 | K-01 | Git kancaları kurulur | §0 | Yok | — | İncelemeye bırak: yerel kurulum sunucudan görülemez. Kancasız çalışmanın sonuçları CI'da yakalanır (K-02 için B1, K-22 için A22) |
 | K-02 | `main`'e doğrudan yazılmaz; her değişiklik PR ile gelir | §1, §11 | Kanca, CI (tespit) | `pre-push`; B1 | — |
 | K-03 | `main` kırmızıysa veya doğrulanmadıysa kayıt açılır | §1.1 | CI (tespit) | B2, B3 | — |
-| K-04 | `main` kırmızıyken özellik birleştirilmez | §1.1 | Yok | — | Otomatikleştir: #463 |
+| K-04 | `main` kırmızıyken özellik birleştirilmez | §1.1 | CI, CI (tespit) | A37; B1 (#463) | — |
 | K-05 | `main` düzeltmesi ayrı PR'dır; neden, etki ve önlem issue'ya yazılır | §1.1 | İnceleme | Düzeltici faaliyet şablonu alanları | İncelemeye bırak: içerik yargısıdır; şablonun zorunlu alanları yapıyı sağlar |
 | K-06 | Her değişiklik bir issue'ya bağlıdır; issue'suz PR olmaz | §2, §11 | CI | A24, A25 | — |
 | K-07 | Birleştirme yalnızca squash ile yapılır | §2, §5 | Ayar | 21.11.2026'dan beri birleştirme commit'i ve rebase kapalı | — |
@@ -66,12 +66,12 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 | K-25 | Kırıcı değişiklikte `!` kullanılır | §4 | İnceleme | — | İncelemeye bırak: kırıcılık yargısıdır; API değişikliği A18'de görünür |
 | K-26 | PR başlığı Conventional Commits, issue biçimi değil | §5, §5.1 | CI | A22 | — |
 | K-27 | PR şablonu doldurulur | §5 | CI | A32 | — |
-| K-28 | Görev ve hata issue'su kapatma ifadesiyle, gereksinim issue'su `Refs` ile bağlanır | §5, §5.2 | CI (kısmen) | A24 bağlantının varlığı | Otomatikleştir: gereksinim issue'sunu kapatan PR düşer, #463 |
+| K-28 | Görev ve hata issue'su kapatma ifadesiyle, gereksinim issue'su `Refs` ile bağlanır | §5, §5.2 | CI | A24 bağlantının varlığı; A37 gereksinim kapatılamaz (#463) | — |
 | K-29 | PR'ın ve bağlı issue'nun milestone'u | §5, §5.2 | CI | A23 | — |
 | K-30 | Değişiklik talebinde paydaş onayı birleştirmeden önce kayıtlı | §5 | CI, CI (tespit) | A26, B1 | — |
 | K-31 | PR'da `tur:` ve `surec:`; kapatılan issue'da `tur:` | §5 | CI | A27 | — |
 | K-32 | 1.500 satırı aşan PR'da boyut gerekçesi; onayda "İncelenen:" | §5 | CI, CI (tespit) | A29, B1 | — |
-| K-33 | Tüm kalite kapıları geçmeden birleştirilmez | §5, §11 | Yok | — | Otomatikleştir (tespit): #463 |
+| K-33 | Tüm kalite kapıları geçmeden birleştirilmez | §5, §11 | CI (tespit) | B1 (#463) | — Önleyici değil: Free planında birleştirme engellenemez (`KR-055`) |
 | K-34 | Birleştirmeden önce onay yorumu; yalnızca inceleyen yazar (`KR-096`) | §5 | CI (tespit) | B1 | — |
 | K-35 | Kapatma ifadesi yalnızca "Bağlantılı issue" bölümünde; commit mesajında yalnızca kapatılan issue için | §5.2 | CI | A36 | — |
 | K-36 | Taslak PR birleştirilemez | §5.3 | Platform | GitHub | — |
@@ -86,7 +86,7 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 | K-45 | Yeni mimari karar ADR şablonuyla yazılır | §8 | CI (kısmen) | A21 (3) ADR dizini | İncelemeye bırak: kararın ADR gerektirip gerektirmediği yargıdır (DoD maddesi) |
 | K-46 | Semantic Versioning; açıklamalı etiket; CHANGELOG eşleşir; UAT etiketten kurulur | §9 | Elle (kısmen betik) | Sürüm kontrol listesi §A; kurulum betiği çalışan imajın commit'ini etiketle karşılaştırır | İncelemeye bırak: yılda birkaç sürüm; kontrol listesi her adımın kaydını üretir |
 | K-47 | Issue'larda `tur:`, `surec:` (ve `oncelik:`) etiketleri; `surec:` boş bırakılmaz | §10 | CI (kısmen) | B4 yalnızca `[HATA]` | Otomatikleştir: bütün issue'lar #465. 15.10.2026'dan sonra açılan 114 issue'nun hepsinde `surec:` ve milestone var; tutan alışkanlıktır |
-| K-48 | `main` geçmişi zorla gönderimle değiştirilmez | §11 | Yok | — | Otomatikleştir (tespit): #463 |
+| K-48 | `main` geçmişi zorla gönderimle değiştirilmez | §11 | CI (tespit) | B1 (#463) | — |
 | K-49 | Testsiz yeni yetenek olmaz | §11 | CI (kısmen) | Kapsam eşikleri A4, A10 | İncelemeye bırak: eşik genel kapsamı tutar, tek yeteneğin testini değil; DoD "birim testleri" maddesi |
 | K-50 | Bu envanter CONTRIBUTING'in her bölümünü kapsar; atıf yapılan kapılar ADR-0011 §6'da vardır | §12 | CI | A21 (9) | — |
 
@@ -96,15 +96,15 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 
 | Denetim | Kural |
 |---|---|
-| Tam otomatik (CI, CI tespit, Ayar, Kanca ve CI, Test, Platform) | 24 |
-| Kısmen otomatik; kalan kısmı için karar yazılı | 11 |
-| Otomatik denetimi yok | 15 |
-| — bunlardan otomatikleştirilecek (K-04, K-12, K-23, K-33, K-44, K-48) | 6 |
+| Tam otomatik (CI, CI tespit, Ayar, Kanca ve CI, Test, Platform) | 28 |
+| Kısmen otomatik; kalan kısmı için karar yazılı | 10 |
+| Otomatik denetimi yok | 12 |
+| — bunlardan otomatikleştirilecek (K-12, K-23, K-44) | 3 |
 | — bunlardan gerekçeyle incelemede (K-01, K-05, K-10, K-13, K-14, K-21, K-24, K-25, K-38) | 9 |
 | **Toplam** | **50** |
 
 **Kararlar:**
-- **Otomatikleştir:** 10 kural, 3 issue. #463 birleştirme kuralları (K-04, K-28, K-33, K-48). #464 günlükte kişisel veri (K-15). #465 küçük denetimler (K-12, K-23, K-40, K-44, K-47).
+- **Otomatikleştir:** 10 kural, 3 issue. #463 birleştirme kuralları (K-04, K-28, K-33, K-48; 21.11.2026'da tamamlandı). #464 günlükte kişisel veri (K-15). #465 küçük denetimler (K-12, K-23, K-40, K-44, K-47).
 - **Ayarla zorlandı (21.11.2026):** K-07 yalnızca squash, K-08 dal silme, K-22 squash konu satırı PR başlığından.
 - **Kural değişti:** K-24 commit gövdesinde `Refs:` dipnotu artık zorunlu değil.
 - **İncelemeye bırakılan** kuralların ortak gerekçesi: içerik veya dil yargısı. Biçimi değil anlamı ilgilendiriyorlar.
@@ -125,3 +125,4 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-11-21 | 1.0 | İlk oluşturma: CONTRIBUTING 1.12'deki 50 kural; on kural için üç issue (#463, #464, #465); üç depo ayarı (#72) | Bilgi İşlem |
+| 2026-11-21 | 1.1 | K-04, K-28, K-33, K-48 denetimde (A37, B1; #463); özet sayılar | Bilgi İşlem |

@@ -53,7 +53,7 @@ Kayıt tutan işin kendisi de çalışmayabilir (05.10.2026, #208). Bu yüzden `
 6 saatte bir son `main` commit'inin doğrulandığını ve kayıt kontrolünün çalıştığını sınar;
 sorun bulursa `[HATA] main doğrulanmadı: …` veya `[HATA] Denetim çalışmadı: …` issue'su açar.
 
-- `main` kırmızıyken yeni özellik **birleştirilmez**.
+- `main` kırmızıyken yeni özellik **birleştirilmez**. PR denetimi, açık kırmızı kayıt varken `feat` PR'ını düşürür; kırmızıyken birleştirilen özellik Dal Koruma Denetiminde kayda geçer (#463).
 - Düzeltme ayrı bir PR ile yapılır ve issue'yu kapatır; ilgisiz bir özellik PR'ının içine konmaz.
 - Neden, etki ve tekrarı önleyen önlem issue'ya yazılır.
 
@@ -339,7 +339,7 @@ Kod hicbir log kaydina yazilmiyor (ADR-0009 §4).
 | Değişiklik talebi | Onaylı bir gereksinimi değiştiren PR, `tur:degisiklik-talebi` issue'sunda **tarihli paydaş onayı** (`Paydaş onayı: GG.AA.YYYY — <rol> — <kanal>`) kayda geçmeden birleştirilemez; CI denetler. Yordam: TEC.2 YAKLAŞIM §4.1 (#210) |
 | Etiket | **Zorunlu** — PR'da en az bir `tur:` ve bir `surec:` etiketi; kapatılan issue'da `tur:` etiketi. CI denetler (#216) |
 | Boyut | Hedef **< 400 satır** değişiklik; büyükse bölünür. Üretilen dosyalar (OpenAPI belgesi, üretilen tipler, migration tasarım dosyaları, `package-lock.json`) hariç **1.500 satırı aşan** PR, gövdede kendi satırında bir paragrafla (`**Boyut gerekçesi:** <neden bölünmedi>`, en az 20 karakter) neden bölünmediğini yazar; CI denetler (#216). Tamamlanma tanımındaki satır gerekçe sayılmaz: eski denetim bu satırla her zaman geçiyordu (#390) |
-| CI | Tüm kalite kapıları geçmeli (tanım ve liste: ADR-0011 §6) |
+| CI | Tüm kalite kapıları geçmeli (tanım ve liste: ADR-0011 §6). Free planında birleştirme engellenemez; kapılar geçmeden birleştirilen PR Dal Koruma Denetiminde kayda geçer (#463) |
 | İnceleme | En az **1 onay**. Tek kişilik düzende onay, **birleştirmeden önce** PR'a "İnceledim ve onaylıyorum." yorumu olarak yazılır; CI bunu `main`'de denetler (`KR-096`). Onay yorumunu yalnızca inceleyen yazar. Boyut gerekçesi gereken büyük PR'larda onay yorumuna neyin incelendiği ayrı bir satırla eklenir: `İncelenen: <ne satır satır, ne örneklemeyle>` (ör. "İncelenen: backend ve testler satır satır; üretilen tipler örneklemeyle"). CI bunu da `main`'de denetler; satır yoksa düzeltici faaliyet açılır (`KR-140`, #390) |
 | Birleştirme | **Squash merge** — `main` geçmişi okunabilir kalır. Depo ayarı yalnızca buna izin verir; squash commit'inin konu satırı PR başlığından, gövdesi dal commit'lerinin mesajlarından üretilir (21.11.2026, #72) |
 | Dal | Birleştirme sonrası **silinir**; depo ayarı dalı otomatik siler (21.11.2026, #72) |
@@ -375,7 +375,7 @@ Başlık biçimi **CI tarafından denetlenir**
 | Anahtar kelime | Etkisi | Ne zaman |
 |---|---|---|
 | `Closes #42` | Issue **kapanır**, resmî bağlantı (*Linked pull requests*) oluşur | Görev ve hata issue'ları |
-| `Refs #42` | Yalnızca metinsel bağ; issue **açık kalır** | Gereksinim issue'ları — modül kabul edilene kadar açık kalmalıdır |
+| `Refs #42` | Yalnızca metinsel bağ; issue **açık kalır** | Gereksinim issue'ları — modül kabul edilene kadar açık kalmalıdır. Gereksinim issue'sunu kapatan PR CI'da düşer (#463) |
 
 > **Dikkat:** `Refs` kullanıldığında issue kapanmaz **ve** pano otomasyonu onu
 > "Done"a taşımaz. Görev issue'sunda yanlışlıkla `Refs` yazılırsa issue "Review"da
@@ -523,7 +523,7 @@ kayıt PR'ı, kabul ve modül kapanışı) tek bir kontrol listesindedir:
 - ❌ Issue'suz PR
 - ❌ CI kapılarını atlayarak birleştirme
 - ❌ Sır, parola veya bağlantı dizesini depoya yazma
-- ❌ `--force` ile `main` geçmişini değiştirme
+- ❌ `--force` ile `main` geçmişini değiştirme (Dal Koruma Denetimi kayda geçirir, #463)
 - ❌ Testsiz yeni yetenek
 - ❌ Gerçek kişisel veriyi test verisi olarak kullanma
 - ❌ Kişisel veri içeren dosyayı (Excel, döküm) depoya ekleme
@@ -571,3 +571,4 @@ Envanter, bir sonraki tekrarı beklemeden açıkları gösterir (#72).
 | 2026-11-18 | 1.10 | §5: bağlı issue'nun milestone'u CI'da; otomatik açılan kayıtlar dahil (#438) | Bilgi İşlem |
 | 2026-11-20 | 1.11 | §5.2: kapatma ifadesi yalnızca "Bağlantılı issue" bölümünde; commit mesajlarında yalnızca PR'ın kapattığı issue için; CI'da (#460) | Bilgi İşlem |
 | 2026-11-21 | 1.12 | §2, §5: yalnızca squash birleştirme, otomatik dal silme ve squash konu satırının PR başlığından alınması depo ayarıyla zorlanıyor; §4: issue numarası özet satırında, `Refs:` dipnotu kaldırıldı; §12: kural denetim envanteri (#72) | Bilgi İşlem |
+| 2026-11-21 | 1.13 | §1.1, §5, §5.2, §11: kırmızı `main`'e özellik, gereksinim kapatma, kapılar geçmeden birleştirme ve zorla gönderim denetimde (#463) | Bilgi İşlem |

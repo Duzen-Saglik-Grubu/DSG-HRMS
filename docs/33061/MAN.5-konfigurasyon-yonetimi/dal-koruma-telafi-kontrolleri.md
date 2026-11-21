@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.5-DK
 **Süreç:** MAN.5 — Konfigürasyon Yönetimi
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-11-21
 **İlgili risk:** `R-16`
 **İlgili kararlar:** `KR-054`, `KR-055`
 
@@ -106,7 +106,8 @@ denetler:
 - `CODEOWNERS` tanımlıdır (koruma olmadan **tavsiye niteliğindedir**).
 - Her PR, Tamamlanma Tanımı kontrol listesini doldurur.
 - CI kalite kapıları PR üzerinde çalışır — **ancak birleştirme için zorunlu
-  kılınamaz**.
+  kılınamaz**. Kapılar geçmeden yapılan birleştirme §3.6'daki denetimle kayda geçer.
+- Depo ayarı yalnızca squash birleştirmeye izin verir ve dalı birleştirmede siler (21.11.2026, #72).
 
 ### 3.5 Tespit edici — inceleme onayı (`KR-096`, #128)
 
@@ -115,6 +116,13 @@ PR'ı açan ve birleştiren aynı hesap olduğu için GitHub "Approve" kaydı ol
 - **Denetim:** `branch-protection-check.yml`, `main`'e gelen her commit'te birleştirilen PR'da birleştirmeden önce yazılmış bir onay yorumu arar. Bulamazsa `[DÜZELTİCİ]` issue'su açar.
 - **Geçmiş:** 04.10.2026'ya kadarki onaylar `MAN.8-kalite-guvence/kayitlar/2026-10-04-pr-onay-kaydi.md`'de kayıtlıdır.
 - **Büyük PR (`KR-140`, #390):** Üretilen dosyalar hariç 1.500 satırı aşan PR'da aynı denetim, inceleyenin birleştirmeden önce yazdığı bir `İncelenen:` satırını da arar; yoksa `[DÜZELTİCİ]` issue'su açar. 13.10–13.11.2026 arasındaki dokuz büyük PR'ın hiçbirinde bu satır yoktu (`MAN.8-kalite-guvence/kayitlar/2026-11-14-t1-buyuk-pr-kaydi.md`).
+
+### 3.6 Tespit edici — birleştirme anı kuralları (#463)
+
+Aynı denetim (`branch-protection-check.yml`), birleşen PR için üç şeye daha bakar; her biri `[DÜZELTİCİ]` issue'su açar:
+- **Kalite kapıları:** PR'ın son commit'indeki denetimlerin en son çalışması başarılı bitmiş olmalı; PR izlenebilirlik denetimi hiç çalışmamışsa da kayıt açılır (CONTRIBUTING §5, §11).
+- **`main` kırmızıyken özellik:** Birleştirmeden önce açılmış ve hâlâ açık bir `[HATA] main kırmızı` veya `main doğrulanmadı` kaydı varken `feat` PR'ı birleştirildiyse (CONTRIBUTING §1.1). PR denetimi de aynı kuralı PR açıkken uygular.
+- **Zorla gönderim:** `main`'e gönderim olayı `forced` ise; silinen commit'lerin listelenmesi ve etiketlerin hâlâ geçmişte olduğunun doğrulanması istenir (CONTRIBUTING §11).
 
 ---
 
@@ -213,3 +221,4 @@ denetimde sorulduğunda bu belge gösterilecektir.
 | 2026-10-04 | 0.4 | §3.3: yeniden deneme ve "denetim yapılamadı" kaydı (#129) | Bilgi İşlem |
 | 2026-10-14 | 0.5 | §6 iş 3: ilk örnekleme (13.10.2026 konfigürasyon denetimi D-19); başlıktaki "Son güncelleme" 09.09'da kalmıştı, geçmişle eşitlendi (#214) | Bilgi İşlem |
 | 2026-11-14 | 0.6 | §3.5: büyük PR'da `İncelenen:` satırı denetimi (`KR-140`, #390) | Bilgi İşlem |
+| 2026-11-21 | 0.7 | §3.4: depo ayarları; §3.6: kalite kapıları geçmeden, `main` kırmızıyken ve zorla gönderimle birleştirmenin tespiti (#463) | Bilgi İşlem |

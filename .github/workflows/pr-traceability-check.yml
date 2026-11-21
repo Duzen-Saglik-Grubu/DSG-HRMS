@@ -264,12 +264,35 @@ jobs:
                 repo: context.repo.repo,
                 issue_number: link.number,
               });
-              linked.push({ ...link, milestone: issue.milestone ? issue.milestone.title : null });
+              linked.push({
+                ...link,
+                milestone: issue.milestone ? issue.milestone.title : null,
+                labels: issue.labels.map(l => l.name || l),
+              });
             }
             for (const problem of prRules.issueMilestoneProblems(pr.milestone ? pr.milestone.title : null, linked)) {
               problems.push(problem +
                 '\n    Issue\'ya milestone atandiktan sonra bu denetim yeniden calistirilir (issue degisikligi PR denetimini tetiklemez).' +
                 '\n    Ayrinti: CONTRIBUTING.md §5.2, WBS §5.2');
+            }
+
+            // --- 7e. Gereksinim issue'su kapatilmaz; main kirmiziyken ozellik birlestirilmez (#463) ---
+            //
+            // #42 bir gereksinimdi ve yanlislikla kapandi (#460). main kirmiziyken ozellik birlestirme
+            // kurali (CONTRIBUTING §1.1) yaziliydi, denetlenmiyordu (kural envanteri K-04, K-28).
+            for (const problem of prRules.requirementClosingProblems(linked)) {
+              problems.push(problem);
+            }
+            const openBugs = await github.paginate(github.rest.issues.listForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'tur:hata',
+              per_page: 100,
+            });
+            for (const problem of prRules.redMainProblems(
+              pr.title, openBugs.filter(i => !i.pull_request), linked.filter(l => l.closing).map(l => l.number))) {
+              problems.push(problem);
             }
 
             // --- 7d. Amaclanmayan kapatma ifadesi (#460) ---

@@ -9,8 +9,10 @@ const {
   missingMandatoryDod, reviewableLines, needsSizeJustification, hasSizeJustification,
   templateProblems, hasReviewNote, needsReviewNote, localTrialMissing,
   linkedIssues, issueMilestoneProblems, closingRefs, strayClosingRefs,
+  requirementClosingProblems, redMainProblems, failedChecks, forcedPushIssue, TRACEABILITY_CHECK,
 } = require('./pr-rules.cjs');
 const workflowText = readFileSync('.github/workflows/pr-traceability-check.yml', 'utf8');
+const protectionText = readFileSync('.github/workflows/branch-protection-check.yml', 'utf8');
 const template = readFileSync('.github/PULL_REQUEST_TEMPLATE.md', 'utf8').replace(/\r\n/g, '\n');
 
 let failures = 0;
@@ -228,6 +230,52 @@ check('Iki nokta, depo onekli ve adresli bicimler de bulunur',
   closingRefs('Fixes: #5, resolves o/r#6, closes https://github.com/o/r/issues/7').map((r) => r.number), [5, 6, 7]);
 check('Is akisi kurali bu modulden calistiriyor (#460)',
   workflowText.includes('prRules.strayClosingRefs(') && workflowText.includes('pulls.listCommits'), true);
+
+console.log('Birlestirme kurallari (#463):');
+check('NEGATIF: gereksinim issue\'su kapatiliyor (#42 turu): duser',
+  requirementClosingProblems([{ number: 42, closing: true, labels: ['tur:gereksinim', 'modul:altyapi'] }]).length, 1);
+check('Gereksinim issue\'su Refs ile: gecer',
+  requirementClosingProblems([{ number: 42, closing: false, labels: ['tur:gereksinim'] }]), []);
+check('Gorev issue\'su kapatiliyor: gecer',
+  requirementClosingProblems([{ number: 463, closing: true, labels: ['tur:gelistirme'] }]), []);
+const RED = { number: 500, title: '[HATA] main kırmızı: CI' };
+const UNVERIFIED = { number: 501, title: '[HATA] main doğrulanmadı: CI' };
+const BUG = { number: 502, title: '[HATA] Liste suzgeci bos donuyor' };
+check('NEGATIF: main kirmiziyken ozellik PR\'i: duser', redMainProblems('feat(personel): kart', [RED], []).length, 1);
+check('NEGATIF: main dogrulanmadiyken ozellik PR\'i: duser', redMainProblems('feat: x', [UNVERIFIED], []).length, 1);
+check('NEGATIF: kirici ozellik (feat!:) da duser', redMainProblems('feat!: x', [RED], []).length, 1);
+check('Ileti kirmizi kaydi soyler', /#500/.test(redMainProblems('feat: x', [RED], [])[0] || ''), true);
+check('Duzeltme PR\'i main kirmiziyken gecer', redMainProblems('fix(ci): x', [RED], []), []);
+check('Kirmizi kaydi kapatan ozellik PR\'i gecer', redMainProblems('feat: x', [RED], [500]), []);
+check('Siradan hata kaydi main\'i kirmizi yapmaz', redMainProblems('feat: x', [BUG], []), []);
+check('Acik kayit yoksa gecer', redMainProblems('feat: x', [], []), []);
+// PR #466'nin son commit'indeki gercek bicim: PR denetimi her etiket, milestone ve govde
+// degisikliginde yeniden calisti (8 calisma); digerleri birer kez.
+const T = TRACEABILITY_CHECK;
+const runs466 = [
+  ...[136789992927, 136789993351, 136789994675, 136789994922, 136789995092, 136789996480, 136789996491, 136793982560, 136801287744]
+    .map((id) => ({ id, name: T, status: 'completed', conclusion: 'success' })),
+  { id: 136789993243, name: 'Derleme, test ve kapsam', status: 'completed', conclusion: 'success' },
+  { id: 136789993252, name: 'Konteyner taramasi (trivy) (api)', status: 'completed', conclusion: 'skipped' },
+];
+check('PR #466 bicimi: hepsi gecti', failedChecks(runs466), []);
+check('Eski calisma dustu, yenisi gecti: gecer',
+  failedChecks([{ id: 1, name: T, status: 'completed', conclusion: 'failure' }, { id: 2, name: T, status: 'completed', conclusion: 'success' }]), []);
+check('NEGATIF: eski calisma gecti, son calisma dustu: duser (#461 govdesi bicimi)',
+  failedChecks([{ id: 1, name: T, status: 'completed', conclusion: 'success' }, { id: 2, name: T, status: 'completed', conclusion: 'failure' }]).length, 1);
+check('NEGATIF: bitmemis denetimle birlestirme: duser',
+  failedChecks([...runs466, { id: 9, name: 'Uctan uca testler', status: 'in_progress', conclusion: null }]).length, 1);
+check('NEGATIF: iptal edilen denetim: duser',
+  failedChecks([...runs466, { id: 9, name: 'Uctan uca testler', status: 'completed', conclusion: 'cancelled' }]).length, 1);
+check('NEGATIF: PR denetimi hic calismamis: duser',
+  failedChecks([{ id: 1, name: 'Derleme, test ve kapsam', status: 'completed', conclusion: 'success' }]).length, 1);
+check('Olagan gonderim kayit acmaz', forcedPushIssue({ forced: false, before: 'a', after: 'b' }), null);
+const forced = forcedPushIssue({ forced: true, before: '1234567890', after: 'abcdef0123', pusher: { name: 'x' } });
+check('NEGATIF: zorla gonderim kayit acar, uclari soyler', /1234567.*abcdef0/.test(forced?.title || ''), true);
+check('Is akislari kurallari bu modulden calistiriyor (#463)',
+  workflowText.includes('prRules.requirementClosingProblems(') && workflowText.includes('prRules.redMainProblems(')
+  && protectionText.includes('rules.failedChecks(') && protectionText.includes('rules.forcedPushIssue(')
+  && protectionText.includes('rules.redMainProblems(') && protectionText.includes('checks: read'), true);
 
 console.log(failures === 0 ? '\nTum ornekler beklendigi gibi.' : `\n${failures} ornek beklenenden farkli!`);
 process.exit(failures ? 1 : 0);
