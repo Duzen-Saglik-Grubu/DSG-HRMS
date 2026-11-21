@@ -1,6 +1,6 @@
 # Katkı Rehberi
 
-**Son güncelleme:** 2026-11-20
+**Son güncelleme:** 2026-11-21
 **İlgili süreçler:** TEC.7 (Gerçekleştirme), TEC.9 (Doğrulama), MAN.5 (Konfigürasyon Yönetimi), MAN.8 (Kalite Güvence)
 
 Bu belge, depoda çalışma kurallarını tanımlar. Kurallar aynı zamanda
@@ -72,7 +72,7 @@ bu hiçbir yerde kayda geçmedi; düzeltme bir özellik PR'ının içinde geldi.
 5. CI kalite kapıları çalışır
 6. Kod incelemesi yapılır
 7. Squash merge ile main'e alınır
-8. Dal silinir
+8. Dal otomatik silinir (depo ayarı)
 9. Issue otomatik kapanır
 ```
 
@@ -293,11 +293,9 @@ Ayrıntı: ADR-0010 §5–§7.
 **Conventional Commits** biçimi kullanılır:
 
 ```
-<tür>(<kapsam>): <özet>
+<tür>(<kapsam>): <özet> (#<issue-no>)
 
 [gövde — neden değişti]
-
-Refs: #<issue-no>
 ```
 
 | Tür | Anlamı |
@@ -316,16 +314,15 @@ Refs: #<issue-no>
 
 **Örnek:**
 ```
-feat(kimlik): uyelik dogrulama kodu gonderimi
+feat(kimlik): uyelik dogrulama kodu gonderimi (#42)
 
 Dogrulama kodu 6 hane, 5 dakika gecerli ve hash'lenmis saklaniyor.
 Kod hicbir log kaydina yazilmiyor (ADR-0009 §4).
-
-Refs: #42
 ```
 
 **Kurallar:**
 - Özet satırı **en fazla 72 karakter**, küçük harfle başlar, sonunda nokta yok.
+- Issue numarası özetin sonunda parantezde yazılır: `(#42)`. Gövdede ayrı bir `Refs:` dipnotu gerekmez; gövdede kapatma ifadesi yazılmaz (§5.2).
 - Gövdede **ne** değil **neden** anlatılır; *ne* zaten koddadır.
 - Kırıcı değişiklikte `!` kullanılır: `feat(api)!: ...`
 
@@ -344,8 +341,8 @@ Refs: #42
 | Boyut | Hedef **< 400 satır** değişiklik; büyükse bölünür. Üretilen dosyalar (OpenAPI belgesi, üretilen tipler, migration tasarım dosyaları, `package-lock.json`) hariç **1.500 satırı aşan** PR, gövdede kendi satırında bir paragrafla (`**Boyut gerekçesi:** <neden bölünmedi>`, en az 20 karakter) neden bölünmediğini yazar; CI denetler (#216). Tamamlanma tanımındaki satır gerekçe sayılmaz: eski denetim bu satırla her zaman geçiyordu (#390) |
 | CI | Tüm kalite kapıları geçmeli (tanım ve liste: ADR-0011 §6) |
 | İnceleme | En az **1 onay**. Tek kişilik düzende onay, **birleştirmeden önce** PR'a "İnceledim ve onaylıyorum." yorumu olarak yazılır; CI bunu `main`'de denetler (`KR-096`). Onay yorumunu yalnızca inceleyen yazar. Boyut gerekçesi gereken büyük PR'larda onay yorumuna neyin incelendiği ayrı bir satırla eklenir: `İncelenen: <ne satır satır, ne örneklemeyle>` (ör. "İncelenen: backend ve testler satır satır; üretilen tipler örneklemeyle"). CI bunu da `main`'de denetler; satır yoksa düzeltici faaliyet açılır (`KR-140`, #390) |
-| Birleştirme | **Squash merge** — `main` geçmişi okunabilir kalır |
-| Dal | Birleştirme sonrası **silinir** |
+| Birleştirme | **Squash merge** — `main` geçmişi okunabilir kalır. Depo ayarı yalnızca buna izin verir; squash commit'inin konu satırı PR başlığından, gövdesi dal commit'lerinin mesajlarından üretilir (21.11.2026, #72) |
+| Dal | Birleştirme sonrası **silinir**; depo ayarı dalı otomatik siler (21.11.2026, #72) |
 
 ### 5.1 PR başlığı
 
@@ -362,7 +359,7 @@ PR başlığı, **commit mesajlarıyla aynı biçimi** kullanır (§4):
 | ❌ Yanlış | `[GÖREV] UAT ortamında TLS kurulumu` — bu **issue** biçimidir |
 
 **Neden bu biçim zorunlu:** Birleştirme **squash merge** ile yapılır ve GitHub,
-squash commit'inin konu satırını **PR başlığından** üretir. Uyumsuz bir PR başlığı,
+squash commit'inin konu satırını **PR başlığından** üretir (depo ayarı; 21.11.2026'ya kadar tek commit'li PR'larda commit'in konu satırı kullanılıyordu, #72). Uyumsuz bir PR başlığı,
 Conventional Commits'e uymayan bir commit olarak `main` geçmişine girer. Yerel
 `commit-msg` kancası bunu **yakalayamaz**; o yalnızca yerel commit'lere bakar.
 Denetlenebilecek tek yer CI'dır.
@@ -533,6 +530,21 @@ kayıt PR'ı, kabul ve modül kapanışı) tek bir kontrol listesindedir:
 
 ---
 
+## 12. Kuralların denetimi
+
+Bu belgedeki her kuralın nasıl denetlendiği (CI, depo ayarı, git kancası, test, inceleme)
+tek bir tabloda tutulur: [`kural-denetim-envanteri.md`](docs/33061/MAN.8-kalite-guvence/kural-denetim-envanteri.md)
+(MAN.8). Otomatik denetlenmeyen her kuralın kararı orada yazılıdır: otomatikleştirilecekse issue'su,
+incelemeye bırakıldıysa gerekçesi.
+
+- Kural ekleyen veya değiştiren PR, envanterdeki satırı da aynı PR'da ekler veya günceller.
+- CI, bu belgenin numaralı her bölümünün envanterde geçtiğini denetler (ADR-0011 §6 A21 (9)).
+
+Gerekçe: Yazılı ama denetlenmeyen kural alışkanlıkla aşındı (#17, #44, #67, #438, #460).
+Envanter, bir sonraki tekrarı beklemeden açıkları gösterir (#72).
+
+---
+
 ## Değişiklik Geçmişi
 
 | Tarih | Sürüm | Değişiklik | Yapan |
@@ -558,3 +570,4 @@ kayıt PR'ı, kabul ve modül kapanışı) tek bir kontrol listesindedir:
 | 2026-11-14 | 1.9 | §5: boyut gerekçesi kendi paragrafı; büyük PR'da `İncelenen:` satırı CI'da (`KR-140`); §6: gövdenin şablona uygunluğu CI'da (#390) | Bilgi İşlem |
 | 2026-11-18 | 1.10 | §5: bağlı issue'nun milestone'u CI'da; otomatik açılan kayıtlar dahil (#438) | Bilgi İşlem |
 | 2026-11-20 | 1.11 | §5.2: kapatma ifadesi yalnızca "Bağlantılı issue" bölümünde; commit mesajlarında yalnızca PR'ın kapattığı issue için; CI'da (#460) | Bilgi İşlem |
+| 2026-11-21 | 1.12 | §2, §5: yalnızca squash birleştirme, otomatik dal silme ve squash konu satırının PR başlığından alınması depo ayarıyla zorlanıyor; §4: issue numarası özet satırında, `Refs:` dipnotu kaldırıldı; §12: kural denetim envanteri (#72) | Bilgi İşlem |
