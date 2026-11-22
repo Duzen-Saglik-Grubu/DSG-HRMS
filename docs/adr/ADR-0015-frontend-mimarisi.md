@@ -63,6 +63,11 @@ TanStack Query kuralları:
 - Varsayılan `staleTime` makul bir değere ayarlanır; her odaklanmada yeniden çekme
   kapatılır.
 
+**Adres çubuğundaki durum** (süzgeç, sayfa, görünüm) `@/shared/routing/useUrlSearchParams` ile
+okunur ve yazılır; React Router'ın `useSearchParams` kancası doğrudan kullanılmaz (lint kuralı).
+Kütüphanenin işlev biçimindeki güncelleyicisi en güncel adresi değil son çizimdekini alır.
+Art arda iki yazım, örneğin gecikmeli arama ile görünüm seçimi, birbirini ezer (#469, #373).
+
 ### 3. API katmanı
 
 - Tek bir Axios örneği; **ara katmanlar (interceptors)** merkezî davranışı taşır:
@@ -209,3 +214,4 @@ tüm modülleri etkiler. Bileşen ve tema kararları düşük maliyetle değişt
 |---|---|---|---|
 | 2026-09-06 | 0.1 | İlk oluşturma | Bilgi İşlem |
 | 2026-11-08 | 0.2 | §8: uygulama notu, dokunmatik ekranda 44 piksel kuralı ve telefonda sığmayan görünüm (#377) | Bilgi İşlem |
+| 2026-11-22 | 0.3 | §2: adres çubuğu durumu `useUrlSearchParams` ile; `useSearchParams` lint kuralıyla yasak (#469) | Bilgi İşlem |

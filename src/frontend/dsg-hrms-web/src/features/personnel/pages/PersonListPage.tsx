@@ -25,7 +25,8 @@ import TableRowsRounded from '@mui/icons-material/TableRowsRounded';
 import type { Theme } from '@mui/material/styles';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink, useLocation, useSearchParams } from 'react-router';
+import { Link as RouterLink, useLocation } from 'react-router';
+import { useUrlSearchParams } from '@/shared/routing/useUrlSearchParams';
 import type { PageRequest, SortOrder } from '@/shared/api/paging';
 import { ApiError } from '@/shared/api/problemDetails';
 import { queryKeys } from '@/shared/api/queryKeys';
@@ -84,7 +85,7 @@ const selectedFilled = (theme: Theme) => ({
 
 export function PersonListPage() {
   const { t } = useTranslation();
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useUrlSearchParams();
   // Karttan geri donuldugunde liste ayni suzgec, sayfa ve gorunumle acilir.
   const cardState = { listSearch: useLocation().search };
   const [panelOpen, setPanelOpen] = useState(false);
@@ -107,6 +108,8 @@ export function PersonListPage() {
   // Terim adrestekiyle ayniysa hicbir sey yazilmaz (#373): React Router yeni adresi tarayiciya
   // hemen yazar ama cizimi gecis olarak erteler. Bu arada calisan bir zamanlayici, eski adresi
   // "degismedi" diye yeniden yazar ve az once yapilan degisikligi (or. "Temizle") geri alirdi.
+  // Ayni yaris gorunum secimini de siliyordu (#469); kok cozum useUrlSearchParams: guncelleyici
+  // her zaman en son yazilan adresi alir. Bu kosul gereksiz yazimi onlemek icin kalir.
   useEffect(() => {
     if (term.trim() === urlTerm) {
       return undefined;

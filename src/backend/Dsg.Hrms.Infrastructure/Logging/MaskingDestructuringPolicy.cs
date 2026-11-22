@@ -24,7 +24,8 @@ namespace Dsg.Hrms.Infrastructure.Logging;
 /// <b>Sinir:</b> Bu ilke yalnizca nesne olarak yazilan degerleri kapsar. Ham bir metin
 /// dogrudan yazilirsa (<c>logger.Information("TCKN: {Value}", tckn)</c>) yakalanamaz.
 /// Bu yuzden kisisel veri gunluge <b>daima nesne olarak</b> verilir; kural
-/// <c>CONTRIBUTING.md</c> §3.3'te yazilidir ve kod incelemesinde denetlenir.
+/// <c>CONTRIBUTING.md</c> §3.3'te yazilidir. Hassas adli ham yer tutucuyu mimari testi
+/// yakalar (<c>LogTemplatePersonalDataTests</c>, #464); genel adli olanlar kod incelemesinde kalir.
 /// </para>
 /// </remarks>
 public sealed class MaskingDestructuringPolicy : IDestructuringPolicy

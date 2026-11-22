@@ -3,7 +3,7 @@
 **Belge kimliği:** MAN.8-KDE
 **Süreç:** MAN.8 — Kalite Güvencesi
 **Son güncelleme:** 2026-11-22
-**Kapsam:** `CONTRIBUTING.md` 1.14'deki her kural
+**Kapsam:** `CONTRIBUTING.md` 1.15'deki her kural
 **Karşıladığı öznitelik maddeleri:** `MAN.8.BP5` (problemlerin eğilimi ve önlenmesi); `PA 2.2 (c)` (bilginin kontrolü)
 
 > **Bu belge neyi cevaplar?** CONTRIBUTING'deki her kural için: **bu kural otomatik
@@ -53,7 +53,7 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 | K-12 | Tanımlayıcılar, yapılandırma anahtarları ve kod dosyası adları İngilizce (`KR-058`) | §3.2 | Test (kısmen), İnceleme | A3 `AsciiIdentifierTests`; A10 `asciiIdentifiers.test.ts` (#465) | İncelemeye bırak (kalan kısım): Türkçe sözcüklü ASCII tanımlayıcı; sözcük dilini güvenilir ayırmak mümkün değil |
 | K-13 | Yorumlar, XML belgeleri, kullanıcı iletileri ve belgeler Türkçe | §3.2, §8 | İnceleme | — | İncelemeye bırak: dil yargısıdır |
 | K-14 | Uygulanmış migration'ın adı değiştirilmez | §3.2 | İnceleme | — | İncelemeye bırak: migration seyrek eklenir; ad değişikliği PR farkında silme ve ekleme olarak açıkça görünür |
-| K-15 | Kişisel veri günlüğe yalnızca nesne olarak (`{@Nesne}`) veya maskelenerek verilir | §3.3 | Test (kısmen), İnceleme | `MaskingDestructuringPolicyTests`, `IdentityLogMaskingTests` | Otomatikleştir: hassas adlı ham yer tutucu #464 |
+| K-15 | Kişisel veri günlüğe yalnızca nesne olarak (`{@Nesne}`) veya maskelenerek verilir | §3.3 | Test (kısmen), İnceleme | A3: `LogTemplatePersonalDataTests` (#464), `MaskingDestructuringPolicyTests`, `IdentityLogMaskingTests` | İncelemeye bırak (kalan kısım): `{Value}` gibi genel ada verilen kişisel veri; adından içeriği anlaşılmaz |
 | K-16 | Hassas alanlar `[PersonalData]` / `[Secret]` ile işaretlenir | §3.3 | Test | `DataClassificationTests` (personel varlıkları) | — Diğer modüllerin varlıkları eklendikçe testin kapsamı genişletilir (modül DoD'si) |
 | K-17 | Kişisel veri dışarı çıkıyorsa erişim kaydı yazılır; dışa aktarmada kayıt sayısı zorunlu | §3.4 | Test (kısmen), İnceleme | `AccessLogTests`; DoD "denetim izi ve erişim kaydı" maddesi | İncelemeye bırak: bir sorgunun kişisel veri döndürüp döndürmediğini yalnızca kullanım senaryosu bilir |
 | K-18 | Erişim kaydı yazılamazsa veri sunulmaz (fail-closed, `KR-061`) | §3.4 | Test | `AccessLogTests.A_failed_write_is_not_swallowed` | — |
@@ -104,7 +104,7 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 | **Toplam** | **50** |
 
 **Kararlar:**
-- **Otomatikleştir:** 10 kural, 3 issue. #463 birleştirme kuralları (K-04, K-28, K-33, K-48; 21.11.2026'da tamamlandı). #464 günlükte kişisel veri (K-15). #465 küçük denetimler (K-12, K-23, K-40, K-44, K-47; 22.11.2026'da tamamlandı). Otomatikleştirilecek kural kalmadı.
+- **Otomatikleştir:** 10 kural, 3 issue. #463 birleştirme kuralları (K-04, K-28, K-33, K-48; 21.11.2026'da tamamlandı). #464 günlükte kişisel veri (K-15; 21.11.2026'da tamamlandı). #465 küçük denetimler (K-12, K-23, K-40, K-44, K-47; 22.11.2026'da tamamlandı). Otomatikleştirilecek kural kalmadı.
 - **Ayarla zorlandı (21.11.2026):** K-07 yalnızca squash, K-08 dal silme, K-22 squash konu satırı PR başlığından.
 - **Kural değişti:** K-24 commit gövdesinde `Refs:` dipnotu artık zorunlu değil.
 - **İncelemeye bırakılan** kuralların ortak gerekçesi: içerik veya dil yargısı. Biçimi değil anlamı ilgilendiriyorlar.
@@ -126,4 +126,5 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 |---|---|---|---|
 | 2026-11-21 | 1.0 | İlk oluşturma: CONTRIBUTING 1.12'deki 50 kural; on kural için üç issue (#463, #464, #465); üç depo ayarı (#72) | Bilgi İşlem |
 | 2026-11-21 | 1.1 | K-04, K-28, K-33, K-48 denetimde (A37, B1; #463); özet sayılar | Bilgi İşlem |
-| 2026-11-22 | 1.2 | K-12, K-23, K-40, K-44, K-47 denetimde (A3, A10, A21 (10), (11), A22, B6; #465); özet sayılar | Bilgi İşlem |
+| 2026-11-21 | 1.2 | K-15 hassas adlı ham yer tutucu A3'te (#464) | Bilgi İşlem |
+| 2026-11-22 | 1.3 | K-12, K-23, K-40, K-44, K-47 denetimde (A3, A10, A21 (10), (11), A22, B6; #465); özet sayılar | Bilgi İşlem |

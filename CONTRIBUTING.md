@@ -194,7 +194,12 @@ logger.LogInformation("TCKN: {NationalId}", Mask.NationalId(nationalId));
 **Neden bu kural var:** `MaskingDestructuringPolicy` yalnızca nesne ayrıştırma
 (`{@Nesne}`) yolunu kapsar. Doğrudan yazılan bir metin, Serilog için sıradan bir
 değerdir ve otomatik olarak korunamaz. Bu, altyapının bilinen ve kabul edilen
-sınırıdır; kod incelemesinde denetlenir (§7).
+sınırıdır. Mimari testi (`LogTemplatePersonalDataTests`, #464) hassas adlı yer tutucuyu
+yakalar: adı maskeleme listesinde olan (`{Email}`, `{UserEmail}`) veya `[PersonalData]`,
+`[Secret]` ile işaretli bir alanla aynı olan (`{Recipient}`) yer tutucuya verilen değer
+`Mask.*` ile maskelenmiş olmalıdır; nesne biçimi (`{@Person}`) yalnızca metin ve sayı
+olmayan tiplerde kabul edilir. `{Value}` gibi genel bir ada verilen kişisel veri yakalanmaz;
+o kısım kod incelemesinde denetlenir (§7).
 
 | Veri | Davranış | Örnek çıktı |
 |---|---|---|
@@ -574,4 +579,5 @@ Envanter, bir sonraki tekrarı beklemeden açıkları gösterir (#72).
 | 2026-11-20 | 1.11 | §5.2: kapatma ifadesi yalnızca "Bağlantılı issue" bölümünde; commit mesajlarında yalnızca PR'ın kapattığı issue için; CI'da (#460) | Bilgi İşlem |
 | 2026-11-21 | 1.12 | §2, §5: yalnızca squash birleştirme, otomatik dal silme ve squash konu satırının PR başlığından alınması depo ayarıyla zorlanıyor; §4: issue numarası özet satırında, `Refs:` dipnotu kaldırıldı; §12: kural denetim envanteri (#72) | Bilgi İşlem |
 | 2026-11-21 | 1.13 | §1.1, §5, §5.2, §11: kırmızı `main`'e özellik, gereksinim kapatma, kapılar geçmeden birleştirme ve zorla gönderim denetimde (#463) | Bilgi İşlem |
-| 2026-11-22 | 1.14 | §3.2, §4, §8, §10: ASCII tanımlayıcı, commit özeti, yaşayan belge, veri dosyası ve issue etiketleri denetimde (#465) | Bilgi İşlem |
+| 2026-11-21 | 1.14 | §3.3: günlük şablonunda hassas adlı ham yer tutucu mimari testinde (#464) | Bilgi İşlem |
+| 2026-11-22 | 1.15 | §3.2, §4, §8, §10: ASCII tanımlayıcı, commit özeti, yaşayan belge, veri dosyası ve issue etiketleri denetimde (#465) | Bilgi İşlem |
