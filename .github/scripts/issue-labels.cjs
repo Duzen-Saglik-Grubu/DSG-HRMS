@@ -43,4 +43,31 @@ function plan({ title, body, labels = [] }) {
   return { add, note };
 }
 
-module.exports = { plan, severityOf, isBugReport };
+// --- Butun issue'lar: tur, surec ve milestone (K-47; CONTRIBUTING §10; #465) ---
+//
+// Her issue bir "tur:" ve bir "surec:" etiketi tasir ve bir milestone'a baglidir. Kural
+// aliskanlikla tutuluyordu (15.10.2026'dan sonra acilan 114 issue'nun hepsinde). Acilista
+// denetlenmez: sablon milestone atayamaz, is akislarinin actigi kayitlara milestone sonradan
+// verilir (#438). Zamanlanmis tarama bir gunden eski acik issue'lara bakar ve eksik varsa
+// bir kez not yazar (issue-metadata-sweep.mjs).
+const METADATA_MARKER = '<!-- issue-metadata-check -->';
+const METADATA_GRACE_MS = 24 * 60 * 60 * 1000;
+
+function metadataProblems({ labels = [], milestone = null }) {
+  const problems = [];
+  if (!labels.some((l) => l.startsWith('tur:'))) problems.push('`tur:` etiketi');
+  if (!labels.some((l) => l.startsWith('surec:'))) problems.push('`surec:` etiketi');
+  if (!milestone) problems.push('milestone');
+  return problems;
+}
+
+function metadataNote(problems) {
+  return [
+    METADATA_MARKER,
+    `Bu issue'da eksik: ${problems.join(', ')}. Her issue bir \`tur:\` ve bir \`surec:\` etiketi taşır ve işin ait olduğu milestone'a bağlanır (CONTRIBUTING §10; #465).`,
+    '',
+    'Not bir kez yazılır; eksik tamamlanınca ayrıca işlem gerekmez.',
+  ].join('\n');
+}
+
+module.exports = { plan, severityOf, isBugReport, metadataProblems, metadataNote, METADATA_MARKER, METADATA_GRACE_MS };

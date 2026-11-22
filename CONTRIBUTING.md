@@ -1,6 +1,6 @@
 # Katkı Rehberi
 
-**Son güncelleme:** 2026-11-21
+**Son güncelleme:** 2026-11-22
 **İlgili süreçler:** TEC.7 (Gerçekleştirme), TEC.9 (Doğrulama), MAN.5 (Konfigürasyon Yönetimi), MAN.8 (Kalite Güvence)
 
 Bu belge, depoda çalışma kurallarını tanımlar. Kurallar aynı zamanda
@@ -321,7 +321,7 @@ Kod hicbir log kaydina yazilmiyor (ADR-0009 §4).
 ```
 
 **Kurallar:**
-- Özet satırı **en fazla 72 karakter**, küçük harfle başlar, sonunda nokta yok.
+- Özet satırı **en fazla 72 karakter**, küçük harfle başlar, sonunda nokta yok. Kısaltma ve tanımlayıcı (`TLS`, `ADR-0011`, `HRMS_DEPLOYER`) ve özel ad serbesttir. `commit-msg` kancası ve PR başlığı denetimi (A22) uygular (#465).
 - Issue numarası özetin sonunda parantezde yazılır: `(#42)`. Gövdede ayrı bir `Refs:` dipnotu gerekmez; gövdede kapatma ifadesi yazılmaz (§5.2).
 - Gövdede **ne** değil **neden** anlatılır; *ne* zaten koddadır.
 - Kırıcı değişiklikte `!` kullanılır: `feat(api)!: ...`
@@ -475,8 +475,8 @@ Ayrıntı: `docs/00-DOKUMAN-HARITASI.md` §4
 - Teknik terimler dışında **Türkçe** yazılır.
 - Kimliklendirme: `PG-`, `REQ-`, `ADR-`, `KR-`, `R-`, `TS-`
 - Tarih biçimi: `YYYY-AA-GG`
-- Her belgede "Son güncelleme" ve sonunda değişiklik geçmişi bulunur.
-- **Sır, bağlantı dizesi veya gerçek kişisel veri örneği yazılmaz.**
+- Her belgede "Son güncelleme" ve sonunda değişiklik geçmişi bulunur. Tarihli kayıt ve raporlar (`kayitlar/`, `raporlar/`), şablonlar ve ADR'ler muaftır; ADR'nin son değişiklik tarihi ADR dizinindedir. CI denetler (A21 (10), #465).
+- **Sır, bağlantı dizesi veya gerçek kişisel veri örneği yazılmaz.** Tablo ve belge dosyaları (`.xlsx`, `.csv`, `.docx` …) yalnızca imzalı form kayıtları olarak `docs/33061/<süreç>/kayitlar/` altında bulunur; başka yerde CI düşer (A21 (11), #465).
 - Yeni bir mimari karar `docs/sablonlar/ADR-sablonu.md` ile ADR olarak yazılır.
 
 ---
@@ -514,6 +514,8 @@ kayıt PR'ı, kabul ve modül kapanışı) tek bir kontrol listesindedir:
 
 > **`surec:` etiketi**, bir issue'nun hangi 33061 sürecine kanıt ürettiğini gösterir.
 > İzlenebilirlik matrisinin üretilmesini kolaylaştırır; boş bırakılmaz.
+>
+> Bir günden eski açık issue'da `tur:`, `surec:` etiketi veya milestone eksikse zamanlanmış tarama issue'ya bir kez not yazar (B6, #465).
 
 ---
 
@@ -572,3 +574,4 @@ Envanter, bir sonraki tekrarı beklemeden açıkları gösterir (#72).
 | 2026-11-20 | 1.11 | §5.2: kapatma ifadesi yalnızca "Bağlantılı issue" bölümünde; commit mesajlarında yalnızca PR'ın kapattığı issue için; CI'da (#460) | Bilgi İşlem |
 | 2026-11-21 | 1.12 | §2, §5: yalnızca squash birleştirme, otomatik dal silme ve squash konu satırının PR başlığından alınması depo ayarıyla zorlanıyor; §4: issue numarası özet satırında, `Refs:` dipnotu kaldırıldı; §12: kural denetim envanteri (#72) | Bilgi İşlem |
 | 2026-11-21 | 1.13 | §1.1, §5, §5.2, §11: kırmızı `main`'e özellik, gereksinim kapatma, kapılar geçmeden birleştirme ve zorla gönderim denetimde (#463) | Bilgi İşlem |
+| 2026-11-22 | 1.14 | §3.2, §4, §8, §10: ASCII tanımlayıcı, commit özeti, yaşayan belge, veri dosyası ve issue etiketleri denetimde (#465) | Bilgi İşlem |

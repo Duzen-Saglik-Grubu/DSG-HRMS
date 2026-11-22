@@ -2,8 +2,8 @@
 
 **Belge kimliği:** MAN.8-KDE
 **Süreç:** MAN.8 — Kalite Güvencesi
-**Son güncelleme:** 2026-11-21
-**Kapsam:** `CONTRIBUTING.md` 1.13'deki her kural
+**Son güncelleme:** 2026-11-22
+**Kapsam:** `CONTRIBUTING.md` 1.14'deki her kural
 **Karşıladığı öznitelik maddeleri:** `MAN.8.BP5` (problemlerin eğilimi ve önlenmesi); `PA 2.2 (c)` (bilginin kontrolü)
 
 > **Bu belge neyi cevaplar?** CONTRIBUTING'deki her kural için: **bu kural otomatik
@@ -50,7 +50,7 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 | K-09 | Dal adı `<tür>/<issue-no>-<açıklama>`; numara bağlı issue'lardan biri | §3 | CI | A25 | — |
 | K-10 | Dallar kısa ömürlüdür (1–3 gün, en fazla bir hafta); büyük modül parçalara bölünür | §3.1 | İnceleme | Boyut A29 dolaylı | İncelemeye bırak: tek geliştiricili düzende uzun dal çatışma olarak hemen görünür; bölünmeyi PR boyutu sınırı zorlar |
 | K-11 | `develop` veya `release` dalı kullanılmaz | §3.1 | CI | A25 (dal önekleri) | — |
-| K-12 | Tanımlayıcılar, yapılandırma anahtarları ve kod dosyası adları İngilizce (`KR-058`) | §3.2 | Yok | — | Kısmen otomatikleştir: ASCII dışı karakterli tanımlayıcı ve kod dosyası adı #465. Türkçe sözcüklü ASCII tanımlayıcı incelemede kalır: sözcük dilini güvenilir ayırmak mümkün değil |
+| K-12 | Tanımlayıcılar, yapılandırma anahtarları ve kod dosyası adları İngilizce (`KR-058`) | §3.2 | Test (kısmen), İnceleme | A3 `AsciiIdentifierTests`; A10 `asciiIdentifiers.test.ts` (#465) | İncelemeye bırak (kalan kısım): Türkçe sözcüklü ASCII tanımlayıcı; sözcük dilini güvenilir ayırmak mümkün değil |
 | K-13 | Yorumlar, XML belgeleri, kullanıcı iletileri ve belgeler Türkçe | §3.2, §8 | İnceleme | — | İncelemeye bırak: dil yargısıdır |
 | K-14 | Uygulanmış migration'ın adı değiştirilmez | §3.2 | İnceleme | — | İncelemeye bırak: migration seyrek eklenir; ad değişikliği PR farkında silme ve ekleme olarak açıkça görünür |
 | K-15 | Kişisel veri günlüğe yalnızca nesne olarak (`{@Nesne}`) veya maskelenerek verilir | §3.3 | Test (kısmen), İnceleme | `MaskingDestructuringPolicyTests`, `IdentityLogMaskingTests` | Otomatikleştir: hassas adlı ham yer tutucu #464 |
@@ -61,7 +61,7 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 | K-20 | Kullanıcı iletisi yalnızca tanımlı istisnalarda; diğerleri genel ileti ve `traceId` (`KR-062`) | §3.5 | Test | Merkezi işleyici; `ProblemDetailsTests` | — |
 | K-21 | Doğru istisna türü seçilir (`400` biçim, `422` iş kuralı, `409` durum) | §3.5 | İnceleme | — | İncelemeye bırak: iş kuralı yargısıdır |
 | K-22 | Commit mesajı Conventional Commits biçiminde; özet en fazla 72 karakter | §4, §5.1 | Kanca, CI | `commit-msg`; A22 (`main`'e giren konu satırı PR başlığıdır, 21.11.2026 ayarı) | — |
-| K-23 | Özet küçük harfle başlar, sonunda nokta yok | §4 | Yok | — | Otomatikleştir: #465 |
+| K-23 | Özet küçük harfle başlar, sonunda nokta yok | §4 | Kanca ve CI | A22 (#465) | — |
 | K-24 | Commit gövdesi "neden"i anlatır | §4 | İnceleme | — | İncelemeye bırak: içerik yargısıdır. Gövdedeki `Refs:` dipnotu zorunluluğu kaldırıldı (CONTRIBUTING 1.12): son 80 commit'in 9'unda vardı, 80'inin konu satırında issue numarası var |
 | K-25 | Kırıcı değişiklikte `!` kullanılır | §4 | İnceleme | — | İncelemeye bırak: kırıcılık yargısıdır; API değişikliği A18'de görünür |
 | K-26 | PR başlığı Conventional Commits, issue biçimi değil | §5, §5.1 | CI | A22 | — |
@@ -78,14 +78,14 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 | K-37 | Tamamlanma Tanımının bütün maddeleri işaretli veya gerekçeyle üstü çizili | §6 | CI | A28, A32, A33 | — |
 | K-38 | İşaretlenen DoD maddesi gerçekten yapılmıştır | §6 | İnceleme | — | İncelemeye bırak: içeriğin doğruluğudur. Atlanamaz maddelerin karşılığı testlerle görünür (K-19, K-15) |
 | K-39 | Kod inceleme kontrol listesi uygulanır | §7 | İnceleme, Test (kısmen) | Mimari testleri (A3: katman sınırı, uç nokta yetkisi, veri sınıflandırması), A13 migration, A16 sır | İncelemeye bırak: liste incelemenin kendisidir; otomatikleşebilen maddeler testlere taşındı |
-| K-40 | Her yaşayan belgede "Son güncelleme" ve değişiklik geçmişi; ikisi tutarlı | §8 | CI (kısmen) | A21 (1) tutarlılık | Otomatikleştir: varlık denetimi #465. Tarihli kayıt ve raporlar (`kayitlar/`, `raporlar/`) muaf: tarih dosya adındadır |
+| K-40 | Her yaşayan belgede "Son güncelleme" ve değişiklik geçmişi; ikisi tutarlı | §8 | CI | A21 (1) tutarlılık, A21 (10) varlık (#465) | — Muaf: tarihli kayıt ve raporlar (tarih dosya adındadır), şablonlar, ADR'ler (tarih ADR dizininde, A21 (3)) |
 | K-41 | Tarih biçimi `YYYY-AA-GG` | §8 | CI (kısmen) | A21 (1) başlık ve geçmiş satırları | İncelemeye bırak: metin içi tarihler Türkçe yazımla (`20.11.2026`) da geçer; kural belge üst verisi içindir |
 | K-42 | Kimlik önekleri (`PG-`, `SYG-`, `ADR-`, `KR-`, `R-`, `TS-`) | §8 | CI (kısmen) | A20, A21 (2), (3) | — |
 | K-43 | Sır, parola veya bağlantı dizesi yazılmaz | §8, §11 | CI | A16 (`gitleaks`) | — |
-| K-44 | Gerçek kişisel veri örneği yazılmaz; test verisi değildir; kişisel veri dosyası depoya eklenmez | §8, §11 | İnceleme | `.gitignore` yalnızca PDF | Kısmen otomatikleştir: veri dosyası türleri yalnızca izinli yollarda #465. İçeriğin gerçek kişi olup olmadığı incelemede |
+| K-44 | Gerçek kişisel veri örneği yazılmaz; test verisi değildir; kişisel veri dosyası depoya eklenmez | §8, §11 | CI (kısmen), İnceleme | A21 (11) veri dosyası yalnızca `kayitlar/` altında (#465) | İncelemeye bırak (kalan kısım): metin içindeki örneğin gerçek kişi olup olmadığı |
 | K-45 | Yeni mimari karar ADR şablonuyla yazılır | §8 | CI (kısmen) | A21 (3) ADR dizini | İncelemeye bırak: kararın ADR gerektirip gerektirmediği yargıdır (DoD maddesi) |
 | K-46 | Semantic Versioning; açıklamalı etiket; CHANGELOG eşleşir; UAT etiketten kurulur | §9 | Elle (kısmen betik) | Sürüm kontrol listesi §A; kurulum betiği çalışan imajın commit'ini etiketle karşılaştırır | İncelemeye bırak: yılda birkaç sürüm; kontrol listesi her adımın kaydını üretir |
-| K-47 | Issue'larda `tur:`, `surec:` (ve `oncelik:`) etiketleri; `surec:` boş bırakılmaz | §10 | CI (kısmen) | B4 yalnızca `[HATA]` | Otomatikleştir: bütün issue'lar #465. 15.10.2026'dan sonra açılan 114 issue'nun hepsinde `surec:` ve milestone var; tutan alışkanlıktır |
+| K-47 | Issue'larda `tur:`, `surec:` (ve `oncelik:`) etiketleri; `surec:` boş bırakılmaz | §10 | CI (tespit) | B4 `[HATA]` kaydı; B6 bütün açık issue'lar (#465) | — Not yazılır, engellemez: şablon milestone atayamaz, iş akışlarının açtığı kayıtlara milestone sonradan verilir (#438) |
 | K-48 | `main` geçmişi zorla gönderimle değiştirilmez | §11 | CI (tespit) | B1 (#463) | — |
 | K-49 | Testsiz yeni yetenek olmaz | §11 | CI (kısmen) | Kapsam eşikleri A4, A10 | İncelemeye bırak: eşik genel kapsamı tutar, tek yeteneğin testini değil; DoD "birim testleri" maddesi |
 | K-50 | Bu envanter CONTRIBUTING'in her bölümünü kapsar; atıf yapılan kapılar ADR-0011 §6'da vardır | §12 | CI | A21 (9) | — |
@@ -96,15 +96,15 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 
 | Denetim | Kural |
 |---|---|
-| Tam otomatik (CI, CI tespit, Ayar, Kanca ve CI, Test, Platform) | 28 |
+| Tam otomatik (CI, CI tespit, Ayar, Kanca ve CI, Test, Platform) | 31 |
 | Kısmen otomatik; kalan kısmı için karar yazılı | 10 |
-| Otomatik denetimi yok | 12 |
-| — bunlardan otomatikleştirilecek (K-12, K-23, K-44) | 3 |
+| Otomatik denetimi yok | 9 |
+| — bunlardan otomatikleştirilecek | 0 |
 | — bunlardan gerekçeyle incelemede (K-01, K-05, K-10, K-13, K-14, K-21, K-24, K-25, K-38) | 9 |
 | **Toplam** | **50** |
 
 **Kararlar:**
-- **Otomatikleştir:** 10 kural, 3 issue. #463 birleştirme kuralları (K-04, K-28, K-33, K-48; 21.11.2026'da tamamlandı). #464 günlükte kişisel veri (K-15). #465 küçük denetimler (K-12, K-23, K-40, K-44, K-47).
+- **Otomatikleştir:** 10 kural, 3 issue. #463 birleştirme kuralları (K-04, K-28, K-33, K-48; 21.11.2026'da tamamlandı). #464 günlükte kişisel veri (K-15). #465 küçük denetimler (K-12, K-23, K-40, K-44, K-47; 22.11.2026'da tamamlandı). Otomatikleştirilecek kural kalmadı.
 - **Ayarla zorlandı (21.11.2026):** K-07 yalnızca squash, K-08 dal silme, K-22 squash konu satırı PR başlığından.
 - **Kural değişti:** K-24 commit gövdesinde `Refs:` dipnotu artık zorunlu değil.
 - **İncelemeye bırakılan** kuralların ortak gerekçesi: içerik veya dil yargısı. Biçimi değil anlamı ilgilendiriyorlar.
@@ -126,3 +126,4 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 |---|---|---|---|
 | 2026-11-21 | 1.0 | İlk oluşturma: CONTRIBUTING 1.12'deki 50 kural; on kural için üç issue (#463, #464, #465); üç depo ayarı (#72) | Bilgi İşlem |
 | 2026-11-21 | 1.1 | K-04, K-28, K-33, K-48 denetimde (A37, B1; #463); özet sayılar | Bilgi İşlem |
+| 2026-11-22 | 1.2 | K-12, K-23, K-40, K-44, K-47 denetimde (A3, A10, A21 (10), (11), A22, B6; #465); özet sayılar | Bilgi İşlem |

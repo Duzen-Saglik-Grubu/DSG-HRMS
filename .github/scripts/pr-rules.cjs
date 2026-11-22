@@ -386,7 +386,36 @@ function forcedPushIssue(payload) {
   };
 }
 
+// --- Commit ozeti (K-23; CONTRIBUTING §4; #465) ---
+//
+// Ozet kucuk harfle baslar, sonunda nokta yoktur. Squash birlestirmede main'e PR basligi
+// yazilir (depo ayari, #72); bu yuzden kural hem PR basliginda (A22) hem commit-msg
+// kancasinda bu islevle uygulanir.
+//
+// "Kucuk harfle baslar" buyuk harfle baslayan siradan bir sozcugu yasaklar ("Ekle",
+// "Dagitan"). Kisaltma ve tanimlayici serbesttir: TLS, A6, ADR-0011, KR-119, HRMS_DEPLOYER,
+// İK'ya. Ozel adlar asagidaki listededir; liste bilincli olarak kisa tutulur.
+const PROPER_NOUNS = new Set(['Bilgi', 'Profilim', 'Excel', 'Word', 'Docker', 'Playwright', 'Vitest', 'Serilog', 'Ubuntu', 'Windows', 'Webmin', 'Üst']);
+const SUBJECT_PREFIX = /^[a-z]+(\([^)]*\))?!?: /;
+
+function subjectProblems(subject) {
+  const text = String(subject || '').trim();
+  const prefix = SUBJECT_PREFIX.exec(text);
+  if (!prefix) return []; // bicim A22/kanca bicim denetiminin isidir
+  const summary = text.slice(prefix[0].length).replace(/(\s*\(#\d+\))+\s*$/, '').trim();
+  const problems = [];
+  if (/\.$/.test(summary)) {
+    problems.push(`Özet nokta ile bitiyor: "${summary}". Sondaki nokta kaldırılır (CONTRIBUTING §4).`);
+  }
+  const word = (summary.split(/\s/)[0] || '').split(/['’]/)[0].replace(/[,:;]+$/, '');
+  if (/^[A-ZÇĞİÖŞÜ][a-zçğıöşü]+$/u.test(word) && !PROPER_NOUNS.has(word)) {
+    problems.push(`Özet büyük harfle başlıyor: "${word}". Küçük harfle başlar; kısaltma ve özel ad serbesttir (CONTRIBUTING §4).`);
+  }
+  return problems;
+}
+
 module.exports = {
+  subjectProblems,
   SIZE_LIMIT,
   TRACEABILITY_CHECK,
   requirementClosingProblems,
