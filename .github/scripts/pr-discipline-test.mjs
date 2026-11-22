@@ -10,6 +10,7 @@ const {
   templateProblems, hasReviewNote, needsReviewNote, localTrialMissing,
   linkedIssues, issueMilestoneProblems, closingRefs, strayClosingRefs,
   requirementClosingProblems, redMainProblems, failedChecks, forcedPushIssue, TRACEABILITY_CHECK,
+  subjectProblems,
 } = require('./pr-rules.cjs');
 const workflowText = readFileSync('.github/workflows/pr-traceability-check.yml', 'utf8');
 const protectionText = readFileSync('.github/workflows/branch-protection-check.yml', 'utf8');
@@ -276,6 +277,23 @@ check('Is akislari kurallari bu modulden calistiriyor (#463)',
   workflowText.includes('prRules.requirementClosingProblems(') && workflowText.includes('prRules.redMainProblems(')
   && protectionText.includes('rules.failedChecks(') && protectionText.includes('rules.forcedPushIssue(')
   && protectionText.includes('rules.redMainProblems(') && protectionText.includes('checks: read'), true);
+
+console.log('\nCommit ozeti (K-23; #465):');
+check('kucuk harfle, noktasiz: gecer', subjectProblems('fix(personel): liste adresinde gorunum secimi kaybolmasin (#469)'), []);
+check('kisaltma serbest: TLS', subjectProblems('feat(uat): TLS (HTTPS) devreye alindi'), []);
+check('tanimlayici serbest: HRMS_DEPLOYER, ADR-0011, A6, KR-119',
+  ['ci(x): HRMS_DEPLOYER zorunlu', 'docs(adr): ADR-0011 kapilari', 'ci(uat): A6 bekler', 'docs(x): KR-119 notu'].flatMap(subjectProblems), []);
+check("buyuk harfli kisaltma ve ek: İK'ya", subjectProblems("feat(personel): İK'ya bildir ekranlari (#329)"), []);
+check('ozel ad listesi: Bilgi Islem, Profilim', ['docs(x): Bilgi Islem provasi', 'fix(personel): Profilim yenilenir'].flatMap(subjectProblems), []);
+check('kapsamsiz ve kirici: gecer', subjectProblems('feat!: yeni bicim'), []);
+check('NEGATIF: buyuk harfle baslayan sozcuk (gercek: #456)',
+  subjectProblems("feat(dagitim): Dagitan HRMS_DEPLOYER'dan, iki kayit ayni deger (#451) (#456)").length, 1);
+check('NEGATIF: Turkce buyuk harf', subjectProblems('fix(x): Özet buyuk harfle').length, 1);
+check('NEGATIF: sonda nokta', subjectProblems('fix(x): yeni alan.').length, 1);
+check('NEGATIF: issue numarasindan once nokta', subjectProblems('fix(x): yeni alan. (#12)').length, 1);
+check('NEGATIF: ikisi birden', subjectProblems('fix(x): Ekle alan.').length, 2);
+check('PR basligi ve commit kancasi ayni islevi calistiriyor',
+  workflowText.includes('subjectProblems(title)') && readFileSync('.githooks/commit-msg', 'utf8').includes('subjectProblems('), true);
 
 console.log(failures === 0 ? '\nTum ornekler beklendigi gibi.' : `\n${failures} ornek beklenenden farkli!`);
 process.exit(failures ? 1 : 0);

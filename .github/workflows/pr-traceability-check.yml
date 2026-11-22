@@ -134,6 +134,11 @@ jobs:
                 '\n    Beklenen: <tur>(<kapsam>): <ozet>' +
                 '\n    Ornek:    feat(uat): TLS devreye alindi' +
                 '\n    Turler:   ' + TYPES.split('|').join(', '));
+            } else {
+              // Ozet kucuk harfle baslar, sonunda nokta yok (K-23, CONTRIBUTING §4; #465).
+              // Squash birlestirmede main'e bu baslik yazilir.
+              const { subjectProblems } = require(process.env.GITHUB_WORKSPACE + '/.github/scripts/pr-rules.cjs');
+              for (const problem of subjectProblems(title)) problems.push('Baslik: ' + problem);
             }
 
             // --- 2. Milestone ---

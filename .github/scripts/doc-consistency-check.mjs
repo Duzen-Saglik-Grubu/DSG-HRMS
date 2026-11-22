@@ -1,6 +1,6 @@
 // Belge tutarliligi denetimi (MAN.6 / TEC.3; #214, denetim A-06 ve TEC.3-7)
 //
-// Dokuz kural denetlenir; 3-9 sonradan eklendi, ayrintisi kendi bolumunde:
+// On bir kural denetlenir; 3-11 sonradan eklendi, ayrintisi kendi bolumunde:
 //   1. "Son guncelleme" basligi, degisiklik gecmisinin en yeni satirindan eski olamaz
 //      (harita bolum 4.4, MAN.6 YAKLASIM bolum 2.1). docs/ altindaki her .md dosyasinda, hem
 //      basinda "**Son guncelleme:** YYYY-AA-GG" hem sonunda "Degisiklik Gecmisi"
@@ -17,6 +17,9 @@
 //   7. Yordamlar "docker compose ... restart" yazmaz: restart ortam dosyasini yeniden okumaz (#423).
 //   8. Belgelerdeki sunucu yollari kurulumun aktardigi dizinlerde (#446).
 //   9. Kural denetim envanteri CONTRIBUTING'in her bolumunu kapsar; anilan kapilar ADR-0011 §6'da (#72).
+//  10. Yasayan her belgede "Son guncelleme" ve degisiklik gecmisi VAR (#465, K-40); kural 1 yalnizca
+//      ikisi de olan belgeyi denetler, eksik olan sessizce kapsam disinda kalirdi.
+//  11. Kisisel veri icerebilecek dosya turleri yalnizca imzali kayit klasorlerinde (#465, K-44).
 //
 // Neden otomatik? 13.10.2026 modul sonu denetiminde 13 belgenin basligi gecmisin
 // gerisindeydi ve SYG bolum 1 sayimlari iki degisiklik talebi sonrasinda bayatti. Yazili
@@ -424,6 +427,36 @@ function checkRuleInventory(contributing, inventory, adrText) {
   return [...new Set(errors)];
 }
 
+// ------------------------------------------------------------------ 10. yasayan belge basligi (#465)
+//
+// Kural (CONTRIBUTING §8, harita §4.4): her belgede basta "Son guncelleme", sonda degisiklik
+// gecmisi bulunur. Kural 1 tarihleri karsilastirir ama ikisinden biri eksik belgeyi denetlemez.
+// Muaf: tarihli kayit ve raporlar (kayitlar/, raporlar/; tarih dosya adindadir), sablonlar
+// (docs/sablonlar/, SABLON-*.md) ve ADR'ler (son degisiklik tarihi ADR dizinindedir; kural 3a denetler).
+const LIVING_EXEMPT = /(^|\/)(kayitlar|raporlar)\/|^docs\/sablonlar\/|^docs\/adr\/ADR-\d{4}-|(^|\/)SABLON-[^/]*\.md$/;
+
+export function livingDocProblems(path, text) {
+  if (LIVING_EXEMPT.test(path)) return [];
+  const missing = [];
+  if (!headerDate(text)) missing.push('"**Son güncelleme:** YYYY-AA-GG" satırı');
+  if (!historyDates(text).length) missing.push('"Değişiklik Geçmişi" tablosu');
+  return missing.length ? [`${path}: ${missing.join(' ve ')} yok`] : [];
+}
+
+// ------------------------------------------------------------------ 11. veri dosyalari (#465)
+//
+// Kisisel veri iceren bir tablo veya belge depoya bir kez girerse git gecmisinden silinmesi
+// zordur (CONTRIBUTING §8, §11; K-44). Bu turler yalnizca imzali form kayitlarinin klasorunde
+// (docs/33061/<surec>/kayitlar/) bulunabilir; calisma dosyalari depo disinda tutulur.
+// Icerigin gercek kisi olup olmadigi incelemede kalir.
+const DATA_FILE = /\.(xlsx|xlsm|xls|ods|csv|tsv|docx|doc|odt)$/i;
+const DATA_ALLOWED = /^docs\/33061\/[^/]+\/kayitlar\//;
+
+export function dataFileProblems(paths) {
+  return paths.filter((p) => DATA_FILE.test(p) && !DATA_ALLOWED.test(p))
+    .map((p) => `${p}: veri dosyası yalnızca docs/33061/<süreç>/kayitlar/ altında bulunabilir`);
+}
+
 // ------------------------------------------------------------------ calistir
 
 function markdownFiles() {
@@ -693,6 +726,48 @@ if (!adrFiles.length) {
       } else {
         console.log(`✓ Kural envanteri: CONTRIBUTING'in ${sections} bölümü envanterde; anılan kapılar ADR-0011 §6'da`);
       }
+    }
+  }
+}
+
+// --- 10. yasayan belge basligi (#465)
+{
+  const living = [...docs, { path: 'CONTRIBUTING.md', text: read(join(ROOT, 'CONTRIBUTING.md')) }];
+  const subject = living.find((d) => d.path === 'CONTRIBUTING.md');
+  // Once denetimin kendisi: basligi ve gecmisi silinen belge yakalanmali; muaf yol gecmeli.
+  const noHeader = livingDocProblems(subject.path, subject.text.replace(/^\*\*Son güncelleme:\*\*.*$/m, ''));
+  const noHistory = livingDocProblems(subject.path, subject.text.replace(/^## Değişiklik Geçmişi[\s\S]*$/m, ''));
+  const exempt = livingDocProblems('docs/33061/TEC.9-dogrulama/raporlar/x.md', '# x');
+  if (noHeader.length !== 1 || noHistory.length !== 1 || exempt.length !== 0) {
+    fail('Yaşayan belge denetimi kendi sınamasını geçemedi');
+  } else {
+    const errors = living.flatMap((d) => livingDocProblems(d.path, d.text));
+    const count = living.filter((d) => !LIVING_EXEMPT.test(d.path)).length;
+    if (errors.length) {
+      fail(`Yaşayan belge: ${errors.length} belgede başlık veya geçmiş eksik (CONTRIBUTING §8; #465)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ Yaşayan belge: ${count} belgede "Son güncelleme" ve değişiklik geçmişi var`);
+    }
+  }
+}
+
+// --- 11. veri dosyalari (#465)
+{
+  const all = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], { cwd: ROOT, encoding: 'utf8' })
+    .split('\0').filter(Boolean);
+  // Once denetimin kendisi: kod klasorundeki tablo yakalanmali, imzali form gecmeli.
+  const probe = dataFileProblems(['src/backend/ornek.xlsx', 'docs/ornek.CSV', 'docs/33061/MAN.1-proje-planlama/kayitlar/form.docx']);
+  if (probe.length !== 2 || all.length < 100) {
+    fail('Veri dosyası denetimi kendi sınamasını geçemedi');
+  } else {
+    const errors = dataFileProblems(all);
+    const allowed = all.filter((p) => DATA_FILE.test(p)).length - errors.length;
+    if (errors.length) {
+      fail(`Veri dosyası: ${errors.length} dosya izinli klasör dışında (CONTRIBUTING §8, §11; #465)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ Veri dosyası: ${all.length} dosya tarandı; ${allowed} veri dosyası, hepsi imzalı kayıt klasöründe`);
     }
   }
 }

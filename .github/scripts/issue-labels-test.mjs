@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 
 // Hata kaydi etiket kurali (#393). Sinanan kod, is akisinin require ile yukledigi modulun kendisidir.
 const require = createRequire(import.meta.url);
-const { plan } = require('./issue-labels.cjs');
+const { plan, metadataProblems, metadataNote, METADATA_MARKER } = require('./issue-labels.cjs');
 
 const bug = (severity) => `### Ne oldu?\n\nx\n\n### Şiddet\n\n${severity}\n\n### Sürüm\n\n_No response_`;
 let failures = 0;
@@ -22,6 +22,13 @@ check('Elle verilen oncelik korunur', plan({ title: '[HATA] x', body: bug('Düş
 check('Etiketsiz [HATA] basligi: tur da eklenir', plan({ title: '[HATA] x', body: bug('Orta — x'), labels: [] }).add, ['surec:TEC.13', 'tur:hata', 'oncelik:orta']);
 check('Hata olmayan issue dokunulmaz', plan({ title: '[GÖREV] x', body: bug('Orta'), labels: ['tur:gelistirme'] }), { add: [], note: null });
 check('CRLF govde', plan({ title: '[HATA] x', body: bug('Orta — x').replace(/\n/g, '\r\n'), labels: ['tur:hata', 'surec:TEC.13'] }).add, ['oncelik:orta']);
+
+console.log('Butun issue: tur, surec, milestone (K-47; #465):');
+check('Tam issue', metadataProblems({ labels: ['tur:gelistirme', 'surec:MAN.8'], milestone: { title: 'SK' } }), []);
+check('NEGATIF: milestone yok', metadataProblems({ labels: ['tur:hata', 'surec:TEC.13'], milestone: null }), ['milestone']);
+check('NEGATIF: surec yok', metadataProblems({ labels: ['tur:gelistirme'], milestone: { title: 'SK' } }), ['`surec:` etiketi']);
+check('NEGATIF: hicbiri yok', metadataProblems({ labels: ['modul:genel'] }).length, 3);
+check('Not isaret tasir (bir kez yazilir)', metadataNote(['milestone']).startsWith(METADATA_MARKER), true);
 
 console.log(failures === 0 ? '\nTum ornekler beklendigi gibi.' : `\n${failures} ornek beklenenden farkli!`);
 process.exit(failures ? 1 : 0);

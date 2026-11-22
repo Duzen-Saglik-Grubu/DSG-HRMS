@@ -39,3 +39,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .github/scripts/open-points-check.mjs --sweep
+
+      # Acik issue'larda tur:, surec: ve milestone (K-47, CONTRIBUTING §10; #465). Bir gunden eski
+      # issue'da eksik varsa issue'ya bir kez not yazar; PR'lari engellemez.
+      - name: Issue etiket ve milestone taramasi
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node .github/scripts/issue-labels-test.mjs
+          node .github/scripts/issue-metadata-sweep.mjs

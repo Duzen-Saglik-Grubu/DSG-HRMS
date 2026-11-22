@@ -40,6 +40,19 @@ if ! printf '%s' "$SUBJECT" | grep -Eq "$PATTERN"; then
     exit 1
 fi
 
+# Ozet kucuk harfle baslar, sonunda nokta yok (K-23, CONTRIBUTING §4; #465). Kural
+# PR basligi denetimiyle ayni islevdir (.github/scripts/pr-rules.cjs). node yoksa
+# atlanir; PR basligi CI'da yine denetlenir.
+if command -v node >/dev/null 2>&1; then
+    ROOT=$(git rev-parse --show-toplevel)
+    if ! PROBLEMS=$(node -e 'const p=require(process.argv[1]).subjectProblems(process.argv[2]);if(p.length){console.log(p.join("\n"));process.exit(1)}' "$ROOT/.github/scripts/pr-rules.cjs" "$SUBJECT"); then
+        printf "%b" "${RED}"
+        echo " $PROBLEMS"
+        printf "%b" "${RESET}"
+        exit 1
+    fi
+fi
+
 # Ozet satiri uzunlugu
 LENGTH=$(printf '%s' "$SUBJECT" | wc -m | tr -d ' ')
 if [ "$LENGTH" -gt 72 ]; then
