@@ -14,7 +14,8 @@ import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink, useSearchParams } from 'react-router';
+import { Link as RouterLink } from 'react-router';
+import { useUrlSearchParams } from '@/shared/routing/useUrlSearchParams';
 import { DEFAULT_PAGE_SIZE, type PageRequest } from '@/shared/api/paging';
 import { ApiError } from '@/shared/api/problemDetails';
 import { queryKeys } from '@/shared/api/queryKeys';
@@ -45,7 +46,7 @@ export function CorrectionsPage() {
   const { t } = useTranslation();
   const canView = usePermission(permissions.correctionView);
   const queryClient = useQueryClient();
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useUrlSearchParams();
   const [status, setStatus] = useState<CorrectionStatusFilter>('new');
   const [request, setRequest] = useState<PageRequest>({ page: 1, pageSize: DEFAULT_PAGE_SIZE });
   const [closing, setClosing] = useState<Correction | null>(null);
