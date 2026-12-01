@@ -1,7 +1,7 @@
 # Paket Envanteri
 
 **Belge kimliği:** MIM-003
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-12-01
 **İlgili süreç:** TEC.5 (Tasarım), MAN.5 (Konfigürasyon Yönetimi)
 **İlgili kararlar:** `KR-001`, `KR-005`, `KR-006`, `KR-025`, `KR-026`, `KR-057`
 
@@ -173,7 +173,7 @@ Sürümler `src/frontend/dsg-hrms-web/package.json` dosyasında; `package-lock.j
 | react / react-dom | 19.2 | MIT | Arayüz kütüphanesi |
 | /material · /icons-material | 9.4 | MIT | Bileşen kütüphanesi ve tema |
 | /react · /styled | 11.14 | MIT | MUI stil motoru |
-| react-router | 8.3 | MIT | Yönlendirme, kod bölme |
+| react-router | 8.5 | MIT | Yönlendirme, kod bölme |
 | /react-query | 5.102 | MIT | Sunucu durumu (ADR-0015 §2) |
 | axios | 1.20 | MIT | HTTP istemcisi ve ara katmanlar |
 | i18next · react-i18next | 26.4 / 17.0 | MIT | Çoklu dil (ADR-0015 §9) |
@@ -297,3 +297,4 @@ Reddedilen bir paket varsa §2 tablosuna gerekçesiyle yazılır.
 | 2026-11-02 | 0.10 | §3.7.1 görüntü: SkiaSharp ve Linux yerel paketi eklendi; ImageSharp reddedilenlere işlendi (#313) | Bilgi İşlem |
 | 2026-11-04 | 0.11 | §3.7: ClosedXML 0.105.1, SixLabors.Fonts 1.0.1 sabit; PDFsharp/MigraDoc kaldırıldı ve reddedilenlere işlendi (AGPL-3.0); PDF SkiaSharp ile; test için PdfPig (`KR-131`, #330) | Bilgi İşlem |
 | 2026-11-14 | 0.12 | §4.3: güvenlik için zorlanan dolaylı paket `minimatch` ^11.0.1 (Dependabot #5, #393) | Bilgi İşlem |
+| 2026-12-01 | 0.13 | react-router 8.3 → 8.5 (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj, GHSA-mjj8-rxh9-q8f5); dolaylı `cross-spawn` 7.1.2, kilit dosyasında (#473) | Bilgi İşlem |

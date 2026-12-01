@@ -16,6 +16,7 @@ sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına daya
 ## [Yayımlanmamış]
 
 ### Güvenlik
+- **react-router 8.5.3'e yükseltildi (#473).** 01.12.2026'da yayımlanan üç duyuru kapatıldı: iki yüksek önemli (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj) ve bir orta önemli (GHSA-mjj8-rxh9-q8f5). Uygulama yönlendiriciyi istemci tarafında kullandığından açıklar doğrudan tetiklenmiyordu. Ekran davranışı değişmedi. Geliştirme aracı eslint üzerinden gelen `cross-spawn` de kritik önemli açık (GHSA-ghv9-86vm-4v8m) nedeniyle 7.1.2'ye yükseltildi.
 - **picomatch istisnası kaldırıldı (#443, `KR-149`).** GitHub, 17.11.2026'da yayımlanan GHSA-fc5q-39xc-vjpf duyurusunu 18.11.2026'da geri çekti; npm denetimi artık raporlamıyor. Kapı, rapordan kalkan duyurunun istisnasını "bayat" sayarak `main`'i düşürdü. Süreli istisna listesi boş; ön yüz bağımlılık kapısında orta ve üstü açık yok.
 
 ### Değiştirildi
