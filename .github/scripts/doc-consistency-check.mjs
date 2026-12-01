@@ -1,6 +1,6 @@
 // Belge tutarliligi denetimi (MAN.6 / TEC.3; #214, denetim A-06 ve TEC.3-7)
 //
-// On bir kural denetlenir; 3-11 sonradan eklendi, ayrintisi kendi bolumunde:
+// On iki kural denetlenir; 3-12 sonradan eklendi, ayrintisi kendi bolumunde:
 //   1. "Son guncelleme" basligi, degisiklik gecmisinin en yeni satirindan eski olamaz
 //      (harita bolum 4.4, MAN.6 YAKLASIM bolum 2.1). docs/ altindaki her .md dosyasinda, hem
 //      basinda "**Son guncelleme:** YYYY-AA-GG" hem sonunda "Degisiklik Gecmisi"
@@ -20,6 +20,8 @@
 //  10. Yasayan her belgede "Son guncelleme" ve degisiklik gecmisi VAR (#465, K-40); kural 1 yalnizca
 //      ikisi de olan belgeyi denetler, eksik olan sessizce kapsam disinda kalirdi.
 //  11. Kisisel veri icerebilecek dosya turleri yalnizca imzali kayit klasorlerinde (#465, K-44).
+//  12. Her "certbot certonly" komutu --deploy-hook icerir; yoksa yenilenen sertifika nginx'e
+//      kopyalanmaz (#386).
 //
 // Neden otomatik? 13.10.2026 modul sonu denetiminde 13 belgenin basligi gecmisin
 // gerisindeydi ve SYG bolum 1 sayimlari iki degisiklik talebi sonrasinda bayatti. Yazili
@@ -457,6 +459,30 @@ export function dataFileProblems(paths) {
     .map((p) => `${p}: veri dosyası yalnızca docs/33061/<süreç>/kayitlar/ altında bulunabilir`);
 }
 
+// ------------------------------------------------------------------ 12. sertifika komutu dagitim kancasi (#386)
+//
+// "certbot certonly" mevcut sertifikanin yenileme yapilandirmasini YALNIZCA komut satirindaki
+// seceneklerle yeniden yazar. Runbook §7.2'deki komutta --deploy-hook yoktu: 01.12.2026
+// yenilemesinde yapilandirmadaki renew_hook dustu, sertifika alindi ama /opt/dsg-hrms/tls'e
+// kopyalanmadi; nginx eski sertifikayi (bitis 16.12.2026) sunmaya devam etti. Kural: belge ve
+// betiklerdeki her "certbot certonly" komutu "--deploy-hook" icerir. Komut satir devamiyla
+// (\) birden cok satira bolunebilir; devam eden satirlar birlestirilerek okunur.
+// Secenek alan komut; duzyazidaki "`certbot certonly` ... yazar" gibi anmalar komut degildir.
+const CERTBOT_COMMAND = /\bcertbot\s+certonly\s+-/;
+
+export function certbotHookProblems(files) {
+  const errors = [];
+  for (const { path, text } of files) {
+    const joined = text.replace(/\\\n/g, ' ');
+    for (const line of joined.split('\n')) {
+      if (CERTBOT_COMMAND.test(line) && !/--deploy-hook\s+\S/.test(line)) {
+        errors.push(`${path}: "certbot certonly" komutunda --deploy-hook yok; yenilenen sertifika nginx'e kopyalanmaz (#386)`);
+      }
+    }
+  }
+  return errors;
+}
+
 // ------------------------------------------------------------------ calistir
 
 function markdownFiles() {
@@ -768,6 +794,31 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ Veri dosyası: ${all.length} dosya tarandı; ${allowed} veri dosyası, hepsi imzalı kayıt klasöründe`);
+    }
+  }
+}
+
+// --- 12. sertifika komutu dagitim kancasi (#386)
+{
+  const scripts = existsSync(join(ROOT, 'docker'))
+    ? readdirSync(join(ROOT, 'docker')).filter((f) => f.endsWith('.sh')).map((f) => ({ path: `docker/${f}`, text: read(join(ROOT, 'docker', f)) }))
+    : [];
+  const files = [...docs, ...scripts];
+  const commands = files.filter(({ text }) => CERTBOT_COMMAND.test(text.replace(/\\\n/g, ' '))).length;
+  // Once denetimin kendisi: 01.12.2026'daki komut yakalanmali; satir devamli dogru komut ve
+  // duzyazidaki anma gecmeli.
+  const prose = certbotHookProblems([{ path: 'sinama.md', text: '`certbot certonly` yapılandırmayı yeniden yazar.' }]);
+  const old = certbotHookProblems([{ path: 'sinama.md', text: 'certbot certonly --manual --manual-auth-hook /opt/acme/hook.sh --domain x' }]);
+  const split = certbotHookProblems([{ path: 'sinama.md', text: 'certbot certonly --manual \\\n  --deploy-hook /usr/local/sbin/x.sh \\\n  --domain x' }]);
+  if (old.length !== 1 || split.length !== 0 || prose.length !== 0 || commands === 0) {
+    fail('Sertifika komutu denetimi kendi sınamasını geçemedi (runbook §7.2 komutu bulunamamış olabilir)');
+  } else {
+    const errors = certbotHookProblems(files);
+    if (errors.length) {
+      fail(`Sertifika komutu: ${errors.length} sorun (#386)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ Sertifika komutu: ${commands} belgedeki "certbot certonly" komutunda --deploy-hook var`);
     }
   }
 }

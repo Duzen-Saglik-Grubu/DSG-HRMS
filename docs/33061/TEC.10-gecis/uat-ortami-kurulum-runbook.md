@@ -1,7 +1,7 @@
 # UAT Ortamı — Kurulum ve Dağıtım Runbook'u
 
 **Belge kimliği:** TEC.10-RB-001
-**Son güncelleme:** 2026-11-19
+**Son güncelleme:** 2026-12-01
 **İlgili süreçler:** TEC.10 (Geçiş), MAN.5 (Konfigürasyon Yönetimi)
 **İlgili kararlar:** `KR-024`, `KR-038`, `KR-065`, `KR-097`
 
@@ -20,7 +20,7 @@
 | **Uygulama dizini** | `/opt/dsg-hrms` (sırlar: `/opt/dsg-hrms/secrets/`, sertifika: `/opt/dsg-hrms/tls/`) |
 | **Erişim** | SSH anahtarı (`~/.ssh/dsg-hrms-uat`, geliştirici makinesi). Parola ile giriş, erişimin tamamen kaybolmaması için bilerek açık; parola yazışmaya girmez (`KR-102`, #174) |
 | **Amaç** | İK kabul testi (`KR-024`). **Gerçek personel verisiyle** çalışır: LOGO'dan okunur, maskelenmez; kabul testleri gerçek personelle yapılır. İleti gönderimi izin listesiyle sınırlıdır (§10.2). Risk ve önlemler: R-25 |
-| **Sertifika** | Let's Encrypt · **bitiş 16.12.2026** · yenileme **elle** (`KR-067`, `R-18`) |
+| **Sertifika** | Let's Encrypt · **bitiş 01.03.2027** (yenileme 01.12.2026, #386) · yenileme **elle** (`KR-067`, `R-18`) |
 
 ### Yayımlanan portlar
 
@@ -447,7 +447,7 @@ değişmez; onları **Yeniden şifrele** işi taşır. İşi yalnızca Sistem Y�
 | SSH anahtarla erişim | ✅ 06.10.2026 (#174). Parola ile giriş **bilerek açık** (`KR-102`) |
 | Sunucu parolasının değiştirilmesi | ✅ 06.10.2026 (Doğuş Uçanok) |
 | **HTTPS (TLS)** | ✅ Yapıldı — Let's Encrypt, 17.09.2026 (`KR-067`) |
-| **Sertifikanın süresinin dolması** | ⚠️ **İzleniyor** (`R-18`) — yenileme elle; bitiş **16.12.2026** |
+| **Sertifikanın süresinin dolması** | ⚠️ **İzleniyor** (`R-18`) — yenileme elle; bitiş **01.03.2027** (yenileme penceresi 30.01.2027'de açılır) |
 | **HSTS** | ⛔ Bilinçli olarak kapalı — gerekçe §7 |
 | Güvenlik duvarı | ⚠️ `ufw` kurulu değil. Dışarıya açık portlar (13.10.2026, `ss -ltnup`; TCP **ve UDP** sınanır): TCP 22, 80, 443; dışarıya açık UDP yok. API 5299 ve veritabanı 5434 yalnızca yerel |
 | Webmin (10000) | ✅ Kaldırıldı (06.10.2026, #179); belgelenmemişti ve kullanılmıyordu |
@@ -492,8 +492,20 @@ bu nedenle **kapatılmıştır** — açık bırakılsaydı certbot günde iki k
 1. **Önce certbot başlatılır**, sonra kayıt eklenir — tersi değil:
 
    ```bash
-   setsid nohup certbot certonly --manual --preferred-challenges dns      --manual-auth-hook /opt/acme/hook.sh      --agree-tos --no-eff-email --register-unsafely-without-email --non-interactive      --domain insankaynaklaritest.duzen.com.tr      > /opt/acme/certbot.log 2>&1 < /dev/null &
+   setsid nohup certbot certonly --manual --preferred-challenges dns \
+     --manual-auth-hook /opt/acme/hook.sh \
+     --deploy-hook /usr/local/sbin/dsg-renew-tls.sh \
+     --agree-tos --no-eff-email --register-unsafely-without-email --non-interactive \
+     --domain insankaynaklaritest.duzen.com.tr \
+     > /opt/acme/certbot.log 2>&1 < /dev/null &
    ```
+
+   > **`--deploy-hook` atlanmaz.** `certbot certonly`, yenileme yapılandırmasını
+   > (`/etc/letsencrypt/renewal/*.conf`) yalnızca komut satırındaki seçeneklerle yeniden
+   > yazar. Kanca komutta yoksa yapılandırmadaki `renew_hook` silinir. Sertifika alınır ama
+   > `/opt/dsg-hrms/tls`'e kopyalanmaz ve nginx eski sertifikayı sunmaya devam eder.
+   > 01.12.2026'da böyle oldu; kanca elle çalıştırıldı (#386). CI bu bayrağı denetler
+   > (ADR-0011 §6 A21 (12)).
 
 2. Beklenen değer okunur: `cat /opt/acme/expected-record.txt`
 
@@ -503,10 +515,12 @@ bu nedenle **kapatılmıştır** — açık bırakılsaydı certbot günde iki k
 
 4. Doğrulama izlenir: `tail -f /opt/acme/certbot.log`
 
-5. Başarılı olduğunda sertifika `renew_hook` ile `/opt/dsg-hrms/tls` altına kopyalanır
-   ve web konteyneri yeniden başlatılır — ek işlem gerekmez.
+5. Başarılı olduğunda `--deploy-hook` sertifikayı `/opt/dsg-hrms/tls` altına kopyalar ve
+   web konteynerini yeniden başlatır. Günlükte `Running deploy-hook command` satırı görülür;
+   görülmezse kanca elle çalıştırılır: `/usr/local/sbin/dsg-renew-tls.sh`.
 
-6. Doğrulanır (bkz. §7.3) ve **yeni bitiş tarihi bu runbook'un §1 tablosuna yazılır**.
+6. Doğrulanır (bkz. §7.3). **Yeni bitiş tarihi** bu runbook'un §1 tablosuna ve §6'ya,
+   KÖ-31'e ve R-18'e yazılır.
 
 > **Neden bu sıra?** certbot koşumu bir kez düşerse doğrulama yetkisi geçersizleşir ve
 > **yeni bir jeton** üretilir; eklenen kayıt işe yaramaz. 16–17.09.2026'da bu üç kez
@@ -535,6 +549,10 @@ curl -s -o /dev/null -w 'durum=%{http_code} hedef=%{redirect_url}
 
 # Bitiş tarihi
 openssl x509 -in /opt/dsg-hrms/tls/fullchain.pem -noout -enddate
+
+# Sunulan sertifika certbot'un aldığıyla aynı mı? (#386) İki parmak izi eşit olmalı.
+openssl x509 -in /etc/letsencrypt/live/insankaynaklaritest.duzen.com.tr/fullchain.pem -noout -fingerprint -sha256
+echo | openssl s_client -connect insankaynaklaritest.duzen.com.tr:443 \n  -servername insankaynaklaritest.duzen.com.tr 2>/dev/null | openssl x509 -noout -fingerprint -sha256
 ```
 
 `./docker/deploy-uat.sh` bu kontrolleri dağıtımın sonunda **kendisi yapar** ve
@@ -863,3 +881,4 @@ curl -sI https://insankaynaklaritest.duzen.com.tr/health/live | grep -i "^date";
 | 2026-11-18 | 1.19 | §3.1: yük betikleri (`tools/load-test`) de aktarılır; KPÖ ölçümü kurulan commit'in betikleriyle yapılır (#446) | Bilgi İşlem |
 | 2026-11-19 | 1.20 | §3.7 imaj saklama ve boş alan: saklama kuralı (çalışan, önceki, son baseline), kurulum öncesi 15 GB eşiği, kurulum sonrası temizlik, elle temizlik; §3.5 A6 özetinde disk doluluğu; §3.6 imaj notu §3.7'ye bağlandı (#450) | Bilgi İşlem |
 | 2026-11-19 | 1.21 | §3.5: "Dağıtan" `HRMS_DEPLOYER` değişkeninden; iki kayda aynı değer, elle düzeltme yok (#451) | Bilgi İşlem |
+| 2026-12-01 | 1.22 | §7.2: sertifika yenilendi, bitiş 01.03.2027 (§1, §6); komuta `--deploy-hook` eklendi (olmadan `certonly` yenileme yapılandırmasındaki kancayı siler, sertifika nginx'e kopyalanmadı); adım 5 ve 6; §7.3 parmak izi karşılaştırması (#386) | Bilgi İşlem |
