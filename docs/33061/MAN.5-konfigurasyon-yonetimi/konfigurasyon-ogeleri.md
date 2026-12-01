@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.5-KOL
 **Süreç:** MAN.5 — Konfigürasyon Yönetimi (`MAN.5.BP2`, `BP3`)
-**Son güncelleme:** 2026-11-19 · **Sahibi:** Bilgi İşlem
+**Son güncelleme:** 2026-12-01 · **Sahibi:** Bilgi İşlem
 **Kaynak:** T3 süreç denetimi, bulgu BULGU-05 (#132)
 
 > Konfigürasyon öğesi (KÖ), değiştiğinde sistemin davranışını veya kanıtını değiştiren ve
@@ -66,7 +66,7 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | KÖ | Öğe | Yer | Sahibi | Değişiklik yolu |
 |---|---|---|---|---|
 | KÖ-30 | UAT sır dosyası | `/opt/dsg-hrms/secrets/.env.uat` (izin `600`) | Bilgi İşlem | Elle, runbook §2.2 ve §9–§10'a göre. **İçerik depoya girmez.** Değişken listesi KÖ-12'deki `.env.uat.example`'ın alt kümesidir (12.11.2026'da doğru değildi, D-08; #391 ile yeniden doğru ve CI'da denetleniyor). Özel nitelikli veri anahtarı üç yuvada tutulur (`PERSONAL_DATA_KEY_K1..K3`); döndürmede yeni anahtar bir sonraki boş yuvaya yazılır (runbook §5.1; ADR-0020 §3); varsayılanı olan isteğe bağlı değişkenler (ör. `IDENTITY_PUBLIC_BASE_URL`) yazılmayabilir (konfigürasyon denetimi 13.10.2026, D-08). `secrets/` dizininde yalnızca bu dosya bulunur; eski kopya bırakılmaz (#207). **Dağıtım betiği denetler (#391):** başka dosya varsa dağıtım durur (D-09) |
-| KÖ-31 | UAT TLS sertifikası | `/opt/dsg-hrms/tls/`; doğrulama dosyaları `/opt/acme/` (kanca, beklenen kayıt, günlük; BK-31) | Bilgi İşlem | `renew-tls.sh` ile 90 günde bir, elle (`KR-067`, R-18). Bitiş: 16.12.2026 |
+| KÖ-31 | UAT TLS sertifikası | `/opt/dsg-hrms/tls/`; doğrulama dosyaları `/opt/acme/` (kanca, beklenen kayıt, günlük; BK-31) | Bilgi İşlem | `renew-tls.sh` ile 90 günde bir, elle (`KR-067`, R-18). Bitiş: 01.03.2027 (yenileme 01.12.2026, #386) |
 | KÖ-32 | NTP kaynakları | `/etc/chrony/sources.d/dsg-hrms-ntp.sources` | Bilgi İşlem | Elle, runbook NTP bölümü (#103, R-21) |
 | KÖ-33 | Docker Engine ve işletim sistemi | UAT sunucusu (Ubuntu 26.04) | Bilgi İşlem | **İşletim sistemi güvenlik güncellemeleri** `unattended-upgrades` ile kendiliğinden kurulur; iz `/var/log/apt/history.log`. **Docker Engine ve sürüm yükseltmeleri** elle, runbook §2.1. Yeniden başlatma gerektiğinde (`/var/run/reboot-required`) duyurulmuş bir zamanda yapılır; son yeniden başlatma 13.10.2026 (#207). Masaüstü kurulumundan kalan Avahi ve CUPS servisleri 13.10.2026'da kapatıldı ve maskelendi (#207, runbook §6). Her konfigürasyon denetiminde `apt` geçmişi ve bekleyen yeniden başlatma sınanır (§1) |
 | KÖ-34 | SSH erişimi | UAT sunucusu `/root/.ssh/authorized_keys`; geliştirici makinesinde `~/.ssh/dsg-hrms-uat` | Bilgi İşlem | Elle. Anahtarla erişim; parola girişi bilerek açık (`KR-102`, #174) |
@@ -120,3 +120,4 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | 2026-11-19 | 1.11 | KÖ-20: imaj saklama kuralı ve derleme önbelleği sınırı (`v0.3.0-rc.1` konfigürasyon denetimi B-1, D-21; #450) | Bilgi İşlem |
 | 2026-11-19 | 1.12 | KÖ-21: geri dönüş betiği de yazar; "Dağıtan" tek kaynaktan (`v0.3.0-rc.1` konfigürasyon denetimi B-2, D-02; #451) | Bilgi İşlem |
 | 2026-11-19 | 1.13 | KÖ-09: imaj tanımlarında apt yeniden denemeli (#455) | Bilgi İşlem |
+| 2026-12-01 | 1.14 | KÖ-31: sertifika yenilendi, bitiş 01.03.2027 (#386) | Bilgi İşlem |

@@ -220,7 +220,7 @@ raporunda ayrıca ele alınır.
 | **O / E / Puan** | 3 / 3 / **9** |
 | **Sahibi** | Bilgi İşlem |
 | **Önlem** | (1) **Sistem içi uyarı** (asıl önlem): Y4 Sistem Yönetimi modülünde sertifikanın kalan geçerlilik günü izlenir; eşiğin (varsayılan 10 gün) altına düştüğünde sistem yöneticisine **e-posta ve SMS** gönderilir — bkz. gereksinim #42. Uyarı, **sunulan** sertifikadan okunur; böylece "dosya yenilendi ama nginx yeniden yüklenmedi" durumu da yakalanır. (2) Alıcı tek kişi değil, **sistem yöneticisi rolüdür**; tek kişinin izinli olması uyarıyı kör etmez. (3) **Ara dönem** (Y4 hazır olana kadar): sertifikanın bitiş tarihi UAT runbook'una yazılır ve Bilgi İşlem takvim hatırlatmasıyla takip eder. (4) **HSTS bilinçli olarak kapalı tutulur**: sertifika kaçırılırsa kullanıcı uyarıyı atlayarak sisteme erişebilir; HSTS bunu imkânsız kılardı. HSTS ancak yenileme otomatikleştiğinde açılacaktır. |
-| **Durum** | Açık — ara dönem önlemi yürürlükte; asıl önlem A3 aşamasında (#42). **12.11.2026:** sunulan sertifika 16.12.2026'da bitiyor (Let's Encrypt); yenileme 16.11'den sonra #386 ile. **13.11.2026:** yenileme 01.12.2026'da yapılacak (`KR-139` (6)) |
+| **Durum** | Açık — ara dönem önlemi yürürlükte; asıl önlem A3 aşamasında (#42). **12.11.2026:** sunulan sertifika 16.12.2026'da bitiyor (Let's Encrypt); yenileme 16.11'den sonra #386 ile. **13.11.2026:** yenileme 01.12.2026'da yapılacak (`KR-139` (6)). **01.12.2026:** yenilendi, yeni bitiş **01.03.2027**; bir sonraki yenileme penceresi 30.01.2027'de açılır. Yenilemede sertifika alındı ama nginx'e kopyalanmadı: komutta `--deploy-hook` yoktu ve `certbot certonly` yapılandırmadaki kancayı sildi. Kanca elle çalıştırıldı, sunulan sertifika doğrulandı. Komut düzeltildi; CI artık bayrağı denetliyor (ADR-0011 A21 (12); #386) |
 
 ### R-19 — Üyelikte bilgilerin eşleştiğinin dolaylı olarak anlaşılması (`KR-078`)
 | | |
@@ -445,3 +445,4 @@ yükseltmelerde majör şema değişikliği olmadığı bilgisiyle **6'dan 3'e d
 | 2026-11-18 | 1.21 | R-29: dokuzuncu olay (`picomatch`, yamasız; #434) ve önlem 5 (`KR-149`); önlem 1'deki eşik güncellendi | Bilgi İşlem |
 | 2026-11-18 | 1.22 | R-29 önlem 5: picomatch duyurusu geri çekildi, bayat istisna `main`'i düşürdü ve silindi (#443) | Bilgi İşlem |
 | 2026-12-01 | 1.23 | R-29: onuncu olay (`cross-spawn`, `react-router`; yamalı, yükseltildi; #473) | Bilgi İşlem |
+| 2026-12-01 | 1.24 | R-18: sertifika 01.12.2026'da yenilendi, bitiş 01.03.2027; kopyalanmayan sertifika ve kalıcı önlem (#386) | Bilgi İşlem |
