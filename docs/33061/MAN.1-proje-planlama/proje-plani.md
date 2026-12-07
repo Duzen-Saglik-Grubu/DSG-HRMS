@@ -3,7 +3,7 @@
 **Belge kimliği:** MAN.1-PP
 **Süreç:** MAN.1 — Proje Planlama
 **Sürüm:** 0.3 — **onaylandı** (Elvan Laleli Şahin (Yönetim Kurulu Üyesi), 09.10.2026)
-**Son güncelleme:** 2026-11-20
+**Son güncelleme:** 2026-12-07
 **Plan sahibi:** Bilgi İşlem Birim Sorumlusu
 **33061 karşılığı:** *Project objectives*, *Project constraints*, *Project plan*,
 *Project infrastructure needs*, *Project human resources needs*
@@ -151,7 +151,7 @@ kabulden sonra aynı commit `vX.Y.0` olarak etiketlenir. Numaralar kabul sıras�
 | A0 — Hazırlık | ✅ Tamamlandı | — |
 | A1 — İskelet | ✅ Tamamlandı (12.09.2026) | `v0.1.0` |
 | A2 — T3 Kimlik | **Kabul edildi ve kapandı** (G3 ve G4, 13.10.2026; `KR-105`) | `v0.2.0` |
-| A2 — T1 Personel | **Geliştirme tamamlandı; UAT'de** (G1 19.10.2026; geliştirme sonu denetimi 12.11.2026, #385). **Kabul hedefi: 23–27.11.2026 haftası** (`KR-151`; ilk hedef 16–20.11.2026); ön koşul düzeltici işler #386–#395 (`KR-139`). Kabul hazırlığı #388 | `v0.3.0` (kabulde) |
+| A2 — T1 Personel | **Geliştirme tamamlandı; UAT'de** (G1 19.10.2026; geliştirme sonu denetimi 12.11.2026, #385). **Kabul oturumu: 08.12.2026 15:00** (`KR-152`; önceki hedefler 23–27.11.2026, `KR-151`, ve 16–20.11.2026); ön koşul düzeltici işler #386–#395 (`KR-139`). Kabul hazırlığı #388 | `v0.3.0` (kabulde) |
 | A2 — T2 Organizasyon | **Sıradaki modül** (`KR-139`). Gereksinim çalışma dosyası (BK-21) toplantıdan önce birlikte gözden geçirilir; ardından İK gereksinim toplantısı (`KR-068`) | kabul sırasıyla |
 | A2 — T4, T5 | İK gereksinim toplantısı bekliyor (`KR-068`) | kabul sırasıyla |
 
@@ -305,3 +305,4 @@ MAN.2 kapsamında yürütülür.
 | 2026-10-13 | 0.3.1 | §5.2 durum sütunu: T3 kabul edildi, `v0.2.0` (#206). Kapsam ve takvim değişmedi; yeniden onay gerekmez | Bilgi İşlem |
 | 2026-11-13 | 0.3.2 | §5.2: T1 geliştirme tamamlandı, kabul hedefi 16–20.11.2026; sıradaki modül T2 (`KR-139`, #388). §11 madde 2: üretim kurulumu proje sonunda, bütçe yok. Kapsam değişmedi; plan §5 sıra üzerinden olduğu için modül sırası ve kabul haftası takvim revizyonu sayılmaz, yeniden onay gerekmez | Bilgi İşlem |
 | 2026-11-20 | 0.3.3 | §5.2: T1 kabul hedefi 23–27.11.2026 haftası; İK oturumu ilk haftada yapamıyor (`KR-151`, #458). Kabul haftası takvim revizyonu sayılmaz (0.3.2); yeniden onay gerekmez | Bilgi İşlem |
+| 2026-12-07 | 0.3.4 | §5.2: T1 kabul oturumu 08.12.2026 15:00; 23–27.11.2026 haftasında yapılamadı (`KR-152`, #475). Kabul tarihi takvim revizyonu sayılmaz (0.3.2); yeniden onay gerekmez | Bilgi İşlem |
