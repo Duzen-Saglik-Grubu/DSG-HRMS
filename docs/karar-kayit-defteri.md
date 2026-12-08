@@ -1,7 +1,7 @@
 # Karar Kayıt Defteri
 
 **Belge kimliği:** KKD
-**Son güncelleme:** 2026-12-07
+**Son güncelleme:** 2026-12-08
 **Amaç:** Proje boyunca alınan kararların tek ve resmî kaydı. Bir kararın *ne olduğu*,
 *neden alındığı* ve *ne zaman alındığı* buradan izlenir.
 **İlgili süreçler:** MAN.2 (Proje Değerlendirme ve Kontrol), TEC.2, TEC.5
@@ -178,6 +178,7 @@
 | KR-150 | 2026-11-18 | **UAT'ye yalnızca CI'ı başarılı commit kurulur** | `KR-142`'yi genişletir: `deploy-uat.sh`, kurulacak commit'in `ci.yml` çalışması başarıyla bitmemişse durur (sürüyor, başarısız veya çalışma yok). Bilerek kurmak için `ALLOW_FAILED_CI=1`; kayda sürümün yanına "(CI başarısız)" yazılır | 17.11.2026'da `1eaee8f`, `main` CI'ı üç dakika önce kırmızıya dönmüşken UAT'ye kuruldu; betik CI sonucuna bakmıyordu (#434) | Doğuş Uçanok, Bilgi İşlem Birim Sorumlusu (18.11.2026, oturumdaki karar sorusu; #434) | Yürürlükte |
 | KR-151 | 2026-11-20 | **T1 kabul oturumu 23–27.11.2026 haftasında** | `KR-139` (5)'teki 16–20.11.2026 haftasının yerine geçer; oturum 23–27.11.2026 haftasında yapılır, günü İK belirler. Ön koşul (düzeltici işler #386–#395) ve `KR-139` (6) TLS yenileme tarihi (01.12.2026) değişmez | İK oturumu 16–20.11.2026 haftasında yapamıyor. Sertifika 16.12.2026'da bittiği için #386'nın kabulden sonra kapanan TLS adımına pay kalır. Proje planı §5.2'ye göre kabul haftası takvim revizyonu sayılmaz | Doğuş Uçanok, Bilgi İşlem Birim Sorumlusu, İK ile oturum planlamasında (20.11.2026; #458) | **Değiştirildi** → `KR-152` (08.12.2026 15:00) |
 | KR-152 | 2026-12-07 | **T1 kabul oturumu 08.12.2026 15:00** | `KR-151`'deki 23–27.11.2026 haftasının yerine geçer; oturum 08.12.2026 saat 15:00'te UAT'de yapılır. Kabul planı, kabul adayı (`v0.3.0-rc.1`) ve giriş ölçütleri değişmez | İK'nın yoğunluğu nedeniyle oturum 23–27.11.2026 haftasında yapılamadı; İK tarihi 08.12.2026 olarak belirledi. TLS sertifikası 01.12.2026'da yenilendi (bitiş 01.03.2027, #386); oturum sertifika süresi içinde. Proje planı §5.2'ye göre kabul tarihi takvim revizyonu sayılmaz | Doğuş Uçanok, Bilgi İşlem Birim Sorumlusu, İK ile oturum planlamasında (07.12.2026; #475) | Yürürlükte |
+| KR-153 | 2026-12-08 | **T1 Personel Yönetimi kabul edildi (G3)** | (1) İK, `v0.3.0-rc.1` (`42d62bf`) sürümünü kabul etti; koşul yok. (2) 13 senaryonun tamamı geçti; 12 kanıt gösterimi incelendi; PİN-01 uygun (5 aktif rol üyesinin 5'inde gizlilik taahhüdü var); PG-PERS-24 ve 34'ün T2'ye kalması ve T-01…T-16 teyit maddeleri uygun bulundu. (3) Kabul edilen commit `v0.3.0` olarak etiketlenir ve T1 baseline'ı olur (`KR-097`). (4) Islak imzalar onaylı kalite belgeleriyle birlikte toplanır (`KR-107`) | Onaylı 45 paydaş gereksiniminin tamamı senaryo, kanıt gösterimi veya incelemeyle karşılandı; karşılanmayan "Olmalı" gereksinim yok; kabulde `[HATA]` kaydı açılmadı | Elvan Laleli Şahin, İnsan Kaynaklarından Sorumlu Yönetim Kurulu Üyesi; kabul formu `TEC.11-gecerleme/kayitlar/2026-12-08-t1-kabul-formu.md` (#481) | Yürürlükte |
 
 ---
 
@@ -269,3 +270,4 @@
 | 2026-11-18 | 5.32 | KR-149 (ön yüz bağımlılık kapısında süreli istisna) ve KR-150 (UAT'ye yalnızca CI'ı başarılı commit) eklendi (#434) | Bilgi İşlem |
 | 2026-11-20 | 5.33 | KR-151 eklendi: T1 kabul haftası 23–27.11.2026; `KR-139` (5)'in haftası için yönlendirme (#458) | Bilgi İşlem |
 | 2026-12-07 | 5.34 | KR-152 eklendi: T1 kabul oturumu 08.12.2026 15:00; `KR-151` değiştirildi (#475) | Bilgi İşlem |
+| 2026-12-08 | 5.35 | KR-153 eklendi: T1 Personel Yönetimi kabul edildi (G3), `v0.3.0` (#481) | Bilgi İşlem |

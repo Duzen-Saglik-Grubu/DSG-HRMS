@@ -45,6 +45,12 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 > - **Yeniden kurulum:** 19:05 satırı. Etiketin kaynağı, `main`'deki düzeltilmiş kurulum betiğiyle (#441) kuruldu; A6 yeniden oluşturulan kapsayıcılarla geçti.
 > - Ayrıntı: [`2026-11-18-uat-geri-donus-sinamasi.md`](2026-11-18-uat-geri-donus-sinamasi.md).
 >
+> **`v0.3.0` (08.12.2026):** Kabul edilen sürümün etiketi `42d62bf`'dedir, yani
+> `v0.3.0-rc.1` ile aynı commit (`KR-097`, `KR-153`). UAT'ye yeniden kurulum yapılmadı;
+> 18.11.2026 19:05 UTC kurulumu geçerlidir. 07.12.2026'de API kapsayıcısı izin listesi için
+> `up -d` ile yeniden oluşturuldu; imaj ve commit değişmedi (#475). Dağıtım betiği satırı
+> yeniden kurulumda yazar; bu not elle eklendi (#481).
+>
 > **Notlar tablonun üstündedir:** betik satırı dosyanın sonuna ekler; tablonun altına yazılan not
 > tabloyu böler (T1 denetimi A-16, YB-05).
 
