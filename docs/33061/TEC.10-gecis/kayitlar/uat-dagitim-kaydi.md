@@ -51,6 +51,15 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 > `up -d` ile yeniden oluşturuldu; imaj ve commit değişmedi (#475). Dağıtım betiği satırı
 > yeniden kurulumda yazar; bu not elle eklendi (#481).
 >
+> **Yeniden başlatma (09.12.2026):** Bekleyen güvenlik güncellemeleri için sunucu mesai dışında,
+> kullanıcı onayıyla yeniden başlatıldı (#490, konfigürasyon denetimi D-14). Kurulum yapılmadı;
+> imaj ve commit değişmedi (`42d62bf`).
+> - **Önce:** çekirdek `7.0.0-43`, açık kalma 13.11.2026 23:39'dan beri; `/var/run/reboot-required` 09.12 06:09 tarihli (çekirdek, `linux-base`, `libc6`, `dbus`).
+> - **Sonra:** çekirdek `7.0.0-48`, `reboot-required` yok; üç kapsayıcı `unless-stopped` ile kendiliğinden kalktı, yeniden başlama sayısı 0.
+> - **A6:** Betikteki komutlar elle çalıştırıldı (A6'nın kurulumdan bağımsız komutu henüz yok, #490). Kapsayıcı imajlarının OCI etiketi `42d62bf`; web `200`.
+> - **İzin listesi (#477):** ortam dosyasındaki ve çalışan kapsayıcıdaki liste aynı (37 adres). Dosyadaki değer tek tırnak içindedir, Compose tırnağı atar. Bu nedenle ham özetler farklı çıkar; karşılaştırma tırnak, boşluk ve büyük-küçük harf ayıklandıktan sonra yapılır.
+> - Satır betikle değil, elle yazıldı; sunucudaki kayda da aynı satır eklendi.
+>
 > **Notlar tablonun üstündedir:** betik satırı dosyanın sonuna ekler; tablonun altına yazılan not
 > tabloyu böler (T1 denetimi A-16, YB-05).
 
@@ -68,3 +77,4 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 | 2026-11-18T15:05:32Z | v0.3.0-rc.1 | `42d62bf` | Claude (Doğuş Uçanok onayıyla) | A6 ✓ sağlık 3/3, migration `20261117160540`, port 22/80/443, sır dizini, günlük 0 hata |
 | 2026-11-18T19:01:14Z | v0.2.0-113-g1eaee8f (geri dönüş) | `1eaee8f` | Claude (Doğuş Uçanok onayıyla) | geri dönüş provası (A6.1); migration `20261117160540`; satır elle yazıldı, betik kayıt adımında durdu (#444) |
 | 2026-11-18T19:05:07Z | v0.3.0-rc.1 | `42d62bf` | Claude (Doğuş Uçanok onayıyla) | A6.1 provasından sonra etiketten yeniden kurulum; A6 ✓ sağlık 3/3, migration `20261117160540`, port 22/80/443, sır dizini, günlük 0 hata |
+| 2026-12-09T18:49:16Z | v0.3.0-rc.1 (yeniden başlatma) | `42d62bf` | Claude (Doğuş Uçanok onayıyla) | yeniden başlatma, kurulum yok; A6 ✓ sağlık 3/3, migration `20261117160540`, port 22/80/443, sır dizini, günlük 0 hata, disk %18 |
