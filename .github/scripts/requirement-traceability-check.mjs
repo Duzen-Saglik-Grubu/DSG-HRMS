@@ -11,6 +11,9 @@
 //      (#122: SYG-KMLK-060/061/062 bu denetim olmadığı için hiçbir kapıya takılmadan kaldı.)
 //      Modül kabul edilmeden (SYG'de baseline yokken) eksik kanıt uyarıdır; SYG koddan önce
 //      yazılır. Kabulde baseline yazılınca hata olur (#272).
+//   6. Kabul raporu olan modülün SYG'sinde baseline yazılı. (#485: T1 kabul edilip
+//      `v0.3.0` etiketlendi, SYG-PERS'e baseline yazılmadı; 5. denetim uyarıda kaldı.
+//      T3'te de aynı satır kabulden sonra düzeltici işle yazılmıştı, #217.)
 //
 // Neden otomatik? Eşleme üç yerde duruyor (SYG §4, SYG §8, matris). Elle tutulan üç
 // kopya, ilk değişiklikte birbirinden ayrılır ve izlenebilirlik varmış gibi görünür.
@@ -29,6 +32,7 @@ const STAKEHOLDER_DIR = join(ROOT, 'TEC.2-paydas-ihtiyac-ve-gereksinimleri/payda
 const SYSTEM_DIR = join(ROOT, 'TEC.3-sistem-yazilim-gereksinimleri/gereksinimler');
 const MATRIX_PATH = join(ROOT, 'izlenebilirlik-matrisi.md');
 const REPORT_DIR = join(ROOT, 'TEC.9-dogrulama');
+const ACCEPTANCE_DIR = join(ROOT, 'TEC.11-gecerleme/raporlar');
 const TEST_DIRS = ['src/backend/tests', 'src/frontend/dsg-hrms-web/src'];
 const NON_TEST_METHODS = ['Analiz', 'İnceleme', 'Gösterim'];
 
@@ -84,6 +88,16 @@ export function checkVerification(module, systemDoc, testTexts, reportTexts) {
  */
 export function isBaselined(systemDoc) {
   return /^\*\*Onay durumu:\*\*.*\bv\d+\.\d+\.\d+/m.test(systemDoc);
+}
+
+/** Belge başlığındaki "**Modül:** T1 Personel Yönetimi" -> "T1 Personel Yönetimi". */
+export function moduleName(doc) {
+  return /^\*\*Modül:\*\*\s*([^·\n]+?)\s*(?:·|$)/m.exec(doc)?.[1];
+}
+
+/** Kabul raporu olan modüller (TEC.11 raporlar/*-kabul-raporu.md başlığından). */
+export function acceptedModules(acceptanceReports) {
+  return new Set(acceptanceReports.map(moduleName).filter(Boolean));
 }
 
 /** "SYG-KMLK-013, 016" ->["SYG-KMLK-013", "SYG-KMLK-016"]; "—" -> [] */
@@ -168,9 +182,16 @@ if (!isBaselined('**Onay durumu:** Bilgi İşlem; baseline `v0.2.0` (13.10.2026)
   console.error('✗ baseline tanıma kuralı kendi sınamasını geçemedi');
   process.exit(1);
 }
+// Kabul eslemesinin kendisi: modul adi okunamazsa kabul edilmis modul baseline'siz gecer.
+if (!acceptedModules(['# R\n\n**Modül:** T1 Personel Yönetimi\n']).has(moduleName('**Modül:** T1 Personel Yönetimi · **Sürüm:** x'))
+  || acceptedModules(['# R\n\n**Süreç:** TEC.11\n']).size !== 0) {
+  console.error('✗ kabul eşleme kuralı kendi sınamasını geçemedi');
+  process.exit(1);
+}
 
 const matrixDoc = readFileSync(MATRIX_PATH, 'utf8');
 const testTexts = TEST_DIRS.flatMap((d) => walk(d, isTestFile)).map((p) => readFileSync(p, 'utf8'));
+const accepted = acceptedModules(walk(ACCEPTANCE_DIR, (p) => p.endsWith('-kabul-raporu.md')).map((p) => readFileSync(p, 'utf8')));
 const reportTexts = walk(REPORT_DIR, (p) => p.endsWith('.md')).map((p) => readFileSync(p, 'utf8'));
 let failures = 0;
 
@@ -214,6 +235,9 @@ for (const module of modules) {
   const errors = [
     ...check(module, stakeholderDoc, systemDoc, matrixDoc),
     ...(baselined ? unverified : []),
+    ...(!baselined && accepted.has(moduleName(systemDoc))
+      ? [`Modül kabul edildi (TEC.11 kabul raporu var), ama SYG "Onay durumu" satırında baseline sürümü yok; sürüm kontrol listesi B2 (#485)`]
+      : []),
   ];
   if (errors.length) {
     console.error(`✗ ${module}: ${errors.length} sorun`);

@@ -1,7 +1,7 @@
 # Olgunluk Seviyesi Kriterleri ve Öz Değerlendirme
 
 **Belge kimliği:** 33061-OSK
-**Son güncelleme:** 2026-11-12
+**Son güncelleme:** 2026-12-09
 **Hedef:** TS ISO/IEC TS 33061 kapsamındaki süreçlerde **Yetenek Seviyesi 2 (Yönetilen Süreç)**
 **Dayanak:** TS ISO/IEC TS 33061 (süreç boyutu) + TS ISO/IEC 33020 (ölçüm çerçevesi, Madde 5)
 
@@ -127,25 +127,35 @@ kanıtın fiilen mevcut olmasına göre yapılır — "yapılacak" olan sayılma
 
 | Süreç | PA 1.1 | PA 2.1 | PA 2.2 | Seviye | Not |
 |---|---|---|---|---|---|
-| MAN.1 Proje planlama | L | L | L | 1 | Plan 13.10'dan beri güncellenmedi; T1 hedef tarihi ve sıradaki modül kararı yok (#388) |
-| MAN.2 Proje değerlendirme ve kontrol | L | L | L | 1 | Durum raporu 3 ve risk gözden geçirmesi denetimle yazıldı; dönem içinde ara gözden geçirme yok |
-| MAN.4 Risk yönetimi | L | L | L | 1 | R-29 olayları işlendi; R-09, R-24, R-30, R-31 denetime kadar bayat kaldı |
-| MAN.5 Konfigürasyon yönetimi | L | L | L− | 1 | Dağıtım kaydı sunucuyla 7/7; örnek ortam dosyaları ve öğe listesi eksik, sentetik birim kaldı (#391, #392) |
-| MAN.6 Bilgi yönetimi | L | L | L | 1 | Defter T1'de beş kez güncellendi; UAT'de yeniden kayıt dışı sır kopyası (#386) |
-| MAN.8 Kalite güvence | L+ | L+ | L | 1 | 13.10 işleri 13/13 kapandı; K1–K6 dönemde ölçülmedi; boyut denetimi şablonla geçiyor (#390) |
-| TEC.2 Paydaş ihtiyaç ve gereksinimleri | L+ | L | L+ | 1 | 9 değişiklik talebi kayıtlı; dördünde İK onayı yok veya birleştirmeden sonra (#387) |
-| TEC.3 Sistem/yazılım gereksinimleri | L+ | L+ | L+ | 1 | 79 SYG, 29 AN; izlenebilirlik CI'da; KPÖ sapması ve paydaşa geri bildirim yazılı değil (#392) |
-| TEC.5 Tasarım tanımlama | L+ | L | L− | 1 | Tasarım gözden geçirmesi yapıldı; ADR'ler üçüncü kez kararların gerisinde (#389) |
-| TEC.7 Gerçekleştirme | L+ | L | L | 1 | Etiket ve atlanamaz maddeler 89/89; DoD kırpılması, 5 kaçan hata (#390, #395) |
-| TEC.8 Entegrasyon | L+ | L | L | 1 | e2e T1'i kapsıyor (15 senaryo); entegrasyon raporu kabul adayında yazılacak (#388) |
-| TEC.9 Doğrulama | L+ | L+ | L | 1 | 77/79 SYG kanıtlı; UAT performans ölçümü; T1 doğrulama raporu kabul adayında (#388) |
-| TEC.10 Geçiş | L+ | L | L | 1 | T1 UAT'ye runbook ile kuruldu; dal commit'i çalıştı, geri dönüş yordamı yok (#391, #394) |
-| TEC.11 Geçerleme | L+ | L | L | 1 | T3 kanıtı korunuyor (#213); T1 kabul aşaması planlanmadı (#388) |
-| TEC.13 Bakım | L | L− | L− | 1 | 17 hata ve 6 kırmızı otomatik kayıtlı; eğilim raporu ve Dependabot kuralı yok (#393) |
+| MAN.1 Proje planlama | L | L | L | 1 | Plan dönemde dört kez revize edildi; kaynak, bütçe ve öncelik kararları RACI'deki A rolüne gitmedi (`KR-139`, #487) |
+| MAN.2 Proje değerlendirme ve kontrol | L+ | L | L+ | 1 | Durum raporu 3 zamanında; rapor 2 ve 3 Üst Yönetim'e iletilmedi (#487); takvim kayması 10 gün geç işlendi (#489) |
+| MAN.4 Risk yönetimi | L | L | L | 1 | R-18, R-29, R-30 önlemleri işledi; R-15 ve PV1 güncellenmedi, beş olay deftere girmedi (#489) |
+| MAN.5 Konfigürasyon yönetimi | L+ | L+ | L | 1 | A6 beş kurulumda betikle kayıtlı; elle işlemler doğrulanmıyor, yeniden başlatma bekliyor (konfigürasyon denetimi D-14, #490) |
+| MAN.6 Bilgi yönetimi | L+ | L | L | 1 | Defter ve öğe listesi dönem içinde güncellendi; TLS yenilemesinin sunucu konumları eksikti (bu denetimde eklendi) |
+| MAN.8 Kalite güvence | L+ | L+ | L+ | 1 | 12.11 planı 10/10 kapandı (medyan 1,70 gün); inceleme notu kalıplaştı, K-38 üç kez ihlal edildi (#494) |
+| TEC.2 Paydaş ihtiyaç ve gereksinimleri | L+ | L+ | L+ | 1 | Ek B teşhisi F; düzeltme: imzalanacak formda T-10 başlığı eski anlamda (#486), İK onayları Bilgi İşlem aracılığıyla |
+| TEC.3 Sistem/yazılım gereksinimleri | L+ | L+ | L+ | 1 | Ek B teşhisi F; düzeltme: kabulde SYG baseline yazılmadı (T3'ün tekrarı; bu denetimde düzeltildi ve CI'a bağlandı) |
+| TEC.5 Tasarım tanımlama | L+ | L+ | L | 1 | ADR dizini ve tahsis CI'da tuttu; `KR-148` bir ADR kararını sınıflandırılmadan değiştirdi (#495) |
+| TEC.7 Gerçekleştirme | L+ | L+ | L | 1 | Yeni mimari testleri ve lint kuralı; iki hata önceki örnek düzeltmelerinin sınıfından (#491) |
+| TEC.8 Entegrasyon | L+ | L | L− | 1 | Entegrasyon raporu kabul edilen sürüme bağlanmadı (T3 YB-07'nin tekrarı, #488) |
+| TEC.9 Doğrulama | L+ | L+ | L+ | 1 | Ek C teşhisi F−; doğrulama raporu ve G2 kabul adayına bağlandı, 80/80 SYG kanıtlı; performans raporu 0.5'te (#486) |
+| TEC.10 Geçiş | L+ | L+ | L+ | 1 | Runbook, A6 ve canlı geri dönüş provası; betik kusurları canlıda bulunuyor (#493) |
+| TEC.11 Geçerleme | L+ | L+ | L | 1 | Ek C teşhisi F−; kabul koşulsuz; adaydan sonraki düzeltmeler değerlendirilmedi (#486), form imzasız |
+| TEC.13 Bakım | L+ | L | L | 1 | Etiket 19/19, eğilim raporu ve Dependabot kuralı işledi; `main` izleme sınırları (#492), sınıf taraması yok (#491) |
 
-**Dayanak:** `MAN.8-kalite-guvence/raporlar/2026-11-12-t1-gelistirme-sonu-denetimi.md` (T1 geliştirme sonu). Önceki: `…/2026-10-13-t3-modul-sonu-denetimi.md` (T3 modül sonu), `…/2026-10-02-t3-surec-denetimi.md`
+**Dayanak:** `MAN.8-kalite-guvence/raporlar/2026-12-09-t1-modul-sonu-denetimi.md` (T1 modül sonu). Önceki: `…/2026-11-12-t1-gelistirme-sonu-denetimi.md` (T1 geliştirme sonu), `…/2026-10-13-t3-modul-sonu-denetimi.md` (T3 modül sonu), `…/2026-10-02-t3-surec-denetimi.md`
 
-> **Seviye 2'nin önündeki engeller (12.11.2026):** 15 sürecin tamamı yine Seviye 1'de; hiçbirinde
+> **Seviye 2'nin önündeki engeller (09.12.2026):** 15 sürecin tamamı Seviye 1'de. 13 süreç
+> ilerledi, TEC.8 geriledi, MAN.1 ve MAN.4 yerinde. Dört süreç (TEC.2, TEC.3, TEC.9, TEC.11)
+> eklerde Seviye 2 eşiğini **teşhis olarak** geçti; ana rapor beyan etmedi. Dördünde de kabul
+> kanıtındaki eksikleri süreç değil denetim buldu; öz değerlendirme bağımsız teyit almadı.
+> Engeller: (1) **yönetim arayüzü:** kaynak, bütçe ve risk kabulü kararları RACI'deki A rolüne
+> gitmiyor; durum raporları Üst Yönetim'e iletilmiyor (#487). (2) **İkinci modülde tekrar:**
+> entegrasyon raporu, SYG baseline'ı ve sınıf yerine örnek düzeltmesi (#488, #491).
+> (3) **Sunucuda elle işlemler** kayıttan ayrışıyor (#490). Ayrıntı: T1 modül sonu denetimi
+> ve ekleri; düzeltici işler #486–#496.
+>
+> Önceki (12.11.2026): 15 sürecin tamamı yine Seviye 1'de; hiçbirinde
 > PA 1.1 = F değil. Dokuz süreç ilerledi (MAN.2, MAN.6, MAN.8, TEC.2, TEC.3, TEC.5, TEC.9, TEC.11, TEC.13),
 > dördü geriledi (MAN.1, MAN.4, MAN.5, TEC.10), ikisi yerinde. Ortak engel aynı: **sürdürmek.**
 > (1) Denetimin yakaladığı her düzeltme kendi maddesinde kalıyor; kök neden ikinci modülde
@@ -201,3 +211,4 @@ Seviye 2. PA 1.1 ≥ L ise Seviye 1. Aksi hâlde Seviye 0.
 | 2026-10-02 | 0.3 | §6 T3 sonu süreç denetimiyle güncellendi (MAN.8-SGR-2026-10-02, #117) | Bilgi İşlem |
 | 2026-10-13 | 0.4 | §6 T3 modül sonu denetimiyle güncellendi (Ek A, B, C): 15 sürecin tamamı Seviye 1; Seviye 2 engelleri notu yeniden yazıldı | Bilgi İşlem |
 | 2026-11-12 | 0.5 | §6 T1 geliştirme sonu denetimiyle güncellendi (#385): 15 süreç Seviye 1; dokuz süreç ilerledi, dördü geriledi; engeller notu | Bilgi İşlem |
+| 2026-12-09 | 0.6 | §6 T1 modül sonu denetimiyle güncellendi (#485): 15 süreç Seviye 1; dört sürecin Seviye 2 teşhisi beyan edilmedi (gerekçe ana rapor §3.1); engeller notu | Bilgi İşlem |

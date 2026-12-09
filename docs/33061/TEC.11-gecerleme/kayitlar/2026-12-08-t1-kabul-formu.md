@@ -97,6 +97,14 @@
 | T-15 — İK sicil sırasını kişi bazında değiştirir; ilk sıradaki esas sicil (değişiklik talebi #424) | Uygun |
 | T-16 — Tarihçe işe girişten başlar, LOGO görevlendirme geçmişini tamamen yansıtır (değişiklik talepleri #425, #432) | Uygun |
 
+> **T-10 başlığı (09.12.2026, T1 modül sonu denetimi Ek B B-04):** Word formdaki T-10 başlığı
+> "Geçmiş, devreye alma gününden başlar" #425'ten önceki anlamı taşıyor. Kabul planındaki T-10
+> yorumu 16–17.11.2026'de (plan 0.5, 0.6) güncellendi: tarihçe kişi bazında **işe giriş tarihinden**
+> başlar, dönemler LOGO görevlendirme geçmişindendir (T-16). Boş form bu güncellemeden sonra
+> yeniden üretilmedi. İK aynı oturumda T-16'yı ayrıca uygun buldu; anlam farkı kabul kararını
+> değiştirmez. Formun asıl nüshası değiştirilmez; ıslak imzadan önce İK'ya bu not gösterilir
+> (#486).
+
 ## 5. Gözlemler (kullanım kolaylığı)
 
 > Modülün kullanıcı arayüzü sade, anlaşılır ve kullanım açısından kolay bir yapıya sahip.
@@ -145,3 +153,4 @@
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-12-08 | 1.0 | Oturumda doldurulan formdan depoya alındı; Word formun özeti ve üst verisi temizlenmiş kopyası (`KR-107`, #481) | Bilgi İşlem |
+| 2026-12-09 | 1.1 | §4.1: T-10 başlığının eski anlamı notu (T1 modül sonu denetimi Ek B B-04, #485) | Bilgi İşlem |

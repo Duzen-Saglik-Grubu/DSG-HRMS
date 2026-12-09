@@ -1,6 +1,6 @@
 // Belge tutarliligi denetimi (MAN.6 / TEC.3; #214, denetim A-06 ve TEC.3-7)
 //
-// On iki kural denetlenir; 3-12 sonradan eklendi, ayrintisi kendi bolumunde:
+// On uc kural denetlenir; 3-13 sonradan eklendi, ayrintisi kendi bolumunde:
 //   1. "Son guncelleme" basligi, degisiklik gecmisinin en yeni satirindan eski olamaz
 //      (harita bolum 4.4, MAN.6 YAKLASIM bolum 2.1). docs/ altindaki her .md dosyasinda, hem
 //      basinda "**Son guncelleme:** YYYY-AA-GG" hem sonunda "Degisiklik Gecmisi"
@@ -22,6 +22,8 @@
 //  11. Kisisel veri icerebilecek dosya turleri yalnizca imzali kayit klasorlerinde (#465, K-44).
 //  12. Her "certbot certonly" komutu --deploy-hook icerir; yoksa yenilenen sertifika nginx'e
 //      kopyalanmaz (#386).
+//  13. Her belge bir "# " basligiyla baslar; betikle yapilan bir duzenleme metni dosyanin
+//      basina yazarsa yakalanir (#485).
 //
 // Neden otomatik? 13.10.2026 modul sonu denetiminde 13 belgenin basligi gecmisin
 // gerisindeydi ve SYG bolum 1 sayimlari iki degisiklik talebi sonrasinda bayatti. Yazili
@@ -483,6 +485,17 @@ export function certbotHookProblems(files) {
   return errors;
 }
 
+// ------------------------------------------------------------------ 13. belgenin ilk satiri baslik (#485)
+//
+// #427'de SYG-PERS'e betikle yapilan bir duzenleme, dort tablo satirina eklenecek "080"i
+// "undefined" onekiyle dosyanin ilk satirina yazdi. Belge 23 gun boyunca bozuk kaldi; izlenebilirlik
+// denetimi tablolari okudugu icin fark etmedi ve T1 modul sonu denetiminde bulundu (Ek B, #485).
+// Kural: docs/ altindaki her .md dosyasi "# " ile baslar (UTF-8 BOM olmadan).
+export function headingProblems(files) {
+  return files.filter(({ text }) => !text.startsWith('# '))
+    .map(({ path, text }) => `${path}: ilk satır başlık değil ("${text.split('\n')[0].slice(0, 40)}"); betikle yapılan bir düzenleme metni dosyanın başına yazmış olabilir (#485)`);
+}
+
 // ------------------------------------------------------------------ calistir
 
 function markdownFiles() {
@@ -819,6 +832,24 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ Sertifika komutu: ${commands} belgedeki "certbot certonly" komutunda --deploy-hook var`);
+    }
+  }
+}
+
+// --- 13. belgenin ilk satiri baslik (#485)
+{
+  // Once denetimin kendisi: #427'deki bozuk ilk satir yakalanmali, normal belge gecmeli.
+  const bad = headingProblems([{ path: 'sinama.md', text: 'undefined067, 069, 080 |# SYG-PERS\n' }]);
+  const good = headingProblems([{ path: 'sinama.md', text: '# Başlık\n\nmetin\n' }]);
+  if (bad.length !== 1 || good.length !== 0 || docs.length < 40) {
+    fail('Başlık denetimi kendi sınamasını geçemedi');
+  } else {
+    const errors = headingProblems(docs);
+    if (errors.length) {
+      fail(`İlk satır: ${errors.length} belge başlıkla başlamıyor (#485)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ İlk satır: ${docs.length} belgenin hepsi başlıkla başlıyor`);
     }
   }
 }
