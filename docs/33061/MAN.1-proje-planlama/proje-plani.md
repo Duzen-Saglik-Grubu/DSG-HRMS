@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.1-PP
 **Süreç:** MAN.1 — Proje Planlama
-**Sürüm:** 0.3.6 — onaylı temel **0.3** (Elvan Laleli Şahin (Yönetim Kurulu Üyesi), 09.10.2026); 0.3.x değişiklikleri takvim revizyonu sayılmadı
+**Sürüm:** 0.3.7 — onaylı temel **0.3** (Elvan Laleli Şahin (Yönetim Kurulu Üyesi), 09.10.2026); 0.3.x değişiklikleri takvim revizyonu sayılmadı
 **Son güncelleme:** 2026-12-09
 **Plan sahibi:** Bilgi İşlem Birim Sorumlusu
 **33061 karşılığı:** *Project objectives*, *Project constraints*, *Project plan*,
@@ -152,7 +152,7 @@ kabulden sonra aynı commit `vX.Y.0` olarak etiketlenir. Numaralar kabul sıras�
 | A1 — İskelet | ✅ Tamamlandı (12.09.2026) | `v0.1.0` |
 | A2 — T3 Kimlik | **Kabul edildi ve kapandı** (G3 ve G4, 13.10.2026; `KR-105`) | `v0.2.0` |
 | A2 — T1 Personel | **Kabul edildi ve kapandı** (G3 08.12.2026, `KR-153`; G4 09.12.2026, kapanış gözden geçirmesi `MAN.2-…/kayitlar/2026-12-09-t1-kapanis-gozden-gecirmesi.md`) | `v0.3.0` |
-| A2 — T2 Organizasyon | **Sıradaki modül** (`KR-139` (7); İK teyidi durum raporu 4 ile isteniyor, #487). Gereksinim çalışma dosyası (BK-21) toplantıdan önce birlikte gözden geçirilir; ardından İK gereksinim toplantısı (`KR-068`) | kabul sırasıyla |
+| A2 — T2 Organizasyon | **Sıradaki modül** (`KR-139` (7); İK teyidi 09.12.2026, `KR-154`). Gereksinim çalışma dosyası (BK-21) toplantıdan önce birlikte gözden geçirilir; ardından İK gereksinim toplantısı (`KR-068`) | kabul sırasıyla |
 | A2 — T4, T5 | İK gereksinim toplantısı bekliyor (`KR-068`) | kabul sırasıyla |
 
 **T3 önce geliştirildi.** Diğer bütün modüller giriş ve yetkilendirmeye bağımlı olduğu için
@@ -308,3 +308,4 @@ MAN.2 kapsamında yürütülür.
 | 2026-12-07 | 0.3.4 | §5.2: T1 kabul oturumu 08.12.2026 15:00; 23–27.11.2026 haftasında yapılamadı (`KR-152`, #475). Kabul tarihi takvim revizyonu sayılmaz (0.3.2); yeniden onay gerekmez | Bilgi İşlem |
 | 2026-12-08 | 0.3.5 | §5.2: T1 kabul edildi (G3, 08.12.2026, `KR-153`, #481); sürümü `v0.3.0` | Bilgi İşlem |
 | 2026-12-09 | 0.3.6 | §5.2: T1 kapandı (G4); T2 için İK teyidi. Başlıkta sürüm ile onaylı temel ayrıldı (T1 modül sonu denetimi A-07, #485) | Bilgi İşlem |
+| 2026-12-09 | 0.3.7 | §5.2: İK, T2'nin sıradaki modül olmasını teyit etti (`KR-154`, #487) | Bilgi İşlem |

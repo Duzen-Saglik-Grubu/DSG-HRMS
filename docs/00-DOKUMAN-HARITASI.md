@@ -185,6 +185,7 @@ Aşağıdaki tablolarda "33061 Süreç Çıktısı" sütunu, standardın Madde 5
 | Gözden geçirme sonucu | `kayitlar/YYYY-AA-GG-<modül>-kapanis-gozden-gecirmesi.md` (G4) |
 | Değişiklik talebi | GitHub Issue (etiket: `tur:degisiklik-talebi`) |
 | Alınan dersler | `kayitlar/YYYY-AA-GG-<modül>-alinan-dersler.md` |
+| Üst Yönetim teyit talebi | `kayitlar/2026-12-09-ust-yonetim-teyit-talebi.md` (durum raporu 4 §6; `KR-139` kararlarının teyidi, #487) |
 
 #### MAN.4 — Risk Yönetimi
 📁 `docs/33061/MAN.4-risk-yonetimi/`
@@ -293,3 +294,4 @@ Bazı kanıtlar birden fazla sürece hizmet eder. Tek kopya tutulur:
 | 2026-11-21 | 0.14 | MAN.8: kural denetim envanteri (#72) | Bilgi İşlem |
 | 2026-12-08 | 0.15 | TEC.11: T1 kabul raporu (#481) | Bilgi İşlem |
 | 2026-12-09 | 0.16 | MAN.8 ve MAN.5: T1 modül sonu denetimi ve konfigürasyon denetimi (#485) | Bilgi İşlem |
+| 2026-12-09 | 0.17 | MAN.2: Üst Yönetim teyit talebi (#487) | Bilgi İşlem |
