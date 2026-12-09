@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.10-KL-SURUM
 **Süreç:** TEC.10 — Geçiş, MAN.5 — Konfigürasyon Yönetimi, TEC.9 — Doğrulama, TEC.11 — Geçerleme
-**Son güncelleme:** 2026-11-19 · **Sahibi:** Bilgi İşlem
+**Son güncelleme:** 2026-12-09 · **Sahibi:** Bilgi İşlem
 **Dayanak:** `KR-097` (sürümleme), `KR-110` (konfigürasyon denetimi sıklığı), CONTRIBUTING §9
 
 > **Neden var?** T3'te sürüm adımları beş ayrı belgede yazılıydı ve kontrol listesi yoktu.
@@ -41,7 +41,7 @@ dener ve Bilgi İşlem kabul planının senaryolarını prova eder.
 | # | Adım | Kanıt |
 |---|---|---|
 | B1 | **Kabul kaydı PR'ı:** kabul formunun Markdown kaydı ve doldurulmuş Word formun üst verisi temizlenmiş kopyası (aslının ve kopyanın SHA-256 özetiyle, `KR-107`); kabul raporu; izlenebilirlik matrisinin "Kabul" sütunu; kabul planı durumu; karar defterine kabul kaydı; bilgi kayıt defteri; CHANGELOG `[X.Y.0]` ve README | PR |
-| B2 | Kabul edilen commit (son aday) **`vX.Y.0`** olarak etiketlenir; bu modülün baseline'ıdır. UAT'de aynı commit çalıştığı için yeniden kurulum gerekmez; dağıtım kaydına not düşülür | `git tag -n2` |
+| B2 | Kabul edilen commit (son aday) **`vX.Y.0`** olarak etiketlenir; bu modülün baseline'ıdır. UAT'de aynı commit çalıştığı için yeniden kurulum gerekmez; dağıtım kaydına not düşülür. Modülün SYG belgesinin "Onay durumu" satırına baseline yazılır (`vX.Y.0`, tarih, kabul kararı); kabul raporu olan modülün SYG'si baseline'sızsa CI düşer (`requirement-traceability-check.mjs` denetim 6, #485) | `git tag -n2`; SYG başlığı |
 | B3 | Modülün **`[GEREKSİNİM]` issue'su** kabul ölçütlerinin kanıtlarıyla kapatılır | Issue yorumu |
 
 ## C. Modül kapanışı (G4)
@@ -65,3 +65,4 @@ dener ve Bilgi İşlem kabul planının senaryolarını prova eder.
 | 2026-11-15 | 1.2 | A6: kurulum öncesi kopya ve geri dönüş (`KR-144`, #394) | Bilgi İşlem |
 | 2026-11-18 | 1.3 | A6.1: canlı geri dönüş provası, modülün ilk adayında ve geri dönüş yordamı değiştiğinde; A9'a kaydı (#399; 15.11.2026 geri dönüş sınaması §4'ün önerisi kalıcı adım oldu) | Bilgi İşlem |
 | 2026-11-19 | 1.4 | A6: boş alan eşiği, imaj saklama kuralı ve disk doluluğu (#450) | Bilgi İşlem |
+| 2026-12-09 | 1.5 | B2: SYG baseline satırı ve CI denetimi (T1 modül sonu denetimi B-07, #485) | Bilgi İşlem |

@@ -1,13 +1,13 @@
-undefined067, 069, 080 |undefined066, 070–071, 080 |undefined070–071, 074, 080 |undefined070–071, 073, 080 |# SYG-PERS — T1 Personel Yönetimi Sistem/Yazılım Gereksinimleri
+# SYG-PERS — T1 Personel Yönetimi Sistem/Yazılım Gereksinimleri
 
 **Belge kimliği:** TEC.3-SYG-PERS
 **Süreç:** TEC.3 — Sistem/Yazılım Gereksinimlerinin Tanımlanması
 **Modül:** T1 Personel Yönetimi
-**Kaynak:** `TEC.2/paydas-gereksinimleri/PG-PERS.md` (19.10.2026'da İK onaylı, 45 gereksinim; değişiklik talepleri #270, #284, #333, #355, #424, #425)
+**Kaynak:** `TEC.2/paydas-gereksinimleri/PG-PERS.md` (19.10.2026'da İK onaylı, 45 gereksinim; değişiklik talepleri #270, #284, #333, #355, #424, #425, #432)
 **Tasarım:** ADR-0019…ADR-0022 (`KR-121`…`KR-126`); T1 tasarım gözden geçirmesi (`TEC.5-tasarim-tanimlama/raporlar/2026-10-22-t1-tasarim-gozden-gecirme.md`)
-**Son güncelleme:** 2026-11-17
+**Son güncelleme:** 2026-12-09
 **Sahibi:** Bilgi İşlem
-**Onay durumu:** Bilgi İşlem (RACI TEC.3 A); değişiklikler PR onayıyla (`KR-096`). Baseline, T1'in kabul etiketiyle yazılır (`KR-097`, `KR-111`); o zamana kadar geliştirme sürüyor.
+**Onay durumu:** Bilgi İşlem (RACI TEC.3 A); baseline `v0.3.0` (08.12.2026, `KR-153`); değişiklikler PR onayıyla (`KR-096`). Baseline'dan sonraki değişiklik yeni sürümün baseline'ına girer (`KR-097`, `KR-111`).
 
 > **Paydaş gereksinimi *ne* istendiğini söyler; bu belge sistemin bunu *hangi
 > davranışla* karşılayacağını söyler.** Her madde doğrulanabilir, tek anlamlıdır ve en
@@ -65,11 +65,11 @@ yeri değiştiğinde iki tablo aynı PR'da güncellenir; yolların varlığını
 
 | Kod | Öğe | Ne yapar | Konum | Karşıladığı SYG-PERS | ADR |
 |---|---|---|---|---|---|
-| `E` | Personel ekranları | Liste (kart ızgarası ve tablo), kişi kartı, kendi profilim, senkronizasyon durumu, veri kalitesi raporu, düzeltme talepleri | `src/frontend/dsg-hrms-web/src/features/personnel/`; ortak bileşenler `src/frontend/dsg-hrms-web/src/shared/` | 008–010, 017, 020, 022–027, 029–030, 032–034, 036–045, 048, 052, 056–057, 070–071, 073 | 0015; 0019 |
-| `P` | Personel API'si | Liste, kart, fotoğraf, tarihçe, HRMS'te girilen alanlar, senkronizasyon, veri kalitesi | `src/backend/Dsg.Hrms.Api/Personnel/` — `/api/v1/personnel/` | 001, 008–010, 019–020, 022–024, 029, 032–033, 036, 038–040, 042–044, 051–052, 056–057, 066, 070–071, 074 | 0010; 0019 |
-| `U` | Personel uygulama servisleri | Kart, liste, tarihçe, görev, evlilik, acil durum kişisi, veri kalitesi; HRMS alanlarının depoları | `src/backend/Dsg.Hrms.Application/Personnel/` (`Cards`, `Listing`, `History`, `Duties`, `Marriage`, `EmergencyContacts`, `Quality`); `src/backend/Dsg.Hrms.Infrastructure/Personnel/` | 016–020, 022, 024–027, 029, 031, 033–036, 038–044, 051–053, 055, 057–059, 063, 066, 070–071 | 0019; 0021 |
+| `E` | Personel ekranları | Liste (kart ızgarası ve tablo), kişi kartı, kendi profilim, senkronizasyon durumu, veri kalitesi raporu, düzeltme talepleri | `src/frontend/dsg-hrms-web/src/features/personnel/`; ortak bileşenler `src/frontend/dsg-hrms-web/src/shared/` | 008–010, 017, 020, 022–027, 029–030, 032–034, 036–045, 048, 052, 056–057, 070–071, 073, 080 | 0015; 0019 |
+| `P` | Personel API'si | Liste, kart, fotoğraf, tarihçe, HRMS'te girilen alanlar, senkronizasyon, veri kalitesi | `src/backend/Dsg.Hrms.Api/Personnel/` — `/api/v1/personnel/` | 001, 008–010, 019–020, 022–024, 029, 032–033, 036, 038–040, 042–044, 051–052, 056–057, 066, 070–071, 074, 080 | 0010; 0019 |
+| `U` | Personel uygulama servisleri | Kart, liste, tarihçe, görev, evlilik, acil durum kişisi, veri kalitesi; HRMS alanlarının depoları | `src/backend/Dsg.Hrms.Application/Personnel/` (`Cards`, `Listing`, `History`, `Duties`, `Marriage`, `EmergencyContacts`, `Quality`); `src/backend/Dsg.Hrms.Infrastructure/Personnel/` | 016–020, 022, 024–027, 029, 031, 033–036, 038–044, 051–053, 055, 057–059, 063, 066, 070–071, 080 | 0019; 0021 |
 | `S` | Kapsamlı sorgu ve görünürlük politikası | `ICurrentUserScope`, `IPersonnelQuery`, `PersonFieldVisibility`, maske | `src/backend/Dsg.Hrms.Application/Personnel/Access/`; `src/backend/Dsg.Hrms.Infrastructure/Personnel/PersonnelQuery.cs`, `CurrentUserScope.cs` | 020, 022, 024, 028, 030–032, 034, 036, 038–043, 050–053, 063 | 0019 §1–§2, §6 |
-| `M` | Personel alan modeli | Kişi genişlemesi, korumalı alanlar, fotoğraf, atama, görev, evlilik, acil durum; tablo yapılandırmaları | `src/backend/Dsg.Hrms.Domain/Personnel/`; `src/backend/Dsg.Hrms.Infrastructure/Data/Configurations/`; `personnel` şeması | 003, 006, 013–015, 017–019, 021, 030, 034–036, 038–043, 045–046, 052, 054, 067, 069 | 0021 §1–§3, §6 |
+| `M` | Personel alan modeli | Kişi genişlemesi, korumalı alanlar, fotoğraf, atama, görev, evlilik, acil durum; tablo yapılandırmaları | `src/backend/Dsg.Hrms.Domain/Personnel/`; `src/backend/Dsg.Hrms.Infrastructure/Data/Configurations/`; `personnel` şeması | 003, 006, 013–015, 017–019, 021, 030, 034–036, 038–043, 045–046, 052, 054, 067, 069, 080 | 0021 §1–§3, §6 |
 | `L` | LOGO senkronizasyon işi (genişler) | Yeni alanlar, fotoğraf özeti ve küçük hâli, tarih aralıklı atama, şema denetimi, uyarılar | `src/backend/Dsg.Hrms.Application/Personnel/Sync/`; `src/backend/Dsg.Hrms.Infrastructure/Logo/`; `src/backend/Dsg.Hrms.Infrastructure/Personnel/PersonnelSyncWorker.cs` | 001–008, 010–015, 018, 021, 070 | 0003; 0021 §2, §4–§5 |
 | `T` | Düzeltme talebi | "İK'ya bildir" talebi, İK listesi ve kapatma | `src/backend/Dsg.Hrms.Application/Personnel/Corrections/`; `src/backend/Dsg.Hrms.Infrastructure/Personnel/CorrectionStore.cs`; `personnel.correction_request` | 045–049 | 0022 §3 |
 | `A` | Dışa aktarma | Alan seçmeli Excel ve PDF, rapor yazıcıları | `src/backend/Dsg.Hrms.Application/Personnel/Export/`; `src/backend/Dsg.Hrms.Application/Common/Reports/`; `src/backend/Dsg.Hrms.Infrastructure/Reports/` | 032–033, 035, 039, 053, 059 | 0014; 0022 §4; 0023 |
@@ -623,3 +623,4 @@ madde `İptal` notuyla kalır.
 | 2026-11-16 | 0.33 | **Değişiklik talebi #424** (İK onayı 16.11.2026): SYG-PERS-080 eklendi (§4.12, elle sicil sırası); SYG-PERS-017 ve 022 esas sicilde elle sırayı anar (`KR-146`); §1 sayılar, §2.5 tahsis, §8 | Bilgi İşlem |
 | 2026-11-16 | 0.34 | **Değişiklik talebi #425** (İK onayı 16.11.2026, kapsam değişikliği dâhil): SYG-PERS-011 altıncı tablo `LH_001_ASSIGN`; SYG-PERS-018 HRMS öncesi dönemler LOGO görevlendirme geçmişinden; SYG-PERS-020 tarihçe işe giriş tarihinden, yalnızca değişiklik, "LOGO'da kayıt yok"; AN-03 (`KR-147`); §2.5 tahsis | Bilgi İşlem |
 | 2026-11-17 | 0.35 | **Değişiklik talebi #432** (İK onayı 17.11.2026): SYG-PERS-018 dönemler tamamen LOGO görevlendirme geçmişinin yansıması, her senkronizasyonda eşitleme; SYG-PERS-021 son dönem çıkışın ertesi günü; AN-03 ve AN-19 notu (`KR-148`) | Bilgi İşlem |
+| 2026-12-09 | 0.36 | Baseline `v0.3.0` (T1 kabul edildi, `KR-153`); kaynak satırına #432; ilk satıra yanlışlıkla eklenen metin kaldırıldı ve SYG-PERS-080 öğe tablosundaki `E`, `P`, `U`, `M` satırlarına yazıldı (#427'deki düzenleme hatası). T1 modül sonu denetimi Ek B B-07, B-08 (#485) | Bilgi İşlem |

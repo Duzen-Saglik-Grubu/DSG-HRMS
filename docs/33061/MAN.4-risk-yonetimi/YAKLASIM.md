@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.4-YAK
 **Süreç:** MAN.4 — Risk Yönetimi
-**Son güncelleme:** 2026-11-20
+**Son güncelleme:** 2026-12-09
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: hedefler, gözden geçirme sıklığı, sorumluluklar ve yetkiler, arayüzler. `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -29,8 +29,9 @@ olay kaydıyla yönetilir (TEC.13). Risk niteliğindeki olay ayrıca risk defter
 ### 2.1 Tek kaynak
 
 Riskin tek kaydı `risk-kayit-defteri.md`'dir. Başka belgede anılan risk (ADR, karar,
-denetim raporu) defterdeki `R-NN` numarasına atıf yapar. 14.11.2026'da defterde 32 kayıt
-vardır (R-01…R-30): 10 açık, 11 izlenen, 3 kabul edilmiş, 6 kapalı (defter §3).
+denetim raporu) defterdeki `R-NN` numarasına atıf yapar. Kayıt ve durum sayıları yalnızca
+defter §3'te tutulur; bu belge ve diğer belgeler sayıyı tekrarlamaz, §3'e atıf yapar.
+Tekrarlanan sayım her olayda bayatlar (T1 modül sonu denetimi A-06).
 
 ### 2.2 Belirleme: riskler nereden gelir?
 
@@ -168,3 +169,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) gözden geçirilir.
 | 2026-10-14 | 1.2 | T3 modül sonu gözden geçirmesi: §2.1 kayıt sayısı (30), §2.2 olay kaynaklı yeni riskler, §2.4 R-25 kabulü (`KR-103`), §2.5 son gözden geçirme 13.10.2026, §7 durum sütunu (#214) | Bilgi İşlem |
 | 2026-11-14 | 1.3 | §2.1: kayıt sayısı 32; §7 #5 kapandı (#216) (T1 geliştirme sonu denetimi A-13; #392) | Bilgi İşlem |
 | 2026-11-20 | 1.4 | §7: sütun başlığı "Durum"; durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408) | Bilgi İşlem |
+| 2026-12-09 | 1.5 | §2.1: sayım kaldırıldı, defter §3'e atıf (yanlış aralık ve durum sayıları; T1 modül sonu denetimi A-06, #485) | Bilgi İşlem |

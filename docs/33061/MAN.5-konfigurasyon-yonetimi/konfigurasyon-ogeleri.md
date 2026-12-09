@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.5-KOL
 **Süreç:** MAN.5 — Konfigürasyon Yönetimi (`MAN.5.BP2`, `BP3`)
-**Son güncelleme:** 2026-12-01 · **Sahibi:** Bilgi İşlem
+**Son güncelleme:** 2026-12-09 · **Sahibi:** Bilgi İşlem
 **Kaynak:** T3 süreç denetimi, bulgu BULGU-05 (#132)
 
 > Konfigürasyon öğesi (KÖ), değiştiğinde sistemin davranışını veya kanıtını değiştiren ve
@@ -46,7 +46,7 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | KÖ-12 | Örnek ortam dosyaları | `docker/.env.example`, `docker/.env.uat.example` | Yığının kullandığı her değişkeni içermeli ve fazlasını içermemeli (§ denetim D-04). **CI denetler (#391):** `env-example-check.mjs`, compose ↔ örnek birebir; T1'de iki zorunlu sır örneğe eklenmemişti (D-07) |
 | KÖ-13 | Dağıtım, TLS ve veritabanı hesabı betikleri | `docker/deploy-uat.sh`, `rollback-uat.sh` (geri dönüş, `KR-144`; #394), `renew-tls.sh`, `acme-dns-hook.sh`, `uat-ik-rolu-ata.sh` (İK rolü ataması, T4'e kadar; #383); LOGO salt-okunur hesabının betiği `docker/logo/read-only-login.sql`; uygulamanın çalışma rolü `docker/postgres/` (`app-role.sql`, `apply-app-role.sh`; #244) | Hesapların kendisi KÖ-37 ve KÖ-40 |
 | KÖ-14 | CI iş akışları ve betikleri | `.github/workflows/`, `.github/scripts/`; kapıların veri dosyaları: `.github/npm-audit-exceptions.json` (ön yüz bağımlılık kapısının süreli istisnaları) | İstisna dosyası bir kapının davranışını değiştirir; yalnızca kararla (`KR-149`) ve PR'la değişir |
-| KÖ-14a | Depo ve araç ayarları | `.gitattributes`, `.gitignore`, `.gitleaks.toml` (CI sır taraması ayarı), `.config/dotnet-tools.json` (araç sürümleri; migration betiğini üreten `dotnet-ef` dahil) | `.gitignore` depo dışında kalan öğeleri (KÖ-30, KÖ-36, MAN.6 bilgi kayıt defteri) belirler |
+| KÖ-14a | Depo ve araç ayarları | `.gitattributes`, `.gitignore`, `.gitleaks.toml` (CI sır taraması ayarı), `.githooks/` (commit mesajı kancası; `git config core.hooksPath .githooks`), `.config/dotnet-tools.json` (araç sürümleri; migration betiğini üreten `dotnet-ef` dahil) | `.gitignore` depo dışında kalan öğeleri (KÖ-30, KÖ-36, MAN.6 bilgi kayıt defteri) belirler |
 | KÖ-15 | Git kancaları | `.githooks/` (`commit-msg`, `pre-push`) | Her makinede `core.hooksPath` ile etkinleştirilir (CONTRIBUTING §0) |
 | KÖ-16 | GitHub şablonları ve sahiplik | `.github/ISSUE_TEMPLATE/`, PR şablonu, `CODEOWNERS` | |
 | KÖ-17 | Proje belgeleri | `docs/` (ADR, karar defteri, 33061 kanıtları, şablonlar), `CHANGELOG.md`, `CONTRIBUTING.md`, `README.md` | |
@@ -66,7 +66,7 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | KÖ | Öğe | Yer | Sahibi | Değişiklik yolu |
 |---|---|---|---|---|
 | KÖ-30 | UAT sır dosyası | `/opt/dsg-hrms/secrets/.env.uat` (izin `600`) | Bilgi İşlem | Elle, runbook §2.2 ve §9–§10'a göre. **İçerik depoya girmez.** Değişken listesi KÖ-12'deki `.env.uat.example`'ın alt kümesidir (12.11.2026'da doğru değildi, D-08; #391 ile yeniden doğru ve CI'da denetleniyor). Özel nitelikli veri anahtarı üç yuvada tutulur (`PERSONAL_DATA_KEY_K1..K3`); döndürmede yeni anahtar bir sonraki boş yuvaya yazılır (runbook §5.1; ADR-0020 §3); varsayılanı olan isteğe bağlı değişkenler (ör. `IDENTITY_PUBLIC_BASE_URL`) yazılmayabilir (konfigürasyon denetimi 13.10.2026, D-08). `secrets/` dizininde yalnızca bu dosya bulunur; eski kopya bırakılmaz (#207). **Dağıtım betiği denetler (#391):** başka dosya varsa dağıtım durur (D-09) |
-| KÖ-31 | UAT TLS sertifikası | `/opt/dsg-hrms/tls/`; doğrulama dosyaları `/opt/acme/` (kanca, beklenen kayıt, günlük; BK-31) | Bilgi İşlem | `renew-tls.sh` ile 90 günde bir, elle (`KR-067`, R-18). Bitiş: 01.03.2027 (yenileme 01.12.2026, #386) |
+| KÖ-31 | UAT TLS sertifikası | `/opt/dsg-hrms/tls/` (nginx'in okuduğu kopya); certbot'un asılları `/etc/letsencrypt/` (`live/`, `archive/` — eski anahtarlar dahil, `renewal/<alan>.conf` — yenileme yapılandırması, `--deploy-hook` buraya yazılır; BK-12); dağıtım kancası `/usr/local/sbin/dsg-renew-tls.sh` (depodaki `docker/renew-tls.sh` kopyası, KÖ-13); doğrulama dosyaları `/opt/acme/` (kanca, beklenen kayıt, günlük; BK-31) | Bilgi İşlem | `renew-tls.sh` ile 90 günde bir, elle (`KR-067`, R-18). Bitiş: 01.03.2027 (yenileme 01.12.2026, #386) |
 | KÖ-32 | NTP kaynakları | `/etc/chrony/sources.d/dsg-hrms-ntp.sources` | Bilgi İşlem | Elle, runbook NTP bölümü (#103, R-21) |
 | KÖ-33 | Docker Engine ve işletim sistemi | UAT sunucusu (Ubuntu 26.04) | Bilgi İşlem | **İşletim sistemi güvenlik güncellemeleri** `unattended-upgrades` ile kendiliğinden kurulur; iz `/var/log/apt/history.log`. **Docker Engine ve sürüm yükseltmeleri** elle, runbook §2.1. Yeniden başlatma gerektiğinde (`/var/run/reboot-required`) duyurulmuş bir zamanda yapılır; son yeniden başlatma 13.10.2026 (#207). Masaüstü kurulumundan kalan Avahi ve CUPS servisleri 13.10.2026'da kapatıldı ve maskelendi (#207, runbook §6). Her konfigürasyon denetiminde `apt` geçmişi ve bekleyen yeniden başlatma sınanır (§1) |
 | KÖ-34 | SSH erişimi | UAT sunucusu `/root/.ssh/authorized_keys`; geliştirici makinesinde `~/.ssh/dsg-hrms-uat` | Bilgi İşlem | Elle. Anahtarla erişim; parola girişi bilerek açık (`KR-102`, #174) |
@@ -121,3 +121,4 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | 2026-11-19 | 1.12 | KÖ-21: geri dönüş betiği de yazar; "Dağıtan" tek kaynaktan (`v0.3.0-rc.1` konfigürasyon denetimi B-2, D-02; #451) | Bilgi İşlem |
 | 2026-11-19 | 1.13 | KÖ-09: imaj tanımlarında apt yeniden denemeli (#455) | Bilgi İşlem |
 | 2026-12-01 | 1.14 | KÖ-31: sertifika yenilendi, bitiş 01.03.2027 (#386) | Bilgi İşlem |
+| 2026-12-09 | 1.15 | KÖ-14a: `.githooks/`; KÖ-31: `/etc/letsencrypt/` ve dağıtım kancası `/usr/local/sbin/dsg-renew-tls.sh` (T1 modül sonu konfigürasyon denetimi D-17, D-23; #485) | Bilgi İşlem |

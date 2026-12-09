@@ -3,7 +3,7 @@
 **Proje:** DSG-HRMS — Düzen Sağlık Grubu İnsan Kaynakları Yönetim Sistemi
 **Amaç:** Bu doküman, TS ISO/IEC TS 33061 Seviye 2 kapsamında üretilen tüm kanıtların nerede tutulduğunu tek sayfadan gösterir. Bir denetçi ya da yeni katılan bir ekip üyesi aradığı kaydı buradan bulur.
 
-**Son güncelleme:** 2026-12-08
+**Son güncelleme:** 2026-12-09
 **Doküman sahibi:** Bilgi İşlem Birim Sorumlusu
 
 ---
@@ -206,7 +206,7 @@ Aşağıdaki tablolarda "33061 Süreç Çıktısı" sütunu, standardın Madde 5
 | Baseline | Açıklamalı Git etiketleri (`KR-097`): kabul adayı `vX.Y.0-rc.N`, kabul edilen `vX.Y.0` (`v0.1.0`, `v0.2.0` …) |
 | Değişiklik talebi | GitHub Issue + Pull Request |
 | Sürüm kontrolü | `CHANGELOG.md` + açıklamalı Git etiketi (`KR-097`). GitHub Release kullanılmaz |
-| Konfigürasyon denetim sonucu | `raporlar/YYYY-AA-GG-*konfigurasyon-denetimi.md` (`2026-10-05-ilk-…`, `2026-10-13-t3-…`) |
+| Konfigürasyon denetim sonucu | `raporlar/YYYY-AA-GG-*konfigurasyon-denetimi.md` (`2026-10-05-ilk-…`, `2026-10-13-t3-…`, `2026-11-12-t1-…`, `2026-12-09-t1-…`) |
 
 #### MAN.6 — Bilgi Yönetimi
 📁 `docs/33061/MAN.6-bilgi-yonetimi/`
@@ -231,7 +231,7 @@ Aşağıdaki tablolarda "33061 Süreç Çıktısı" sütunu, standardın Madde 5
 | Kural denetim envanteri | `kural-denetim-envanteri.md` — CONTRIBUTING'deki her kuralın denetim yöntemi (CI, ayar, kanca, test, inceleme) ve denetlenmeyenler için karar (#72) |
 | Düzeltici faaliyet | GitHub Issue (`[DÜZELTİCİ]`, etiket `tur:duzeltici-faaliyet`) |
 | Kalite güvence raporu | Ayrı rapor yazılmaz: K1–K6 değerleri MAN.2 durum raporu §3'te ve modül sonu denetiminde verilir (`KR-111`); T3 başlangıç değerleri `kayitlar/2026-10-15-kg-olcutleri-t3-baslangic.md` |
-| **Süreç değerlendirme raporu** (`MAN.8.BP3`) | `raporlar/YYYY-AA-GG-surec-gozden-gecirme-raporu.md` ve modül sonu denetimleri (`2026-10-02-t3-surec-denetimi*.md`, `2026-10-13-t3-modul-sonu-denetimi*.md`, `2026-11-12-t1-gelistirme-sonu-denetimi*.md`) — 33061 süreçlerinin standarda karşı değerlendirilmesi |
+| **Süreç değerlendirme raporu** (`MAN.8.BP3`) | `raporlar/YYYY-AA-GG-surec-gozden-gecirme-raporu.md` ve modül sonu denetimleri (`2026-10-02-t3-surec-denetimi*.md`, `2026-10-13-t3-modul-sonu-denetimi*.md`, `2026-11-12-t1-gelistirme-sonu-denetimi*.md`, `2026-12-09-t1-modul-sonu-denetimi*.md`) — 33061 süreçlerinin standarda karşı değerlendirilmesi |
 | Kayıt | `kayitlar/` (ör. `2026-10-04-pr-onay-kaydi.md`, `2026-10-15-kg-olcutleri-t3-baslangic.md`) |
 | Olay ve problem kayıtları | GitHub Issue (etiket: `tur:hata`) |
 
@@ -292,3 +292,4 @@ Bazı kanıtlar birden fazla sürece hizmet eder. Tek kopya tutulur:
 | 2026-11-15 | 0.13 | TEC.11: T1 kabul planı ve kullanım notu (#398) | Bilgi İşlem |
 | 2026-11-21 | 0.14 | MAN.8: kural denetim envanteri (#72) | Bilgi İşlem |
 | 2026-12-08 | 0.15 | TEC.11: T1 kabul raporu (#481) | Bilgi İşlem |
+| 2026-12-09 | 0.16 | MAN.8 ve MAN.5: T1 modül sonu denetimi ve konfigürasyon denetimi (#485) | Bilgi İşlem |

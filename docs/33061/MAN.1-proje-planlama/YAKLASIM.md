@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.1-YAK
 **Süreç:** MAN.1 — Proje Planlama
-**Son güncelleme:** 2026-11-20
+**Son güncelleme:** 2026-12-09
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: hedefler, planlama, sorumluluklar, kaynaklar ve arayüzler. `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -168,7 +168,7 @@ Ek A §1) görülen konular. Durum sütunu 14.10.2026'da T3 modül sonu denetimi
 
 | # | Açık nokta | İzlendiği yer | Durum |
 |---|---|---|---|
-| 1 | Plan ve RACI 07.09.2026'dan beri onaysız; `A0 — Hazırlık ve Planlama` milestone'u açık | #127 | ✅ Kapandı (14.11.2026, #392): plan 0.3, RACI 0.2 ve WBS 0.4 Üst Yönetim tarafından onaylandı (09.10.2026, `KR-103`); `A0` milestone'u kapatıldı (açık işi yoktu). Bütçe: Üst Yönetim kararıyla ayrı bütçe oluşturulmadı, iç kaynakla yürütülür (`KR-139`) |
+| 1 | Plan ve RACI 07.09.2026'dan beri onaysız; `A0 — Hazırlık ve Planlama` milestone'u açık | #127 | ✅ Kapandı (14.11.2026, #392): plan 0.3, RACI 0.2 ve WBS 0.4 Üst Yönetim tarafından onaylandı (09.10.2026, `KR-103`); `A0` milestone'u kapatıldı (açık işi yoktu). Bütçe: ayrı bütçe oluşturulmadı, iç kaynakla yürütülür (`KR-139` (4); karar Bilgi İşlem'in, Üst Yönetim teyidi durum raporu 4 ile isteniyor, #487) |
 | 2 | Plan v0.2 revizyonu yapılmadı: `KR-077` sırası, `SYG-` kimliği (plan §3 hâlâ `REQ-` diyor), UAT'nin kurulmuş olması ve gerçek veriyle çalışması (`KR-083`, `R-25`), B3/B8 durumları. WBS §4 kritik yolu da T1 → T2 → T3 diyor | #127 | ✅ Kapandı: plan 0.3 ve WBS 0.4 (06.10.2026, PR #181) |
 | 3 | `proje-plani.md` başlığı "Sürüm 0.1, 2026-09-07" diyor; değişiklik geçmişinde 0.2 (2026-10-04) var | #127 | ✅ Kapandı: plan 0.3 ile eşitlendi |
 | 4 | `kayitlar/` boş: hiçbir plan revizyonu kayda geçmedi | — | ⚠️ Kısmen: onay kaydı var (`kayitlar/2026-10-06-plan-ve-raci-onay-talebi.md`, Üst Yönetim onay formu). §2.6'nın öngördüğü `…-plan-revizyonu.md` kaydı yazılmadı; revizyon özeti onay talebi §1'de |
@@ -190,3 +190,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) ve plan revizyonu yapıldı
 | 2026-10-14 | 1.1 | T3 modül sonu gözden geçirmesi: §2.4 sürüm durumu (`v0.2.0`); §5 saklama kuralı MAN.6 ve `KR-107`; §7 durum sütunu (#214) | Bilgi İşlem |
 | 2026-11-14 | 1.2 | §7 #1: `A0` milestone'u kapatıldı; bütçe `KR-139` (T1 geliştirme sonu denetimi A-13, A-14; #392) | Bilgi İşlem |
 | 2026-11-20 | 1.3 | §7: durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408). #1 kapandı (plan, RACI ve WBS onaylı, `A0` kapalı, bütçe `KR-139`); #5 "Kabul edildi" (`KR-139`) | Bilgi İşlem |
+| 2026-12-09 | 1.4 | §7 #1: bütçe kararının sahibi düzeltildi; Bilgi İşlem kararı, Üst Yönetim teyidi bekliyor (T1 modül sonu denetimi A-06, #485) | Bilgi İşlem |

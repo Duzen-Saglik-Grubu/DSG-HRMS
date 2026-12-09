@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.2-YAK
 **Süreç:** MAN.2 — Proje Değerlendirme ve Kontrol
-**Son güncelleme:** 2026-11-20
+**Son güncelleme:** 2026-12-09
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: hedefler, izleme sıklığı, sorumluluklar, kaynaklar ve arayüzler. `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -42,10 +42,10 @@ Bir sonraki adıma geçiş, `proje-plani.md` §3.1'deki kapılarla yetkilendiril
 
 | Kapı | Karar veren | Kayıt | Örnek |
 |---|---|---|---|
-| G1 — Gereksinim kilidi | İK | Onaylı `PG-<MODÜL>.md` (`KR-068`) | T3: İK toplantısı 23.09.2026, `PG-KMLK.md` |
-| G2 — Geliştirme tamam | Bilgi İşlem | Doğrulama raporu (TEC.9) | T3: GEÇTİ, 04.10.2026 (`TEC.9-dogrulama/raporlar/2026-10-04-t3-dogrulama-raporu.md` §5.1); kabul edilen `v0.2.0` için yeniden kayıt 14.10.2026 (aynı rapor 2.0, §5.2, #209) |
-| G3 — Kabul | İK | İmzalı kabul formu (TEC.11) | T3: **Kabul**, 13.10.2026, `v0.2.0-rc.5` = `v0.2.0` (`KR-105`; `TEC.11-gecerleme/kayitlar/2026-10-13-t3-kabul-formu.md`). Islak imzalar kalite belgeleriyle proje sonunda toplanır (`KR-107`) |
-| G4 — Kapanış | Bilgi İşlem | Kapanış gözden geçirmesi (§2.4) | T3: 13.10.2026 (`kayitlar/2026-10-13-t3-kapanis-gozden-gecirmesi.md`) |
+| G1 — Gereksinim kilidi | İK | Onaylı `PG-<MODÜL>.md` (`KR-068`) | T3: İK toplantısı 23.09.2026, `PG-KMLK.md`. T1: 19.10.2026, `PG-PERS.md` |
+| G2 — Geliştirme tamam | Bilgi İşlem | Doğrulama raporu (TEC.9) | T3: GEÇTİ, 04.10.2026 (`TEC.9-dogrulama/raporlar/2026-10-04-t3-dogrulama-raporu.md` §5.1); kabul edilen `v0.2.0` için yeniden kayıt 14.10.2026 (aynı rapor 2.0, §5.2, #209). T1: 15.11.2026, kabul adayına göre yeniden kayıt (`2026-11-15-t1-dogrulama-raporu.md` 2.0–2.2, #399) |
+| G3 — Kabul | İK | İmzalı kabul formu (TEC.11) | T3: **Kabul**, 13.10.2026, `v0.2.0-rc.5` = `v0.2.0` (`KR-105`; `TEC.11-gecerleme/kayitlar/2026-10-13-t3-kabul-formu.md`). Islak imzalar kalite belgeleriyle proje sonunda toplanır (`KR-107`). T1: **Kabul**, 08.12.2026, `v0.3.0-rc.1` = `v0.3.0` (`KR-153`) |
+| G4 — Kapanış | Bilgi İşlem | Kapanış gözden geçirmesi (§2.4) | T3: 13.10.2026 (`kayitlar/2026-10-13-t3-kapanis-gozden-gecirmesi.md`). T1: 09.12.2026 (`kayitlar/2026-12-09-t1-kapanis-gozden-gecirmesi.md`) |
 
 ### 2.3 Aşama kapanışı ve modül sonu denetimi
 
@@ -174,6 +174,7 @@ Durumlar 14.10.2026'da T3 modül sonu denetimine (MAN.8 Ek A §2) göre güncell
 | 5 | ~~`KR-077` fiilî bir yeniden planlamadır; plana etkisi analiz edilmedi~~ | #127 (MAN.1) | ✅ Kapandı (06.10.2026): plan 0.3 §5.2 T3'ün öne alınmasını yansıtıyor; Üst Yönetim onayladı (`KR-103`) |
 | 6 | Ölçütleri GitHub'dan otomatik derleyen bir araç yok; değerler elle toplanacak | — | Açık |
 | 7 | Eskalasyon eşiği tanımlı değil. Bugünkü tek yazılı kural: puanı 6 ve üzeri risk Üst Yönetime gider (MAN.4) | — | Açık |
+| 8 | Durum raporu 2 ve 3 Üst Yönetim'e iletilmedi; karar konuları Bilgi İşlem'ce karara bağlandı (`KR-139`). İletimi ve kararın RACI'deki A rolüne gitmesini zorlayan bir adım yok (T1 modül sonu denetimi A-01) | #487 | Açık |
 
 ---
 
@@ -193,3 +194,4 @@ gözden geçirilir. Rapor dönemi pratikte işlemiyorsa burada değiştirilir.
 | 2026-10-15 | 1.4 | §2.5 ve §3: durum raporunun §3'ü kalite güvence ölçütlerini (K1–K6, MAN.8 YAKLAŞIM §2.5) de içerir; ayrı kalite raporu yazılmaz (`KR-111`, #217) | Bilgi İşlem |
 | 2026-11-14 | 1.5 | §2, §2.5: durum raporları 1–3 var; "henüz yok" ve "ilk rapor" ifadeleri bayattı (T1 geliştirme sonu denetimi A-13; #392) | Bilgi İşlem |
 | 2026-11-20 | 1.6 | §8: Durum sütunu eklendi; durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408) | Bilgi İşlem |
+| 2026-12-09 | 1.7 | §2.2 T1 kapıları (G1–G4); §8 açık nokta 8: durum raporu iletimi (T1 modül sonu denetimi A-01, #485) | Bilgi İşlem |
