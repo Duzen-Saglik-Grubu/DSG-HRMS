@@ -6,7 +6,7 @@
 **Ölçüt:** `SYG-PERS` 0.35, 80 sistem gereksinimi (`TEC.3`). Sürüm 1.x: `SYG-PERS` 0.29, 79 madde
 **CI çalışması:** [44259012627](https://github.com/Duzen-Saglik-Grubu/DSG-HRMS/actions/runs/44259012627) — başarılı (18.11.2026); kalıcı özet: [`2026-11-18-v0.2.0-114-g104948f-ci-kanit-ozeti.md`](../kayitlar/2026-11-18-v0.2.0-114-g104948f-ci-kanit-ozeti.md). API sözleşme denetimi aynı commit'te başarılı (44259012604). Kabul adayı `42d62bf`: [44327567402](https://github.com/Duzen-Saglik-Grubu/DSG-HRMS/actions/runs/44327567402) — başarılı; özet: [`2026-11-18-v0.3.0-rc.1-ci-kanit-ozeti.md`](../kayitlar/2026-11-18-v0.3.0-rc.1-ci-kanit-ozeti.md). Sürüm 1.x: [43700811853](https://github.com/Duzen-Saglik-Grubu/DSG-HRMS/actions/runs/43700811853) (15.11.2026)
 **Tarih:** 2026-11-15
-**Son güncelleme:** 2026-11-18 (2.1)
+**Son güncelleme:** 2026-12-08 (2.2)
 **Hazırlayan:** Bilgi İşlem
 
 > Doğrulama, ürünün **doğru yapılıp yapılmadığını** gösterir (ADR-0011 §8). Doğru ürünün
@@ -29,7 +29,7 @@
 | Kanıtı olan | **80** (CI'da her PR'da denetleniyor; 065'in kanıtı bu raporun inceleme satırıdır, §4.4) |
 | Testle doğrulanan | 75 (yöntem: Test) |
 | Ölçümle doğrulanan | 4 (yöntem: Analiz; SYG-076…079, [performans ölçüm raporu](2026-11-10-t1-performans-olcumu.md); 076, 077 ve 079 kabul adayında yeniden ölçüldü, §4.1) |
-| İncelemeyle doğrulanacak | 1 (SYG-065; kabul oturumunda, §4.4) |
+| İncelemeyle doğrulanan | 1 (SYG-065; kabul oturumunda 08.12.2026, uygun, §4.4) |
 | Gösterim | Yok: SYG-PERS'te gösterim yöntemli gereksinim yok |
 | Açık nokta | Doğrulamayı engelleyen yok; §6 |
 | Backend testi | 1.331 geçti (Domain 241, Application 371, Infrastructure 108, Mimari 140, Entegrasyon 471); 1.x: 1.281 |
@@ -43,6 +43,9 @@ kendisi doğrulamayı **kabul oturumuna** bağlar; ön sayım yapıldı (§4.4).
 otomatik kapılarının tamamı geçti (§5.2). Ölçümle doğrulanan dört gereksinimden üçünün
 (liste, kart, kan grubu süzgeci) ölçümü önceki üretim koduyla yapıldı; kabul adayında
 yinelenir (§4.1).
+
+**2.2 (08.12.2026):** SYG-PERS-065 kabul oturumunda incelemeyle doğrulandı (5 / 5, uygun;
+§4.4). Böylece 80 sistem gereksiniminin **80'i** doğrulandı.
 
 ### 1.1 T1 sırasında değişiklik talebiyle değişen gereksinimler
 
@@ -268,11 +271,11 @@ bütün personelin gizlilik taahhüdü vardır ve İK biriminde saklanır; kabul
 kayıtlarla yapılır. Karar karşılaştırmanın yerine geçmez: gereksinim, rol üyesi bazında
 karşılaştırma ister.
 
-**Sonuç:** _Kabul oturumunda yazılır (#398)._
+**Sonuç (kabul oturumu, 08.12.2026):** Uygun. Kabul formu §3.1 (`TEC.11-gecerleme/kayitlar/2026-12-08-t1-kabul-formu.md`).
 
 | Tarih | Karşılaştırılan aktif üye | Taahhüdü olan | Eksik | Sonuç | Yapan |
 |---|---|---|---|---|---|
-| | | | | | |
+| 08.12.2026 | 5 (İnsan Kaynakları, Sistem Yöneticisi) | 5 | 0 | Uygun | İK ve Bilgi İşlem, kabul oturumunda |
 
 **Üretimde:** Üretim rolleri geçişte yeniden atanır. Karşılaştırma bu yüzden üretime
 geçişte de yapılmalıdır (TEC.10 geçiş planına madde; §6 madde 2).
@@ -372,7 +375,7 @@ onayıyla kapanır (`KR-096`).
 
 | # | Nokta | Etki | İzleme |
 |---|---|---|---|
-| 1 | SYG-PERS-065'in karşılaştırması kabul oturumunda yapılır | Sonuç §4.4'e ve kabul formuna yazılmadan T1 kabul edilmiş sayılmaz | #398 (kabul planı) |
+| 1 | ~~SYG-PERS-065'in karşılaştırması kabul oturumunda yapılır~~ | **Kapandı (2.2):** 08.12.2026 kabul oturumunda yapıldı; 5 aktif üyenin 5'inde taahhüt var, sonuç uygun (§4.4) | #481 |
 | 2 | Üretimde rol üyeleri yeniden atanır | 065 karşılaştırması üretim geçişinde yinelenmeli | TEC.10 geçiş planı (T1 kabulünden sonra) |
 | 3 | ~~SYG-PERS-011 ve SYG-KMLK-012 şema denetimini "üretimde günde bir kez" diye tanımlıyor. Kod denetimi **her senkronizasyon çalışmasından önce**, yani 15 dakikada bir yapıyor (`PersonnelSyncService`); ADR-0003 de her çalışmadan önce yetki denetimini anlatır | Davranış PG-PERS-08'i ("günlük olarak denetlenir") fazlasıyla karşılar ve testler geçer; yalnızca SYG metni koddan farklı. Metin "en az günde bir kez; uygulamada her çalışmadan önce" olarak netleştirilmeli~~ | **Kapandı (1.1):** iki SYG kodla aynı yazıldı, periyot `PRM-ENT-07`; zamanlanmış ve elle tetiklenen çalışma için test eklendi | #415 |
 | 4 | ~~Rapor `18b7611`'i kapsar, kabul adayını değil~~ | **Kapandı (2.0):** rapor `104948f` için güncellendi, G2 yeniden kaydedildi (§5.2). Etiketin commit'i ve CI kanıt özeti A9 kayıt PR'ında bağlanır | #399 |
@@ -453,7 +456,7 @@ onayıyla kapanır (`KR-096`).
 | SYG-PERS-062 | Sistem Yöneticisi (`system.encryption.update`, `KR-138`) bir yeniden şifreleme işi… | Test | `ParametersPage.test.tsx`, `PersonalDataEncryptionApiTests`, `PersonalDataProtectorTests`, `PersonnelWriteBoundaryTests` +1 | ✅ Geçti — #374 metniyle |
 | SYG-PERS-063 | Kan grubu süzgeci uygulama belleğinde çalışır: kapsam ve diğer süzgeçler veritabanında… | Test | `PersonListFilterApiTests` | ✅ Geçti |
 | SYG-PERS-064 | Erişim kayıtları değiştirilemez ve silinemez: uygulamanın çalışma rolünün (`hrms_app`)… | Test | `ApplicationRoleTests` | ✅ Geçti |
-| SYG-PERS-065 | Kan grubunu görme yetkisi veren role (`personnel.person.view_sensitive`) bir kullanıcı… | İnceleme | Kabul oturumunda rol üyeleri ↔ taahhüt kayıtları (§4.4) | ⏳ Kabulde — ön sayım yapıldı (§4.4) |
+| SYG-PERS-065 | Kan grubunu görme yetkisi veren role (`personnel.person.view_sensitive`) bir kullanıcı… | İnceleme | Kabul oturumunda rol üyeleri ↔ taahhüt kayıtları (§4.4) | ✅ Geçti — kabul oturumunda 5 / 5, eksik 0 (§4.4; 08.12.2026) |
 | SYG-PERS-066 | Denetim izine yazılanlar: HRMS'te girilen alanların (görev, evlilik bilgisi, acil durum… | Test | `EmergencyContactsApiTests`, `EmploymentDutiesApiTests`, `MarriageApiTests`, `PersonnelSyncStoreTests` | ✅ Geçti |
 | SYG-PERS-067 | T1'in eklediği her varlıkta kimlik ve yabancı anahtar dışındaki her skaler alan… | Test | `DataClassificationTests` | ✅ Geçti |
 | SYG-PERS-068 | Personel verisinin saklama süresi (yıl) bir Sistem Yönetimi parametresidir; koda… | Test | `ParameterCatalogScopeTests`, `ParameterCatalogTests`, `SystemParametersApiTests` | ✅ Geçti |
@@ -479,3 +482,4 @@ onayıyla kapanır (`KR-096`).
 | 2026-11-15 | 1.2 | §6 madde 5 kapandı (#413); madde 8: SYG-PERS-031 ve SYG-PERS-028'in kanıtı (#420) | Bilgi İşlem |
 | 2026-11-18 | 2.0 | Kabul adayı için güncellendi (#399; TEC.9 YAKLAŞIM §2.2 madde 4): kapsam `main` @ `104948f` ve `SYG-PERS` 0.35 (80 madde). SYG-080 eklendi; 011, 017, 018, 020, 021, 022 değişiklik talepleriyle (#415, #424, #425, #432), 028 ve 031 genişletilmiş testle; §1.1 G2'den sonra gelen talepler ve düzeltmeler; §1.2 UAT ve aday; §3 sayılar; §4.1 KPÖ yeniden ölçüm planı ve KPÖ-PERS-3; §4.2 üç yeni hata; §5.2 G2 yeniden kaydı (koşullu); §6 madde 4 ve 8 kapandı, 9 ve 10 eklendi. **1.0–1.2 `18b7611`'i ve `SYG-PERS` 0.29'un 79 maddesini kapsıyordu** (CI 43700811853); o sürümün kararı §5.1'de ve git geçmişinde korunur | Bilgi İşlem |
 | 2026-11-18 | 2.1 | Kabul adayı kayıtları (#399, A9): §1.2 etiketin commit'i `42d62bf` ve CI kanıt özeti; §4.1 KPÖ-PERS-1, 2, 5 `v0.3.0-rc.1` ile yinelendi (p95 0,133 / 0,049 / 0,194 sn); §5.2 koşulun sonucu; §6 madde 9 ve 10 kapandı (#443); §7 SYG-076, 077, 079 | Bilgi İşlem |
+| 2026-12-08 | 2.2 | §4.4 ve §7: SYG-PERS-065 incelemesi kabul oturumunda yapıldı, sonuç uygun (5 / 5); §6 madde 1 kapandı (#481) | Bilgi İşlem |

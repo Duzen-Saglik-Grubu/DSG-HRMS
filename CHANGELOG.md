@@ -32,6 +32,12 @@ sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına daya
 
 ---
 
+## [0.3.0] — 2026-12-08 · T1 Personel Yönetimi
+
+İK'nın 08.12.2026'da **kabul ettiği** sürüm (G3, `KR-153`). Kod `v0.3.0-rc.1` ile aynı commit'tir (`42d62bf`); değişiklikler aşağıdaki aday bölümündedir. Kabul formu: `docs/33061/TEC.11-gecerleme/kayitlar/2026-12-08-t1-kabul-formu.md`; kabul raporu: `docs/33061/TEC.11-gecerleme/raporlar/2026-12-08-t1-kabul-raporu.md`.
+
+---
+
 ## [0.3.0-rc.1] — 2026-11-18 · T1 Personel Yönetimi kabul adayı
 
 İK kabulüne (TEC.11) sunulan sürüm. Kabul planı: `docs/33061/TEC.11-gecerleme/T1-kabul-plani.md`. Doğrulama raporu 2.0 ve G2 yeniden kaydı: `docs/33061/TEC.9-dogrulama/raporlar/2026-11-15-t1-dogrulama-raporu.md` §5.2. Üretim kodu `104948f` ile aynıdır, yalnızca belgeler farklıdır. `SYG-PERS` 0.35, 80 madde.
