@@ -12,6 +12,7 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 - **Zaman:** UTC.
 - **Dağıtan:** Betik `HRMS_DEPLOYER` değişkenini, yoksa git kullanıcı adını yazar; sunucudaki kayıtla aynıdır (#451). 19.11.2026'dan önceki satırlarda depodaki değer elle düzeltilmişti; sunucudakiyle farkı `v0.3.0-rc.1` konfigürasyon denetiminde (D-02) kayıtlıdır. Geçmiş satırlar değiştirilmez.
 - **A6:** Kurulum sonrası kısa kontrolün sonucu; betik 14.11.2026'dan (#391) itibaren her kurulumda yazar. Önceki satırlarda "—": A6 elle ve yalnızca adaylarda yapılıyordu (`KR-110`). Sürüme eklenen "(dal)", `main`'in atası olmayan bir commit'in bilerek kurulduğunu gösterir (`ALLOW_NON_MAIN=1`).
+- **"(doğrulama)":** Kurulum yapılmadı; sunucuda elle bir işlemden sonra `docker/verify-uat.sh --record` çalıştı (runbook §4.1, 10.12.2026'dan beri, #490). A6 sütununun başında işlem yazılıdır. 09.12.2026'daki "(yeniden başlatma)" satırı bu komuttan önce elle yazıldı.
 
 > **Kayıt öncesi:** Bu kayıt 04.10.2026'da başladı (#125). Bilinen son dağıtım `2d79f01`'dir
 > (#141, 04.10.2026). O tarihe kadarki dağıtımlar etiketsizdi ve commit kaydı tutulmadı.
@@ -78,3 +79,4 @@ doğrulama geçtikten sonra ekler; satır PR ile commit edilir. Aynı bilgi sunu
 | 2026-11-18T19:01:14Z | v0.2.0-113-g1eaee8f (geri dönüş) | `1eaee8f` | Claude (Doğuş Uçanok onayıyla) | geri dönüş provası (A6.1); migration `20261117160540`; satır elle yazıldı, betik kayıt adımında durdu (#444) |
 | 2026-11-18T19:05:07Z | v0.3.0-rc.1 | `42d62bf` | Claude (Doğuş Uçanok onayıyla) | A6.1 provasından sonra etiketten yeniden kurulum; A6 ✓ sağlık 3/3, migration `20261117160540`, port 22/80/443, sır dizini, günlük 0 hata |
 | 2026-12-09T18:49:16Z | v0.3.0-rc.1 (yeniden başlatma) | `42d62bf` | Claude (Doğuş Uçanok onayıyla) | yeniden başlatma, kurulum yok; A6 ✓ sağlık 3/3, migration `20261117160540`, port 22/80/443, sır dizini, günlük 0 hata, disk %18 |
+| 2026-12-10T13:05:08Z | v0.3.0-rc.1 (doğrulama) | `42d62bf` | Claude (Doğuş Uçanok onayıyla) | yenileme yapılandırmasına renew_hook eklendi (#490); kurulum yok; A6 ✓ sağlık 3/3, migration `20261117160540`, port 22/80/443, sır dizini, günlük 0 hata, izin listesi 37, sertifika (01.03.2027), disk %18 |

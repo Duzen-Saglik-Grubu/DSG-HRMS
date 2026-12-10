@@ -1,7 +1,7 @@
 # UAT Ortamı — Kurulum ve Dağıtım Runbook'u
 
 **Belge kimliği:** TEC.10-RB-001
-**Son güncelleme:** 2026-12-09
+**Son güncelleme:** 2026-12-10
 **İlgili süreçler:** TEC.10 (Geçiş), MAN.5 (Konfigürasyon Yönetimi)
 **İlgili kararlar:** `KR-024`, `KR-038`, `KR-065`, `KR-097`
 
@@ -233,7 +233,7 @@ Doğrulama (§4) geçince betik dağıtımı iki yere yazar:
 | Kayıt | Yer | İçerik |
 |---|---|---|
 | Sunucu | `/opt/dsg-hrms/deployments.log`; son sürüm `/opt/dsg-hrms/VERSION` | Zaman (UTC), sürüm, commit, dağıtan, A6 sonucu |
-| Depo | `docs/33061/TEC.10-gecis/kayitlar/uat-dagitim-kaydi.md` | Aynı bilgi ve A6 özeti (sağlık uçları, son migration, açık portlar, sır dizini, günlük, disk doluluğu); betik satırı ekler, PR ile commit edilir |
+| Depo | `docs/33061/TEC.10-gecis/kayitlar/uat-dagitim-kaydi.md` | Aynı bilgi ve A6 özeti (sağlık uçları, son migration, açık portlar, sır dizini, günlük, izin listesi, sertifika, disk doluluğu); betik satırı ekler, PR ile commit edilir |
 
 **Dağıtan (#451).** İki kayda da aynı değer yazılır: `HRMS_DEPLOYER` ortam değişkeni verilmişse o, yoksa
 `git config user.name`. Kurulumu bir yazılım ajanı onayla yapıyorsa değişken verilir; depodaki
@@ -366,20 +366,46 @@ curl -s -o /dev/null -w "%{http_code}\n" --max-time 5 http://192.168.3.202:5299/
 | Güvenlik başlıkları | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` |
 | Dışarıdan `5299` ve `5434` | Erişilemez |
 
-**Kurulum sonrası kısa kontrol (A6) betikle, her kurulumda (#391).** Sürüm kontrol listesinin
-A6 adımı önceden elle ve yalnızca adaylarda yapılıyordu (`KR-110`). Betik artık bunu her
-kurulumda, etiketsiz kurulumlarda da yapar; herhangi biri tutmazsa dağıtım başarısız sayılır ve
-kayıt yazılmaz:
+**Kurulum sonrası kısa kontrol (A6) komutla, her kurulumda (#391, #490).** Sürüm kontrol listesinin
+A6 adımı önceden elle ve yalnızca adaylarda yapılıyordu (`KR-110`). Doğrulama artık ayrı bir
+komuttadır: `docker/verify-uat.sh`. Dağıtım betiği onu her kurulumda, etiketsiz kurulumlarda da
+çağırır. Herhangi bir kontrol tutmazsa dağıtım başarısız sayılır ve kayıt yazılmaz. Aynı komut
+kurulum dışı işlemlerden sonra da çalıştırılır (§4.1):
 
-| A6 kontrolü | Betiğin yaptığı |
+| A6 kontrolü | Komutun yaptığı |
 |---|---|
 | Konteynerler `healthy` | `docker ps` çıktısında `(healthy)` olmayan konteyner yok |
 | Sağlık uçları | `/health/ready`, `/health/sync`, `/health/notifications` → `Healthy` (yalnızca durum alanı okunur) |
-| Çalışan commit | İmaj etiketindeki commit dağıtılanla aynı (§3.5) |
-| Son migration | `public.__ef_migrations_history` son satırı, dağıtılan commit'teki son migration'la aynı |
+| Çalışan commit | İmaj etiketindeki commit beklenenle aynı: kurulumda dağıtılan, kurulum dışında sunucudaki `VERSION` (§3.5) |
+| Son migration | `public.__ef_migrations_history` son satırı, beklenen commit'teki son migration'la aynı |
 | Açık portlar | `ss -ltnup`; dışarıya açık yalnızca 22, 80, 443 (TCP ve UDP) |
-| Sır dizini | Yalnızca `.env.uat` (§3.0) |
-| API günlüğü | Yığın başladıktan sonra `Error` veya `Fatal` düzeyinde kayıt yok; yalnızca sayılır, içerik yazdırılmaz |
+| Sır dizini | Yalnızca `.env.uat` (§3.0); 7 günü geçmiş veritabanı kopyası yok (`KR-144`) |
+| API günlüğü | Kurulumda yığın başladıktan, kurulum dışında API kapsayıcısı başladıktan sonra `Error` veya `Fatal` düzeyinde kayıt yok; yalnızca sayılır, içerik yazdırılmaz |
+| İzin listesi | Çalışan kapsayıcıdaki liste ortam dosyasındakiyle aynı (#477). İki taraf da normalleştirilir: dosyadaki değer tırnak içindedir, Compose tırnağı atar. Yalnızca adres sayısı yazılır |
+| Sertifika | Sunulan sertifikanın parmak izi certbot'un aldığıyla aynı (§7.3); yenileme yapılandırmasında `renew_hook` var (§7.2) |
+| Bekleyen yeniden başlatma | `/var/run/reboot-required` varsa en çok 7 günlük (§6); daha eskiyse doğrulama düşer |
+
+### 4.1 Kurulum dışı işlemlerden sonra (#490)
+
+Sunucuda elle yapılan her işlemin **son adımı** doğrulamadır. 13.11'deki karşılaştırmasız silme,
+01.12'de nginx'e kopyalanmayan sertifika ve 07.12'de `docker restart` ile ayrışan izin listesi
+günler sonra, elle karşılaştırmada fark edildi. Komut yerel makineden, depo kökünde çalışır;
+sunucuya SSH anahtarıyla bağlanır ve yalnızca okur:
+
+```bash
+./docker/verify-uat.sh                                         # yalnızca doğrula
+HRMS_DEPLOYER="Ad Soyad" ./docker/verify-uat.sh --record "yeniden başlatma"   # doğrula ve kaydet
+```
+
+`--record` verilirse doğrulama geçtiğinde dağıtım kaydına "(doğrulama)" satırı yazılır: sunucudaki
+`deployments.log` ve depodaki `uat-dagitim-kaydi.md` (§3.5). Depodaki satır PR ile commit edilir.
+
+| İşlem | Yordam | Kayıt olayı |
+|---|---|---|
+| Sunucunun yeniden başlatılması | §6 | `yeniden başlatma` |
+| Ortam dosyası değişikliği (izin listesi, anahtar, parametre) | §5, §10.2 | `ortam dosyası: <ne değişti>` |
+| Sertifika yenilemesi | §7.2 | `sertifika yenilendi` |
+| Sunucuda elle silme, taşıma, kopya alma | §5 | `<işlem>` |
 
 ---
 
@@ -389,7 +415,8 @@ kayıt yazılmaz:
 |---|---|
 | Durum | `docker ps` · `docker compose -f compose.uat.yml --env-file /opt/dsg-hrms/secrets/.env.uat ps` |
 | Günlükler | `docker compose -f compose.uat.yml --env-file /opt/dsg-hrms/secrets/.env.uat logs -f api` |
-| Ortam dosyası değişikliğini uygula | `docker compose -f compose.uat.yml --env-file /opt/dsg-hrms/secrets/.env.uat up -d` — yapılandırması değişen kapsayıcıyı yeniden oluşturur. **`restart` kullanılmaz:** kapsayıcıyı yeniden oluşturmaz, ortam dosyasındaki değişiklik uygulanmaz (#423; belge tutarlılığı denetimi kural 7) |
+| Ortam dosyası değişikliğini uygula | `docker compose -f compose.uat.yml --env-file /opt/dsg-hrms/secrets/.env.uat up -d` — yapılandırması değişen kapsayıcıyı yeniden oluşturur. **`restart` kullanılmaz:** kapsayıcıyı yeniden oluşturmaz, ortam dosyasındaki değişiklik uygulanmaz (#423; belge tutarlılığı denetimi kural 7). Ardından doğrulama ve kayıt (§4.1) |
+| Doğrula (A6) | Yerel makinede, depo kökünde: `./docker/verify-uat.sh` (§4.1) |
 | Durdur | `docker compose -f compose.uat.yml --env-file /opt/dsg-hrms/secrets/.env.uat down` |
 | **Veriyi de sil** | `... down -v` — **UAT verisi gider**, İK'ya haber verilmeden yapılmaz |
 
@@ -453,7 +480,7 @@ değişmez; onları **Yeniden şifrele** işi taşır. İşi yalnızca Sistem Y�
 | Webmin (10000) | ✅ Kaldırıldı (06.10.2026, #179); belgelenmemişti ve kullanılmıyordu |
 | Avahi (UDP 5353) ve CUPS (631) | ✅ Kapatıldı ve maskelendi (13.10.2026, #207). Masaüstü kurulumundan kalmışlardı; kullanılmıyorlardı |
 | Sır dosyası kopyaları | ✅ `secrets/` dizininde yalnızca `.env.uat` bulunur. 27.09 tarihli `.env.uat.yedek-20260929` silindi (13.10.2026, #207). Sır dosyası değiştirilirken yedek kopya bırakılmaz |
-| İşletim sistemi güncellemeleri | Güvenlik güncellemeleri `unattended-upgrades` ile kendiliğinden gelir. Yeniden başlatma gerektiğinde (`/var/run/reboot-required`) duyurulmuş bir zamanda yapılır; son yeniden başlatmalar 13.10.2026 (#207), 13.11.2026 (kayıtsız) ve 09.12.2026 (#490). Yeniden başlatmadan sonra A6 elle çalıştırılır ve dağıtım kaydına "(yeniden başlatma)" satırı yazılır. Konteynerler `unless-stopped` ile kendiliğinden kalkar |
+| İşletim sistemi güncellemeleri | Güvenlik güncellemeleri `unattended-upgrades` ile kendiliğinden gelir. Yeniden başlatma gerektiğinde (`/var/run/reboot-required`) duyurulmuş bir zamanda yapılır; son yeniden başlatmalar 13.10.2026 (#207), 13.11.2026 (kayıtsız) ve 09.12.2026 (#490). Yeniden başlatmadan sonra `./docker/verify-uat.sh --record "yeniden başlatma"` çalıştırılır (§4.1). Bekleme 7 günü geçerse doğrulama düşer; kurulum da yapılamaz. Konteynerler `unless-stopped` ile kendiliğinden kalkar |
 | Kimlik doğrulama | ✅ T3 Kimlik Yönetimi (`v0.2.0-rc.2`) |
 
 ---
@@ -476,6 +503,7 @@ devam ederken UAT ve üretim **aynı imajı** kullanır.
 | Konteynerin okuduğu kopya | `/opt/dsg-hrms/tls/` (sahip UID 101 = konteyner içindeki `nginx`) |
 | Doğrulama kancası | `/opt/acme/hook.sh` — depoda: `docker/acme-dns-hook.sh` |
 | Dağıtım kancası | `/usr/local/sbin/dsg-renew-tls.sh` — depoda: `docker/renew-tls.sh` |
+| Yenileme yapılandırması | `/etc/letsencrypt/renewal/insankaynaklaritest.duzen.com.tr.conf` — `renew_hook = /usr/local/sbin/dsg-renew-tls.sh` satırı (10.12.2026, #490); doğrulama denetler (§4) |
 
 > Her iki kanca da **kaynak ağacının dışında** kurulur. Dağıtım `/opt/dsg-hrms/docker`
 > dizinini sildiği için, orada duran bir betik ilk dağıtımda kaybolurdu.
@@ -519,7 +547,7 @@ bu nedenle **kapatılmıştır** — açık bırakılsaydı certbot günde iki k
    web konteynerini yeniden başlatır. Günlükte `Running deploy-hook command` satırı görülür;
    görülmezse kanca elle çalıştırılır: `/usr/local/sbin/dsg-renew-tls.sh`.
 
-6. Doğrulanır (bkz. §7.3). **Yeni bitiş tarihi** bu runbook'un §1 tablosuna ve §6'ya,
+6. Doğrulanır (bkz. §7.3) ve kaydedilir: `./docker/verify-uat.sh --record "sertifika yenilendi"` (§4.1). Komut parmak izini ve yapılandırmadaki kancayı da denetler. **Yeni bitiş tarihi** bu runbook'un §1 tablosuna ve §6'ya,
    KÖ-31'e ve R-18'e yazılır.
 
 > **Neden bu sıra?** certbot koşumu bir kez düşerse doğrulama yetkisi geçersizleşir ve
@@ -683,6 +711,8 @@ Dosyayı düzenlemek yetmez:
 3. `/health/notifications` yanıtında `correction-notice-recipient` `Healthy` olmalıdır (§10.3).
    `Degraded` ise `PRM-PRS-02`'deki İK adresi çalışan uygulamanın izin listesinde değildir ve
    "İK'ya bildir" e-postası `Suppressed / AllowList` kaydedilir.
+4. Doğrulanır ve kaydedilir: `./docker/verify-uat.sh --record "ortam dosyası: izin listesi"` (§4.1).
+   Komut çalışan listeyi dosyadakiyle karşılaştırır ve yalnızca adres sayısını yazar (#477).
 
 15.11.2026'da liste dosyada güncellendi ama kapsayıcı 13.11'den beri çalışıyordu; İK'ya
 e-posta gitmedi (Bilgi İşlem provası PKS-07).
@@ -883,3 +913,4 @@ curl -sI https://insankaynaklaritest.duzen.com.tr/health/live | grep -i "^date";
 | 2026-11-19 | 1.21 | §3.5: "Dağıtan" `HRMS_DEPLOYER` değişkeninden; iki kayda aynı değer, elle düzeltme yok (#451) | Bilgi İşlem |
 | 2026-12-01 | 1.22 | §7.2: sertifika yenilendi, bitiş 01.03.2027 (§1, §6); komuta `--deploy-hook` eklendi (olmadan `certonly` yenileme yapılandırmasındaki kancayı siler, sertifika nginx'e kopyalanmadı); adım 5 ve 6; §7.3 parmak izi karşılaştırması (#386) | Bilgi İşlem |
 | 2026-12-09 | 1.23 | §6: son yeniden başlatma 09.12.2026 (#490); 13.11.2026 yeniden başlatması kayda geçmemişti; yeniden başlatma sonrası A6 ve dağıtım kaydı | Bilgi İşlem |
+| 2026-12-10 | 1.24 | §4: A6 ayrı komutta (`docker/verify-uat.sh`), izin listesi, sertifika ve bekleyen yeniden başlatma kontrolleri; yeni §4.1 kurulum dışı işlemlerden sonra doğrulama ve "(doğrulama)" kaydı; §5, §6, §7.2, §10.2 son adım doğrulama; §7.1 yenileme yapılandırması ve `renew_hook` (#490) | Bilgi İşlem |
