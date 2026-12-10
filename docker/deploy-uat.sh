@@ -12,7 +12,7 @@
 #   3. Imajlari sunucuda derler; "uat" ve surum etiketiyle, commit'i etikete yazarak isaretler
 #   4. Veritabanini baslatir; sema degisecekse once kopya alir (geri donus icin, #394);
 #      semayi idempotent betikle, sonra uygulamanin calisma rolunu uygular (#244, B-01)
-#   5. Yigini baslatir ve DOGRULAR; calisan imajin commit'i dagitilanla ayni olmali,
+#   5. Yigini baslatir ve DOGRULAR (docker/verify-uat.sh, A6; #490); calisan imajin commit'i dagitilanla ayni olmali,
 #      uygulama sahip olmayan calisma roluyle baglanmis olmali
 #   6. Saklama kurali disindaki imajlari ve fazla derleme onbellegini siler (#450)
 #   7. Dagitimi sunucudaki kayda ve depodaki dagitim kaydina yazar (TEC.10, #125)
@@ -39,8 +39,6 @@ SERVER="${1:-root@192.168.3.202}"
 APP_DIR="/opt/dsg-hrms"
 SECRETS_FILE="/opt/dsg-hrms/secrets/.env.uat"
 DOMAIN="insankaynaklaritest.duzen.com.tr"
-# Adres, sunucuda sertifika olup olmamasina gore belirlenir (asagida).
-BASE_URL="http://${DOMAIN}"
 
 info() { printf '\n\033[1;34m==> %s\033[0m\n' "$1"; }
 fail() { printf '\n\033[1;31mHATA: %s\033[0m\n' "$1" >&2; exit 1; }
@@ -191,118 +189,13 @@ info 'Yigin baslatiliyor'
 STACK_STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 ssh "$SERVER" "cd $APP_DIR/docker && docker compose -f compose.uat.yml --env-file $SECRETS_FILE up -d"
 
-info 'Dogrulaniyor'
-
-# Sertifika varsa yigin TLS ile calisir; duz HTTP artik 200 degil 301 doner.
-# Bu ayrim yapilmazsa dogrulama, calisan bir sistemi "basarisiz" ilan ederdi.
-if ssh "$SERVER" "test -r $APP_DIR/tls/fullchain.pem"; then
-  TLS_ENABLED=true
-  BASE_URL="https://${DOMAIN}"
-  echo "  TLS etkin; dogrulama HTTPS uzerinden yapilacak."
-else
-  TLS_ENABLED=false
-  echo "  Sertifika yok; dogrulama duz HTTP uzerinden yapilacak."
-fi
-
-for i in $(seq 1 20); do
-  status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$BASE_URL/" || true)
-  [[ "$status" == '200' ]] && break
-  sleep 5
-done
-
-[[ "${status:-}" == '200' ]] || fail "Web arayuzu yanit vermiyor (son durum: ${status:-yok})"
-
-# Web (nginx) API'den once hazir olur; API henuz dinlemiyorsa /health/ready 502 doner. Tek deneme
-# 16.11.2026 kurulumunu, calisan bir sistemde durdurdu (#430). Saglik ucu her zaman beklenir;
-# CI denetler (env-example-check.mjs).
-for i in $(seq 1 24); do
-  health=$(curl -s --max-time 10 "$BASE_URL/health/ready" || true)
-  grep -q '"status":"Healthy"' <<<"$health" && break
-  sleep 5
-done
-grep -q '"status":"Healthy"' <<<"$health" || fail "Saglik kontrolu basarisiz: $health"
-
-# TLS etkinse: duz HTTP yonlendirmeli ve sertifika GECERLI olmali.
-#
-# "curl -k" KULLANILMAZ: dogrulamayi kapatmak, sertifika hatali oldugunda bile
-# testin gecmesi demektir - yani kontrolun kendisini islevsiz kilar.
-if [[ "$TLS_ENABLED" == 'true' ]]; then
-  redirect_status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://${DOMAIN}/" || true)
-  [[ "$redirect_status" == '301' ]] || fail "HTTP, HTTPS'e yonlendirmiyor (durum: ${redirect_status:-yok})"
-
-  redirect_target=$(curl -s -o /dev/null -w '%{redirect_url}' --max-time 5 "http://${DOMAIN}/" || true)
-  [[ "$redirect_target" == https://* ]] || fail "Yonlendirme HTTPS'e gitmiyor: ${redirect_target:-yok}"
-fi
-
-# API ve veritabani DISARIYA KAPALI olmali (runbook §1).
-# tek-deneme: yanit BEKLENMEZ; ulasilamamak dogru sonuctur (#430 kurali disinda).
-server_ip="${SERVER#*@}"
-external_status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://$server_ip:5299/health/live" || true)
-[[ "$external_status" == '000' ]] || fail "API disariya acik gorunuyor (durum: $external_status)"
-
-# Uygulama sahip olmayan calisma roluyle mi bagli? (#244, B-01; R-31) Parola yazdirilmaz;
-# yalnizca kullanici adi okunur.
-app_user=$(ssh "$SERVER" "docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' dsg-hrms-uat-api \
-  | grep '^Database__Hrms=' | grep -o 'Username=[^;]*' | cut -d= -f2")
-[[ -n "$app_user" && "$app_user" != 'postgres' ]] || fail "API calisma roluyle baglanmiyor (kullanici: ${app_user:-yok})"
-role_flags=$(ssh "$SERVER" "cd $APP_DIR/docker && set -a && . $SECRETS_FILE && set +a \
-  && docker exec dsg-hrms-uat-postgres psql -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -tAc \\
-     \"SELECT rolsuper::text || ',' || (SELECT count(*) FROM pg_stat_activity WHERE usename = '$app_user')::text FROM pg_roles WHERE rolname = '$app_user'\"")
-[[ "${role_flags%%,*}" == 'false' ]] || fail "Calisma rolu super kullanici veya yok ($app_user: ${role_flags:-yok})"
-[[ "${role_flags##*,}" -gt 0 ]] || fail "API veritabanina $app_user ile baglanmamis"
-echo "  Uygulama rolu: $app_user (super kullanici degil, ${role_flags##*,} baglanti)"
-
-# Calisan konteynerler gercekten bu commit'ten mi? Eski bir imaj ayakta kaldiysa
-# kayit yanlis bir surumu gosterirdi.
-for c in dsg-hrms-uat-api dsg-hrms-uat-web; do
-  running=$(ssh "$SERVER" "docker inspect --format '{{index .Config.Labels \"org.opencontainers.image.revision\"}}' $c")
-  [[ "$running" == "$COMMIT" ]] || fail "$c dagitilan commit'i calistirmiyor (calisan: ${running:-etiketsiz})"
-done
-
-info 'Kurulum sonrasi kisa kontrol (A6)'
-# Surum kontrol listesi A6 (KR-110) her kurulumda calisir; etiketsiz kurulum da dahil (#391).
-# Onceden elle yapiliyordu ve yalnizca adaylarda zorunluydu; 21.10-09.11 arasindaki etiketsiz
-# kurulumlarda kayit disi sir kopyasi ve main disi commit fark edilmedi. Calisan commit ve
-# sir dizini yukarida denetlendi.
-
-# Konteynerler saglikli. Docker ilk saglik yoklamasina kadar "health: starting" gosterir (api/web:
-# interval 15 sn, start_period 20 sn). Imajlar onbellekten gelince bu satira saniyeler icinde
-# gelinir; tek okuma 18.11.2026'da calisan bir sistemi durdurdu (#441). "unhealthy" beklenmez.
-for i in $(seq 1 24); do
-  unhealthy=$(ssh "$SERVER" "docker ps --filter name=dsg-hrms-uat --format '{{.Names}} {{.Status}}' | grep -v '(healthy)' || true")
-  [[ -z "$unhealthy" || "$unhealthy" == *'(unhealthy)'* ]] && break
-  sleep 5
-done
-[[ -z "$unhealthy" ]] || fail "Saglikli olmayan konteyner: $unhealthy"
-
-# Saglik uclari: hazirlik, senkronizasyon ve bildirim. Yalnizca durum alani okunur.
-for ep in ready sync notifications; do
-  for i in $(seq 1 12); do
-    ep_status=$(curl -s --max-time 10 "$BASE_URL/health/$ep" | grep -o '"status":"[A-Za-z]*"' | head -1 | cut -d'"' -f4 || true)
-    [[ "$ep_status" == 'Healthy' ]] && break
-    sleep 5
-  done
-  [[ "$ep_status" == 'Healthy' ]] || fail "/health/$ep saglikli degil (durum: ${ep_status:-yok})"
-done
-
-# Son migration depodakiyle ayni.
-repo_migration="$REPO_MIGRATION"
-db_migration=$(ssh "$SERVER" "cd $APP_DIR/docker && set -a && . $SECRETS_FILE && set +a \
-  && docker exec dsg-hrms-uat-postgres psql -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -tAc \
-     'SELECT max(migration_id) FROM public.__ef_migrations_history'")
-[[ -n "$repo_migration" && "$db_migration" == "$repo_migration" ]] \
-  || fail "Son migration farkli (depo: ${repo_migration:-yok}, veritabani: ${db_migration:-yok})"
-
-# Disariya acik portlar yalnizca 22, 80, 443 (TCP ve UDP; runbook §6).
-open_ports=$(ssh "$SERVER" "ss -ltnupH" | awk '{print $5}' \
-  | grep -vE '^(127\.|\[::1\]|[^ ]*%lo:)' | sed -E 's/.*:([0-9]+)$/\1/' | sort -un | tr '\n' ' ')
-for port in $open_ports; do
-  [[ "$port" =~ ^(22|80|443)$ ]] || fail "Disariya acik beklenmeyen port: $port (acik: $open_ports)"
-done
-
-# API gunlugunde yigin basladiktan sonra hata yok. Ileti icerigi yazdirilmaz, yalnizca sayilir.
-log_errors=$(ssh "$SERVER" "docker logs --since $STACK_STARTED dsg-hrms-uat-api 2>&1 | grep -cE '\"Level\":\"(Error|Fatal)\"' || true")
-[[ "${log_errors:-0}" -eq 0 ]] || fail "API gunlugunde $log_errors hata kaydi var (docker logs --since $STACK_STARTED dsg-hrms-uat-api)"
+info 'Dogrulaniyor (A6)'
+# Dogrulama ve surum kontrol listesi A6 (KR-110) ayri komuttadir: docker/verify-uat.sh (#490).
+# Ayni komut kurulum disi elle islemlerden sonra da calistirilir; boylece iki yol ayrismaz.
+# Her kurulumda calisir, etiketsiz kurulum da dahil (#391). Calisan imajin commit'i dagitilanla
+# ayni olmali; gunluk denetimi yigin basladiktan sonraki kayitlara bakar. Herhangi bir kontrol
+# duserse komut 1 ile biter ve set -e kurulumu kayit yazmadan durdurur.
+A6_RESULT=$(./docker/verify-uat.sh --commit "$COMMIT" --since "$STACK_STARTED" "$SERVER")
 
 info 'Eski imajlar ve derleme onbellegi temizleniyor (#450)'
 # Imaj saklama kurali (runbook §3.7, KO-20). Tutulanlar:
@@ -333,9 +226,10 @@ done
 docker image prune -f >/dev/null
 docker builder prune -af --reserved-space 10GB >/dev/null
 CLEANUP
+# Disk dolulugu temizlikten SONRA olculur (#450). verify-uat.sh ozeti temizlik oncesi degeri
+# tasir; ozette disk her zaman son alandir ve bu degerle degistirilir.
 disk_used=$(ssh "$SERVER" "df --output=pcent / | tail -1 | tr -dc 0-9")
-
-A6_RESULT="A6 ✓ sağlık 3/3, migration \`${repo_migration%%_*}\`, port $(tr ' ' '/' <<<"${open_ports% }"), sır dizini, günlük 0 hata, disk %${disk_used}"
+A6_RESULT="${A6_RESULT%, disk %*}, disk %${disk_used}"
 # Kurulum oncesi kopya alindiysa kayitta gorunur; dogrulamadan sonra silinir (BK-13).
 [[ -n "$PRE_DUMP" ]] && A6_RESULT="$A6_RESULT; kurulum öncesi kopya \`$(basename "$PRE_DUMP")\`"
 echo "  $A6_RESULT"
@@ -350,5 +244,5 @@ RECORD=docs/33061/TEC.10-gecis/kayitlar/uat-dagitim-kaydi.md
 printf '| %s | %s | `%s` | %s | %s |\n' "$DEPLOYED_AT" "$VERSION$BRANCH_NOTE" "${COMMIT:0:7}" "$DEPLOYER" "$A6_RESULT" >> "$RECORD"
 echo "  $RECORD dosyasina satir eklendi; PR ile commit edin."
 
-printf '\n\033[1;32mDagitim tamam.\033[0m %s (%s)\n' "$BASE_URL" "$VERSION"
+printf '\n\033[1;32mDagitim tamam.\033[0m %s (%s)\n' "$DOMAIN" "$VERSION"
 ssh "$SERVER" 'docker ps --format "  {{.Names}}\t{{.Status}}"'

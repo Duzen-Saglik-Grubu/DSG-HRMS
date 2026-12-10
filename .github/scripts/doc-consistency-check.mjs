@@ -15,7 +15,8 @@
 //   6. ADR-0011 §6 kalite kapilari listesi is akislariyla ayni: is akislari, cagirdiklari
 //      betikler ve npm esigi listede (#413); zamanlamalar (cron) iki yonlu ayni (#500).
 //   7. Yordamlar "docker compose ... restart" yazmaz: restart ortam dosyasini yeniden okumaz (#423).
-//   8. Belgelerdeki sunucu yollari kurulumun aktardigi dizinlerde (#446).
+//   8. Belgelerdeki sunucu yollari kurulumun aktardigi dizinlerde (#446); runbook "Yer" tablolarindaki
+//      sunucu yollari oge listesinde veya bilgi defterinde (8b, #490).
 //   9. Kural denetim envanteri CONTRIBUTING'in her bolumunu kapsar; anilan kapilar ADR-0011 §6'da (#72).
 //  10. Yasayan her belgede "Son guncelleme" ve degisiklik gecmisi VAR (#465, K-40); kural 1 yalnizca
 //      ikisi de olan belgeyi denetler, eksik olan sessizce kapsam disinda kalirdi.
@@ -410,6 +411,56 @@ function checkServerPaths(files, archived) {
   return [...new Set(errors)];
 }
 
+// 8b. Runbook "Yer" tablolarindaki sunucu yollari kayitli (#490, T1 modul sonu denetimi A-05).
+// Runbook'ta yeri yazilan bir sunucu dosyasi oge listesinde (MAN.5) ya da bilgi defterinde
+// (MAN.6) yoksa sahibi, degisiklik yolu ve denetimi de yoktur. 01.12.2026 sapmasinin kaynagi
+// tam boyle bir dosyaydi: certbot'un yenileme yapilandirmasi listede yoktu ve elle degisti (#386).
+// Kural: runbook'ta basliginda "Yer" sutunu olan her tablonun o sutunundaki her mutlak sunucu
+// yolu, kendisi ya da ust dizinlerinden biri ("/" ile biten, ters tirnak icinde) iki belgeden
+// birinde aynen gecer. Uygulama dizininin kendisi ust dizin sayilmaz; altindaki her dosya
+// adiyla yazilir, yoksa kural hicbir sey yakalamazdi.
+const LOCATION_DOC = 'docs/33061/TEC.10-gecis/uat-ortami-kurulum-runbook.md';
+const LOCATION_REGISTERS = [
+  'docs/33061/MAN.5-konfigurasyon-yonetimi/konfigurasyon-ogeleri.md',
+  'docs/33061/MAN.6-bilgi-yonetimi/bilgi-kayit-defteri.md',
+];
+
+function locationTablePaths(text) {
+  const lines = text.split('\n');
+  const found = [];
+  let col = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.startsWith('|')) { col = -1; continue; }
+    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+    if (col < 0) {
+      const k = cells.indexOf('Yer');
+      if (k >= 0 && lines[i + 1]?.startsWith('|---')) { col = k; i++; }
+      continue;
+    }
+    for (const m of (cells[col] ?? '').matchAll(/`(\/(?:etc|opt|usr|var|srv|root|home)\/[^`\s]*)`/g)) {
+      found.push({ line: i + 1, path: m[1] });
+    }
+  }
+  return found;
+}
+
+function checkLocationTables(path, text, registers) {
+  const registered = (p) => {
+    const bare = p.replace(/\/$/, '');
+    if (registers.includes(`\`${bare}\``) || registers.includes(`\`${bare}/\``)) return true;
+    const parts = bare.split('/').filter(Boolean);
+    for (let n = parts.length - 1; n >= 2; n--) {
+      const dir = `/${parts.slice(0, n).join('/')}/`;
+      if (dir === `${SERVER_DIR}/`) break;
+      if (registers.includes(`\`${dir}\``)) return true;
+    }
+    return false;
+  };
+  return locationTablePaths(text).filter(({ path: p }) => !registered(p))
+    .map(({ line, path: p }) => `${path}:${line}: ${p} öğe listesinde ve bilgi defterinde yok`);
+}
+
 // ------------------------------------------------------------------ 9. kural denetim envanteri (#72)
 //
 // CONTRIBUTING'deki her kuralin nasil denetlendigi MAN.8 envanterinde tek tabloda tutulur.
@@ -752,6 +803,34 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ Sunucu yolları: ${allMarkdown.length} belgedeki ${SERVER_DIR} yolları kurulumla aktarılıyor (${archived.join(' ')})`);
+    }
+  }
+}
+
+// --- 8b. runbook "Yer" tablolarindaki sunucu yollari kayitli (#490, A-05)
+{
+  const docPath = join(ROOT, LOCATION_DOC);
+  const regPaths = LOCATION_REGISTERS.map((p) => join(ROOT, p));
+  if (!existsSync(docPath) || !regPaths.every(existsSync)) {
+    fail(`Yer tabloları: ${LOCATION_DOC} veya kayıt belgeleri bulunamadı`);
+  } else {
+    // Once denetimin kendisi: kayitsiz dosya ve uygulama dizini altindaki adsiz dosya yakalanmali;
+    // kendisi ya da (uygulama dizini disindaki) ust dizini kayitli yol gecmeli.
+    const table = (p) => `| Dosya | Yer |\n|---|---|\n| x | \`${p}\` |\n`;
+    const reg = '`/etc/letsencrypt/` ve `/opt/dsg-hrms/` ve `/opt/dsg-hrms/VERSION`';
+    const probe = (p) => checkLocationTables('sinama.md', table(p), reg).length;
+    if (probe('/etc/letsencrypt/renewal/a.conf') !== 0 || probe('/opt/dsg-hrms/VERSION') !== 0
+        || probe('/usr/local/sbin/x.sh') !== 1 || probe('/opt/dsg-hrms/yeni.log') !== 1
+        || locationTablePaths(read(docPath)).length === 0) {
+      fail('Yer tabloları denetimi kendi sınamasını geçemedi');
+    } else {
+      const errors = checkLocationTables(LOCATION_DOC, read(docPath), regPaths.map(read).join('\n'));
+      if (errors.length) {
+        fail(`Yer tabloları: ${errors.length} sunucu yolu kayıtsız; öğe listesine (KÖ) veya bilgi defterine (BK) yazın (#490)`);
+        for (const e of errors) console.error(`    ${e}`);
+      } else {
+        console.log(`✓ Yer tabloları: runbook'taki ${locationTablePaths(read(docPath)).length} sunucu yolu öğe listesinde veya bilgi defterinde`);
+      }
     }
   }
 }
