@@ -15,7 +15,8 @@
 //   6. ADR-0011 §6 kalite kapilari listesi is akislariyla ayni: is akislari, cagirdiklari
 //      betikler ve npm esigi listede (#413); zamanlamalar (cron) iki yonlu ayni (#500).
 //   7. Yordamlar "docker compose ... restart" yazmaz: restart ortam dosyasini yeniden okumaz (#423).
-//   8. Belgelerdeki sunucu yollari kurulumun aktardigi dizinlerde (#446).
+//   8. Belgelerdeki sunucu yollari kurulumun aktardigi dizinlerde (#446); runbook "Yer" tablolarindaki
+//      sunucu yollari oge listesinde veya bilgi defterinde (8b, #490).
 //   9. Kural denetim envanteri CONTRIBUTING'in her bolumunu kapsar; anilan kapilar ADR-0011 §6'da (#72).
 //  10. Yasayan her belgede "Son guncelleme" ve degisiklik gecmisi VAR (#465, K-40); kural 1 yalnizca
 //      ikisi de olan belgeyi denetler, eksik olan sessizce kapsam disinda kalirdi.
@@ -412,6 +413,56 @@ function checkServerPaths(files, archived) {
   return [...new Set(errors)];
 }
 
+// 8b. Runbook "Yer" tablolarindaki sunucu yollari kayitli (#490, T1 modul sonu denetimi A-05).
+// Runbook'ta yeri yazilan bir sunucu dosyasi oge listesinde (MAN.5) ya da bilgi defterinde
+// (MAN.6) yoksa sahibi, degisiklik yolu ve denetimi de yoktur. 01.12.2026 sapmasinin kaynagi
+// tam boyle bir dosyaydi: certbot'un yenileme yapilandirmasi listede yoktu ve elle degisti (#386).
+// Kural: runbook'ta basliginda "Yer" sutunu olan her tablonun o sutunundaki her mutlak sunucu
+// yolu, kendisi ya da ust dizinlerinden biri ("/" ile biten, ters tirnak icinde) iki belgeden
+// birinde aynen gecer. Uygulama dizininin kendisi ust dizin sayilmaz; altindaki her dosya
+// adiyla yazilir, yoksa kural hicbir sey yakalamazdi.
+const LOCATION_DOC = 'docs/33061/TEC.10-gecis/uat-ortami-kurulum-runbook.md';
+const LOCATION_REGISTERS = [
+  'docs/33061/MAN.5-konfigurasyon-yonetimi/konfigurasyon-ogeleri.md',
+  'docs/33061/MAN.6-bilgi-yonetimi/bilgi-kayit-defteri.md',
+];
+
+function locationTablePaths(text) {
+  const lines = text.split('\n');
+  const found = [];
+  let col = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.startsWith('|')) { col = -1; continue; }
+    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+    if (col < 0) {
+      const k = cells.indexOf('Yer');
+      if (k >= 0 && lines[i + 1]?.startsWith('|---')) { col = k; i++; }
+      continue;
+    }
+    for (const m of (cells[col] ?? '').matchAll(/`(\/(?:etc|opt|usr|var|srv|root|home)\/[^`\s]*)`/g)) {
+      found.push({ line: i + 1, path: m[1] });
+    }
+  }
+  return found;
+}
+
+function checkLocationTables(path, text, registers) {
+  const registered = (p) => {
+    const bare = p.replace(/\/$/, '');
+    if (registers.includes(`\`${bare}\``) || registers.includes(`\`${bare}/\``)) return true;
+    const parts = bare.split('/').filter(Boolean);
+    for (let n = parts.length - 1; n >= 2; n--) {
+      const dir = `/${parts.slice(0, n).join('/')}/`;
+      if (dir === `${SERVER_DIR}/`) break;
+      if (registers.includes(`\`${dir}\``)) return true;
+    }
+    return false;
+  };
+  return locationTablePaths(text).filter(({ path: p }) => !registered(p))
+    .map(({ line, path: p }) => `${path}:${line}: ${p} öğe listesinde ve bilgi defterinde yok`);
+}
+
 // ------------------------------------------------------------------ 9. kural denetim envanteri (#72)
 //
 // CONTRIBUTING'deki her kuralin nasil denetlendigi MAN.8 envanterinde tek tabloda tutulur.
@@ -519,11 +570,9 @@ export function headingProblems(files) {
 // bos kaldigi halde rapor 4 yazilabildi (T1 modul sonu denetimi A-01). Kural: raporlar/ altindaki
 // YYYY-AA-GG-durum-raporu.md dosyalarinin en yenisi disindakilerde "**Iletim kaydi:**" satiri
 // GG.AA.YYYY tarihiyle baslar; en yenisinde satir bulunur (cevap beklenirken "—" olabilir).
-// Rapor 1 bu satir yokken yazildi ve iletim bilgisi kayitli degil; kapsam disi.
 const REPORT_DIR = 'docs/33061/MAN.2-proje-degerlendirme-ve-kontrol/raporlar/';
 const REPORT_NAME = /^\d{4}-\d{2}-\d{2}-durum-raporu\.md$/;
 const TRANSMISSION_LINE = /^\*\*İletim kaydı:\*\*(.*)$/m;
-const TRANSMISSION_EXEMPT = new Set([`${REPORT_DIR}2026-10-06-durum-raporu.md`]);
 
 export function statusReports(files) {
   return files.filter(({ path }) => path.startsWith(REPORT_DIR) && REPORT_NAME.test(path.slice(REPORT_DIR.length)))
@@ -536,7 +585,7 @@ export function transmissionProblems(files) {
   reports.forEach(({ path, text }, i) => {
     const line = TRANSMISSION_LINE.exec(text);
     if (!line) {
-      if (!TRANSMISSION_EXEMPT.has(path)) errors.push(`${path}: "**İletim kaydı:**" satırı yok (MAN.2 YAKLAŞIM §2.5)`);
+      errors.push(`${path}: "**İletim kaydı:**" satırı yok (MAN.2 YAKLAŞIM §2.5)`);
       return;
     }
     if (i < reports.length - 1 && !/^\s*\d{2}\.\d{2}\.\d{4}\b/.test(line[1])) {
@@ -793,6 +842,34 @@ if (!adrFiles.length) {
   }
 }
 
+// --- 8b. runbook "Yer" tablolarindaki sunucu yollari kayitli (#490, A-05)
+{
+  const docPath = join(ROOT, LOCATION_DOC);
+  const regPaths = LOCATION_REGISTERS.map((p) => join(ROOT, p));
+  if (!existsSync(docPath) || !regPaths.every(existsSync)) {
+    fail(`Yer tabloları: ${LOCATION_DOC} veya kayıt belgeleri bulunamadı`);
+  } else {
+    // Once denetimin kendisi: kayitsiz dosya ve uygulama dizini altindaki adsiz dosya yakalanmali;
+    // kendisi ya da (uygulama dizini disindaki) ust dizini kayitli yol gecmeli.
+    const table = (p) => `| Dosya | Yer |\n|---|---|\n| x | \`${p}\` |\n`;
+    const reg = '`/etc/letsencrypt/` ve `/opt/dsg-hrms/` ve `/opt/dsg-hrms/VERSION`';
+    const probe = (p) => checkLocationTables('sinama.md', table(p), reg).length;
+    if (probe('/etc/letsencrypt/renewal/a.conf') !== 0 || probe('/opt/dsg-hrms/VERSION') !== 0
+        || probe('/usr/local/sbin/x.sh') !== 1 || probe('/opt/dsg-hrms/yeni.log') !== 1
+        || locationTablePaths(read(docPath)).length === 0) {
+      fail('Yer tabloları denetimi kendi sınamasını geçemedi');
+    } else {
+      const errors = checkLocationTables(LOCATION_DOC, read(docPath), regPaths.map(read).join('\n'));
+      if (errors.length) {
+        fail(`Yer tabloları: ${errors.length} sunucu yolu kayıtsız; öğe listesine (KÖ) veya bilgi defterine (BK) yazın (#490)`);
+        for (const e of errors) console.error(`    ${e}`);
+      } else {
+        console.log(`✓ Yer tabloları: runbook'taki ${locationTablePaths(read(docPath)).length} sunucu yolu öğe listesinde veya bilgi defterinde`);
+      }
+    }
+  }
+}
+
 // --- 9. kural denetim envanteri (#72)
 {
   const contribPath = join(ROOT, 'CONTRIBUTING.md');
@@ -911,19 +988,20 @@ if (!adrFiles.length) {
 
 // --- 14. durum raporu iletimi (#487)
 {
-  // Once denetimin kendisi: bos iletimli onceki rapor yakalanmali; en yeni raporun bos satiri,
-  // tarihli onceki rapor ve kapsam disi rapor 1 gecmeli.
+  // Once denetimin kendisi: bos iletimli onceki rapor ve satiri olmayan rapor yakalanmali;
+  // en yeni raporun bos satiri ve tarihli onceki rapor gecmeli.
   const p = (name) => `${REPORT_DIR}${name}-durum-raporu.md`;
   const sample = (prev) => [
-    { path: p('2026-10-06'), text: '# R1\n' },
+    { path: p('2026-10-06'), text: '# R1\n\n**İletim kaydı:** 09.10.2026 — onay seti\n' },
     { path: p('2026-11-12'), text: `# R3\n\n**İletim kaydı:** ${prev}\n` },
     { path: p('2026-12-09'), text: '# R4\n\n**İletim kaydı:** —\n' },
   ];
   const bad = transmissionProblems(sample('—'));
   const late = transmissionProblems(sample('Kararlar 13.11.2026\'da verildi'));
   const good = transmissionProblems(sample('09.12.2026 — Doğuş Uçanok, Üst Yönetim'));
+  const missing = transmissionProblems([{ path: p('2026-10-06'), text: '# R1\n' }, ...sample('09.12.2026').slice(1)]);
   const reports = statusReports(docs);
-  if (bad.length !== 1 || late.length !== 1 || good.length !== 0 || reports.length < 4) {
+  if (bad.length !== 1 || late.length !== 1 || good.length !== 0 || missing.length !== 1 || reports.length < 4) {
     fail('İletim denetimi kendi sınamasını geçemedi');
   } else {
     const errors = transmissionProblems(docs);

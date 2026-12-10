@@ -84,8 +84,11 @@
 3. **Sıradaki modül:** İK gereksinim toplantısı (T1, T2, T4 veya T5).
 4. **Bu raporun ikincisi:** T3 kapanışında veya en geç bir ay sonra.
 
+**İletim kaydı:** 09.10.2026 — Üst Yönetim onay setiyle (okuma rehberi, bu rapor, onay formu ve plan belgeleri; set 06.10.2026'da hazırlandı) Üst Yönetim'e iletildi. Elvan Laleli Şahin (Yönetim Kurulu Üyesi) onay formunu bu tarihte imzaladı (`KR-103`, `MAN.1-proje-planlama/kayitlar/2026-10-06-plan-ve-raci-onay-talebi.md`). Setin gönderildiği gün ayrıca kayıtlı değil; tarih, alındığını gösteren imza tarihidir.
+
 ## Değişiklik Geçmişi
 
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-10-06 | 1.0 | İlk durum raporu (#127) | Bilgi İşlem |
+| 2026-12-10 | 1.1 | İletim kaydı: onay setiyle, imza 09.10.2026 (`KR-103`, #487) | Bilgi İşlem |

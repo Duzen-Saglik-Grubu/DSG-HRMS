@@ -86,7 +86,7 @@ Raporun içeriği:
 
 Rapor Üst Yönetime iletilir; iletim tarihi ve alıcı rapora yazılır. Raporlar `raporlar/` altındadır: 1 (06.10.2026, #127), 2 (13.10.2026, #206), 3 (12.11.2026, #385), 4 (09.12.2026, #485). Rapor 2, 3 ve 4 Üst Yönetim'e 09.12.2026'da birlikte iletildi (#487).
 
-İletim, raporun sonundaki `**İletim kaydı:**` satırına tarihle başlayarak yazılır (`GG.AA.YYYY — kim, kime`). Yeni bir rapor birleştirilirken önceki raporların hepsinde iletim tarihi bulunmalıdır; belge tutarlılık denetimi bunu sınar (ADR-0011 A21 (14)) (#487). Bu satır bulunmadan yazılan rapor 1 kapsam dışıdır.
+İletim, raporun sonundaki `**İletim kaydı:**` satırına tarihle başlayarak yazılır (`GG.AA.YYYY — kim, kime`). Yeni bir rapor birleştirilirken önceki raporların hepsinde iletim tarihi bulunmalıdır; belge tutarlılık denetimi bunu sınar (ADR-0011 A21 (14)) (#487). Rapor 1, onay setiyle iletildi; Üst Yönetim 09.10.2026'da imzaladı (`KR-103`).
 
 ---
 

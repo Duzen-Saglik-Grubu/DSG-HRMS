@@ -286,7 +286,8 @@ function diskGuardProblems(text) {
 // Sunucudaki ve depodaki kayit her kurulumda ayrisiyordu (18.11.2026 konfigurasyon denetimi D-02:
 // 12 satirin 5'i). Kural, iki betikte de: Dagitan HRMS_DEPLOYER'dan alinir; "git config user.name"
 // yalnizca onun varsayilani olarak gecer; iki kayit satiri da ayni degiskeni ($DEPLOYER) yazar.
-const DEPLOYER_SCRIPTS = ['docker/deploy-uat.sh', 'docker/rollback-uat.sh'];
+// verify-uat.sh --record da iki kayda yazar (#490).
+const DEPLOYER_SCRIPTS = ['docker/deploy-uat.sh', 'docker/rollback-uat.sh', 'docker/verify-uat.sh'];
 function deployerProblems(text) {
   const code = text.split('\n').filter((l) => !/^\s*#/.test(l));
   const problems = [];
@@ -329,7 +330,7 @@ function deployerProblems(text) {
       failures++;
       console.error(`✗ Dağıtan tek kaynaktan yazılmıyor (runbook §3.5, #451): ${found.join('; ')}`);
     } else {
-      console.log(`✓ Dağıtan iki betikte de HRMS_DEPLOYER'dan; sunucu ve depo kaydı aynı değeri yazıyor (${DEPLOYER_SCRIPTS.length} betik)`);
+      console.log(`✓ Dağıtan kayıt yazan her betikte HRMS_DEPLOYER'dan; sunucu ve depo kaydı aynı değeri yazıyor (${DEPLOYER_SCRIPTS.length} betik)`);
     }
   }
 }
