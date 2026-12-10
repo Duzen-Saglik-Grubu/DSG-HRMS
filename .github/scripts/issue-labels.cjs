@@ -43,6 +43,27 @@ function plan({ title, body, labels = [] }) {
   return { add, note };
 }
 
+// --- Sinif taramasi bolumu (#491) ---
+// Sablonla acilan hata kaydi "Ayni sinif baska nerede?" bolumunu tasir. Is akislarinin actigi
+// kayitlarda (main kirmizi, dal koruma) sablon yoktur; acilista bir kez hatirlatilir. Bolum
+// kapanmadan once govdeye ya da bir yoruma yazilir; hatayi kapatan PR'in denetimi bunu ister
+// (pr-rules.cjs classScanProblems).
+const CLASS_SCAN_TITLE = /^#{2,4}\s+Aynı sınıf başka nerede\?\s*$/m;
+
+function classScanNote({ title, body, labels = [] }) {
+  if (!isBugReport({ title, labels }) || CLASS_SCAN_TITLE.test((body || '').replace(/\r\n/g, '\n'))) return null;
+  return [
+    'Bu hata kaydında "Aynı sınıf başka nerede?" bölümü yok. Kayıt kapanmadan önce gövdeye ya da bir yoruma şu bölüm yazılır; hatayı kapatan PR\'ın denetimi üç satırı dolu ister (TEC.13 YAKLAŞIM §2.1; #491):',
+    '',
+    '```',
+    '### Aynı sınıf başka nerede?',
+    'Sınıf: <hatanın genel örüntüsü>',
+    'Tarama: <komut> — <sonuç; bulunan açık örnekler>',
+    'Kalıcı önlem: <lint kuralı, ortak kanca, mimari test, CI denetimi; yoksa nedeni>',
+    '```',
+  ].join('\n');
+}
+
 // --- Butun issue'lar: tur, surec ve milestone (K-47; CONTRIBUTING §10; #465) ---
 //
 // Her issue bir "tur:" ve bir "surec:" etiketi tasir ve bir milestone'a baglidir. Kural
@@ -70,4 +91,4 @@ function metadataNote(problems) {
   ].join('\n');
 }
 
-module.exports = { plan, severityOf, isBugReport, metadataProblems, metadataNote, METADATA_MARKER, METADATA_GRACE_MS };
+module.exports = { plan, classScanNote, severityOf, isBugReport, metadataProblems, metadataNote, METADATA_MARKER, METADATA_GRACE_MS };

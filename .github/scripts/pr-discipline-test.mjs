@@ -10,7 +10,7 @@ const {
   templateProblems, hasReviewNote, needsReviewNote, localTrialMissing,
   linkedIssues, issueMilestoneProblems, closingRefs, strayClosingRefs,
   requirementClosingProblems, redMainProblems, failedChecks, forcedPushIssue, TRACEABILITY_CHECK,
-  subjectProblems,
+  subjectProblems, classScanProblems,
 } = require('./pr-rules.cjs');
 const workflowText = readFileSync('.github/workflows/pr-traceability-check.yml', 'utf8');
 const protectionText = readFileSync('.github/workflows/branch-protection-check.yml', 'utf8');
@@ -239,7 +239,40 @@ check('Gereksinim issue\'su Refs ile: gecer',
   requirementClosingProblems([{ number: 42, closing: false, labels: ['tur:gereksinim'] }]), []);
 check('Gorev issue\'su kapatiliyor: gecer',
   requirementClosingProblems([{ number: 463, closing: true, labels: ['tur:gelistirme'] }]), []);
-const RED = { number: 500, title: '[HATA] main kırmızı: CI' };
+
+console.log('Hata kaydinda sinif taramasi (#491):');
+const scan = (sinif, tarama, onlem) => `### Aynı sınıf başka nerede?\n\nSınıf: ${sinif}\nTarama: ${tarama}\nKalıcı önlem: ${onlem}\n`;
+const FULL = scan('ekran yerel onbellek yenilemesi', '`rg "invalidateQueries" src` — 3 ekran, hepsi onekli', 'ortak yenileme yolu, mimari test');
+const bugIssue = (body, comments = [], extra = {}) => ({ number: 419, closing: true, title: '[HATA] liste yenilenmiyor', labels: ['tur:hata', 'surec:TEC.13'], body, comments, ...extra });
+check('Govdede tam bolum: gecer', classScanProblems([bugIssue(`### Ne oldu?\n\nx\n\n${FULL}\n### traceId\n\n_No response_`)]), []);
+check('NEGATIF: bolum yok (#357 turu): duser', classScanProblems([bugIssue('### Ne oldu?\n\nx')]).length, 1);
+check('NEGATIF: acilistaki "incelenecek" kapanista kalmis: duser',
+  /Sınıf, Tarama, Kalıcı önlem/.test(classScanProblems([bugIssue(scan('incelenecek', 'incelenecek', 'incelenecek'))])[0] || ''), true);
+check('NEGATIF: kalici onlem bos: yalniz o eksik',
+  /eksik: Kalıcı önlem\./.test(classScanProblems([bugIssue(scan('x', 'y', ''))])[0] || ''), true);
+check('NEGATIF: "incelenecek — oneri: ..." karar degildir (#506 acilisi): duser',
+  /eksik: Kalıcı önlem\./.test(classScanProblems([bugIssue(scan('x', 'y', 'incelenecek — öneri: ortak yardımcı'))])[0] || ''), true);
+check('NEGATIF: kalici onlem yalnizca "yok" (gerekcesiz): duser',
+  /eksik: Kalıcı önlem\./.test(classScanProblems([bugIssue(scan('x', 'y', 'Yok.'))])[0] || ''), true);
+check('NEGATIF: sablon bos birakilmis (_No response_): duser',
+  classScanProblems([bugIssue('### Aynı sınıf başka nerede?\n\n_No response_\n')]).length, 1);
+check('Otomatik main kirmizi kaydi: bolum yorumda: gecer',
+  classScanProblems([bugIssue('## Belirti\n\nx', ['Neden bulundu.', FULL], { labels: ['tur:hata'], title: '[HATA] main kırmızı: CI' })]), []);
+check('Son yazilan gecerli: govde dolu, sonraki yorum "incelenecek": duser',
+  classScanProblems([bugIssue(FULL, [scan('incelenecek', 'x', 'y')])]).length, 1);
+check('Kalin anahtar ve madde imi kabul edilir',
+  classScanProblems([bugIssue('### Aynı sınıf başka nerede?\n- **Sınıf:** a\n- **Tarama:** b\n- **Kalıcı önlem:** yok; gerekce: tek ekran\n')]), []);
+check('Refs ile baglanan hata kaydi denetlenmez', classScanProblems([bugIssue('x', [], { closing: false })]), []);
+check('Hata olmayan kapatilan issue denetlenmez',
+  classScanProblems([{ number: 491, closing: true, title: '[DÜZELTİCİ] x', labels: ['tur:duzeltici-faaliyet'], body: 'x' }]), []);
+const bugTemplate = readFileSync('.github/ISSUE_TEMPLATE/03-bug.yml', 'utf8');
+check('Hata sablonu ayni basligi ve uc anahtari tasiyor; acilis degeri kapanista duser',
+  bugTemplate.includes('label: "Aynı sınıf başka nerede?"')
+  && classScanProblems([bugIssue(`### Aynı sınıf başka nerede?\n\n${(bugTemplate.match(/id: class_scan[\s\S]*?value: \|\n((?: {8}.*\n)+)/) || ['', ''])[1].replace(/^ {8}/gm, '')}`)]).length === 1
+  && ['Sınıf: incelenecek', 'Tarama: incelenecek', 'Kalıcı önlem: incelenecek'].every((k) => bugTemplate.includes(k)), true);
+check('Is akisi kurali bu modulden calistiriyor ve yorumlari okuyor (#491)',
+  workflowText.includes('prRules.classScanProblems(') && workflowText.includes('issues.listComments'), true);
+const RED ={ number: 500, title: '[HATA] main kırmızı: CI' };
 const UNVERIFIED = { number: 501, title: '[HATA] main doğrulanmadı: CI' };
 const BUG = { number: 502, title: '[HATA] Liste suzgeci bos donuyor' };
 check('NEGATIF: main kirmiziyken ozellik PR\'i: duser', redMainProblems('feat(personel): kart', [RED], []).length, 1);
