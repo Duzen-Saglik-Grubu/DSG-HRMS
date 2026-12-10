@@ -13,7 +13,7 @@
 //   4. SYG §2.5 her SYG'yi tahsis eder; §2.2 ve §2.5'teki yollar depoda var (#389).
 //   5. PG §2 degisiklik talebi sayisi degisiklik gecmisiyle ayni (#392).
 //   6. ADR-0011 §6 kalite kapilari listesi is akislariyla ayni: is akislari, cagirdiklari
-//      betikler ve npm esigi listede (#413).
+//      betikler ve npm esigi listede (#413); zamanlamalar (cron) iki yonlu ayni (#500).
 //   7. Yordamlar "docker compose ... restart" yazmaz: restart ortam dosyasini yeniden okumaz (#423).
 //   8. Belgelerdeki sunucu yollari kurulumun aktardigi dizinlerde (#446).
 //   9. Kural denetim envanteri CONTRIBUTING'in her bolumunu kapsar; anilan kapilar ADR-0011 §6'da (#72).
@@ -341,6 +341,19 @@ function checkGateList(adrText, workflows) {
     for (const m of text.matchAll(/npm(?: audit|-audit-gate.mjs) (--audit-level=[a-z]+)/g)) {
       if (!listed.includes(m[1])) errors.push(`${name} "${m[0]}" kullanıyor; §6 başka eşik yazıyor`);
     }
+  }
+  // (d) Zamanlamalar iki yonlu (#500): is akisindaki her "cron: '...'" §6'da aynen gecer ve
+  // §6'da yazilan her zamanlama bir is akisinda vardir. Ikinci yon, main'i her sabah yeniden
+  // sinayan CI zamanlamasinin (R-29) sessizce silinmesini yakalar.
+  const crons = (text) => [...text.matchAll(/cron: '([^']+)'/g)].map((m) => m[1]);
+  const inWorkflows = new Set(workflows.flatMap(({ text }) => crons(text)));
+  for (const { name, text } of workflows) {
+    for (const c of crons(text)) {
+      if (!listed.includes(`cron: '${c}'`)) errors.push(`${name} zamanlaması listede yok: cron: '${c}'`);
+    }
+  }
+  for (const c of crons(listed)) {
+    if (!inWorkflows.has(c)) errors.push(`§6 zamanlaması hiçbir iş akışında yok: cron: '${c}'`);
   }
   return [...new Set(errors)];
 }
@@ -672,9 +685,14 @@ if (!adrFiles.length) {
     const probeScript = checkGateList(adrText, [...workflows, { name: 'sinama.yml', text: 'run: node .github/scripts/olmayan-kapi.mjs' }]);
     const probeLevel = checkGateList(adrText, [{ name: 'sinama.yml', text: 'run: npm audit --audit-level=critical' }]);
     const probeGate = checkGateList(adrText, [{ name: 'sinama.yml', text: 'run: node ../../../.github/scripts/npm-audit-gate.mjs --audit-level=critical' }]);
+    // Zamanlama: listede olmayan cron ve is akislarindan silinmis cron yakalanmali (#500).
+    const probeCronNew = checkGateList(adrText, [...workflows, { name: 'sinama.yml', text: "    - cron: '1 2 3 4 5'" }]);
+    const probeCronGone = checkGateList(adrText, workflows.map((w) => ({ ...w, text: w.text.replace(/cron: '[^']+'/g, '') })));
     if (!probeScript.some((e) => e.includes('olmayan-kapi.mjs')) || !probeScript.some((e) => e.includes('sinama.yml'))
         || !probeLevel.some((e) => e.includes('--audit-level=critical'))
-        || !probeGate.some((e) => e.includes('--audit-level=critical'))) {
+        || !probeGate.some((e) => e.includes('--audit-level=critical'))
+        || !probeCronNew.some((e) => e.includes("cron: '1 2 3 4 5'"))
+        || !probeCronGone.some((e) => e.includes('hiçbir iş akışında yok'))) {
       fail('Kalite kapıları denetimi kendi sınamasını geçemedi');
     } else {
       const errors = checkGateList(adrText, workflows);
@@ -682,7 +700,7 @@ if (!adrFiles.length) {
         fail(`${GATE_ADR} §6 kapı listesi iş akışlarıyla tutarsız (${errors.length}); yeni kapı aynı PR'da listeye yazılır`);
         for (const e of errors) console.error(`    ${e}`);
       } else {
-        console.log(`✓ ADR-0011 §6: ${workflows.length} iş akışı, çağırdıkları betikler ve npm eşiği listede`);
+        console.log(`✓ ADR-0011 §6: ${workflows.length} iş akışı, çağırdıkları betikler, npm eşiği ve zamanlamalar listede`);
       }
     }
   }

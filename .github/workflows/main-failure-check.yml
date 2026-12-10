@@ -54,12 +54,17 @@ jobs:
             const existing = open.find(i => i.title === title);
 
             const line = `| ${run.updated_at} | ${sha.substring(0, 7)} | ${run.conclusion} | ${run.html_url} |`;
+            // Zamanlanmis calismada (ci.yml schedule, #500) commit degismemistir; dusme genellikle
+            // yeni bir guvenlik duyurusudur (R-29). Okuyan birlestirmeyi suclamasin diye yazilir.
+            const trigger = run.event === 'schedule'
+              ? 'Tetikleyen: **zamanlanmış çalışma**. Commit değişmedi; neden büyük olasılıkla yeni yayımlanan bir güvenlik duyurusu (R-29).'
+              : `Tetikleyen: \`${run.event}\``;
             if (existing) {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: existing.number,
-                body: `Yeni başarısız çalışma:\n\n| Zaman | Commit | Sonuç | Çalışma |\n|---|---|---|---|\n${line}`,
+                body: `Yeni başarısız çalışma:\n\n| Zaman | Commit | Sonuç | Çalışma |\n|---|---|---|---|\n${line}\n\n${trigger}`,
               });
               core.info(`Mevcut kayda eklendi: #${existing.number}`);
               return;
@@ -80,6 +85,8 @@ jobs:
                 line,
                 '',
                 `Commit: ${commitTitle}`,
+                '',
+                trigger,
                 '',
                 '## Kural (CONTRIBUTING §1.1)',
                 '',
