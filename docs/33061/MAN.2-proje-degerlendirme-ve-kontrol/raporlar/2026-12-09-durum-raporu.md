@@ -3,7 +3,7 @@
 **Belge kimliği:** MAN.2-DR-2026-12-09
 **Süreç:** MAN.2 — Proje Değerlendirme ve Kontrol
 **Dönem:** 13.11.2026 – 09.12.2026
-**Hazırlayan:** Bilgi İşlem · **Sunulan:** Üst Yönetim · **İletim:** Doğuş Uçanok iletir; iletim tarihi ve cevap §7'ye işlenir. Durum raporu 2 (13.10) ve 3 (12.11) Üst Yönetim'e iletilmemişti; bu raporla birlikte iletilir (§6, T1 modül sonu denetimi A-01, #487).
+**Hazırlayan:** Bilgi İşlem · **Sunulan:** Üst Yönetim · **İletim:** Doğuş Uçanok iletir; iletim tarihi ve cevap §7'ye işlenir. Durum raporu 2 (13.10) ve 3 (12.11) Üst Yönetim'e iletilmemişti; bu raporla birlikte iletilir (§6, T1 modül sonu denetimi A-01, #487). Cevap için teyit talebi formu: `kayitlar/2026-12-09-ust-yonetim-teyit-talebi.md`.
 **Sıklık:** Her modül kapanışında ve en geç ayda bir (`KR-101`). Bu rapor T1'in kapanışında (G4), aylık sınırdan (12.12) önce yazıldı. Önceki: `2026-11-12-durum-raporu.md`.
 
 ---
@@ -15,7 +15,7 @@
   - Kabul edilen sürüm `v0.3.0` olarak etiketlendi.
   - Modül sonu süreç ve konfigürasyon denetimi yapıldı; T1 09.12.2026'da kapandı (G4).
 - **T1, T3'ün iki buçuk katı sürdü.** Gereksinim onayından kabule 50 gün geçti (T3: 20). Geliştirme ve doğrulama 27 gün sürdü. Kabul adayı 18.11'de hazırdı. Oturum İK takvimi nedeniyle iki kez ertelendi ve 20 gün bekledi (§3, R-15).
-- **Üst Yönetim'e iletilmesi gereken raporlar iletilmedi.** Durum raporu 2 ve 3'teki karar konularını Bilgi İşlem kendisi karara bağladı (`KR-139`). RACI'ye göre bunlardan dördü Üst Yönetim'in, biri İK'nın yetkisinde. Bu rapor teyit istiyor (§6).
+- **Üst Yönetim'e iletilmesi gereken raporlar iletilmedi.** Durum raporu 2 ve 3'teki karar konularını Bilgi İşlem kendisi karara bağladı (`KR-139`). RACI'ye göre bunlardan dördü Üst Yönetim'in, biri İK'nın yetkisinde. Bu rapor Üst Yönetim'den teyit istiyor (§6). İK, T2'nin sıradaki modül olmasını 09.12.2026'da teyit etti (`KR-154`).
 - **Süreç denetimi:**
   - 15 sürecin hepsi Seviye 1'de; 13'ü ilerledi.
   - Dört süreç Seviye 2 eşiğine geldi; bağımsız teyit olmadan beyan edilmedi.
@@ -39,7 +39,7 @@
 |---|---|---|
 | T3 Kimlik Yönetimi | ✅ Kabul edildi ve kapandı — `v0.2.0` | G1 23.09 · G2 04.10 · G3 13.10 · G4 13.10 |
 | T1 Personel Yönetimi | ✅ **Kabul edildi ve kapandı — `v0.3.0`** (`42d62bf`) | G1 19.10 · G2 15.11 · G3 08.12 · G4 09.12 |
-| T2 Organizasyon Yönetimi | Sıradaki modül (`KR-139` (7)); İK gereksinim toplantısı bekliyor (`KR-068`) | — |
+| T2 Organizasyon Yönetimi | Sıradaki modül (`KR-139` (7); İK teyidi 09.12.2026, `KR-154`); İK gereksinim toplantısı bekliyor (`KR-068`) | — |
 | T4 Rol ve Yetki, T5 Kullanıcı | Bekliyor | — |
 
 ## 3. Ölçütler (plan §8.1)
@@ -112,11 +112,13 @@ Aşağıdaki konuların ilk dördü durum raporu 3'te Üst Yönetim'e sunulmak �
 | 5 | **Proje süresi** (R-15) | — | Bilgi: iki modülde ortalama 35 gün. Kalan 33 modül için kaba tahmin, sırayla yapılırsa yaklaşık 3 yıl. Kapsamın veya önceliğin gözden geçirilmesi gerekip gerekmediği |
 | 6 | **Seviye 2 beyanı için bağımsız teyit** | — | Öz değerlendirmeyi bir Kalite Uzmanı'nın veya Üst Yönetim'in teyit etmesi (T1 modül sonu denetimi §3.1) |
 
-**İK'nın teyidine sunulan:** `KR-139` (7) — sıradaki modül T2 Organizasyon Yönetimi. RACI'de modül önceliğinin onaylayanı İK'dır.
+**İK'nın teyidine sunulan:** `KR-139` (7) — sıradaki modül T2 Organizasyon Yönetimi. RACI'de modül önceliğinin onaylayanı İK'dır. **İK 09.12.2026'da teyit etti** (`KR-154`).
+
+Üst Yönetim'in cevabı için teyit talebi formu hazırlandı (`kayitlar/2026-12-09-ust-yonetim-teyit-talebi.md`). Yukarıdaki 1–6 numaralı konular formda işaretlenir.
 
 ## 7. Sonraki dönem (en geç 09.01.2027)
 
-1. **Üst Yönetim ve İK teyidi** (§6, #487). T2'nin gereksinim toplantısı İK teyidinden sonra planlanır.
+1. **Üst Yönetim teyidi** (§6, #487). İK teyidi alındı (`KR-154`); T2'nin gereksinim toplantısı planlanabilir.
 2. **UAT yeniden başlatması** (#490): onayla, mesai dışında, İK'ya duyurularak.
 3. **T2 başlamadan önce kapanacak düzeltici işler:**
    - entegrasyon raporu (#488);
@@ -132,3 +134,4 @@ Aşağıdaki konuların ilk dördü durum raporu 3'te Üst Yönetim'e sunulmak �
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-12-09 | 1.0 | Dördüncü durum raporu; T1 kapanışı (#485) | Bilgi İşlem |
+| 2026-12-09 | 1.1 | İK'nın `KR-139` (7) teyidi (`KR-154`); §6 Üst Yönetim teyit talebi formuna bağlandı (#487) | Bilgi İşlem |
