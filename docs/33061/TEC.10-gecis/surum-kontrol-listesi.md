@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.10-KL-SURUM
 **Süreç:** TEC.10 — Geçiş, MAN.5 — Konfigürasyon Yönetimi, TEC.9 — Doğrulama, TEC.11 — Geçerleme
-**Son güncelleme:** 2026-12-09 · **Sahibi:** Bilgi İşlem
+**Son güncelleme:** 2026-12-10 · **Sahibi:** Bilgi İşlem
 **Dayanak:** `KR-097` (sürümleme), `KR-110` (konfigürasyon denetimi sıklığı), CONTRIBUTING §9
 
 > **Neden var?** T3'te sürüm adımları beş ayrı belgede yazılıydı ve kontrol listesi yoktu.
@@ -24,7 +24,7 @@ dener ve Bilgi İşlem kabul planının senaryolarını prova eder.
 | # | Adım | Kanıt |
 |---|---|---|
 | A1 | **Sürüm hazırlık PR'ı:** CHANGELOG'da `[X.Y.0-rc.N] — <tarih>` bölümü (tarih, etiketin konacağı gün, Türkiye saati); README sürüm satırı; kabul planı §3 sürüm satırı ve §4 "etiketlendi" maddesi **işaretsiz** | PR |
-| A2 | Doğrulama raporu, G2'den sonra gelen değişiklik talepleri ve düzeltmeler için güncel mi? Değilse önce rapor güncellenir ve G2 yeniden kaydedilir (TEC.9 YAKLAŞIM §2.2) | Rapor sürümü |
+| A2 | Doğrulama raporu, G2'den sonra gelen değişiklik talepleri ve düzeltmeler için güncel mi? Değilse önce rapor güncellenir ve G2 yeniden kaydedilir (TEC.9 YAKLAŞIM §2.2). **Entegrasyon raporu** da adaya göre güncel mi: yeni dış arayüz, LOGO tablosu ve önceki sürümden sonra bulunan anomaliler (TEC.8 YAKLAŞIM §3.5, #488) | Rapor sürümleri |
 | A3 | PR birleşince **`main` CI'ı yeşil** (CI, API sözleşme denetimi, Dal Koruma Denetimi) | Çalışma numarası |
 | A4 | Açıklamalı etiket `main`'deki commit'e konur ve gönderilir: `git tag -a vX.Y.0-rc.N -m "<CHANGELOG başlığı>" <commit>` | `git tag -n2` |
 | A5 | UAT'ye etiketten kurulum: `git checkout vX.Y.0-rc.N && bash docker/deploy-uat.sh`. Betik kendi doğrulamasını yapar ve dağıtım kaydına satır ekler | Betik çıktısı |
@@ -40,7 +40,7 @@ dener ve Bilgi İşlem kabul planının senaryolarını prova eder.
 
 | # | Adım | Kanıt |
 |---|---|---|
-| B1 | **Kabul kaydı PR'ı:** kabul formunun Markdown kaydı ve doldurulmuş Word formun üst verisi temizlenmiş kopyası (aslının ve kopyanın SHA-256 özetiyle, `KR-107`); kabul raporu; izlenebilirlik matrisinin "Kabul" sütunu; kabul planı durumu; karar defterine kabul kaydı; bilgi kayıt defteri; CHANGELOG `[X.Y.0]` ve README | PR |
+| B1 | **Kabul kaydı PR'ı:** kabul formunun Markdown kaydı ve doldurulmuş Word formun üst verisi temizlenmiş kopyası (aslının ve kopyanın SHA-256 özetiyle, `KR-107`); kabul raporu; izlenebilirlik matrisinin "Kabul" sütunu; kabul planı durumu; karar defterine kabul kaydı; bilgi kayıt defteri; CHANGELOG `[X.Y.0]` ve README; modülün entegrasyon raporunda `Entegre edilen sürüm:` satırı kabul edilen etiketi (`vX.Y.0`) ve commit'ini anar; durum sütunu kabul edilen yapıya göredir (B2'deki etiket bu satırı CI'da bekler; ADR-0011 A21 (15), #488) | PR |
 | B2 | Kabul edilen commit (son aday) **`vX.Y.0`** olarak etiketlenir; bu modülün baseline'ıdır. UAT'de aynı commit çalıştığı için yeniden kurulum gerekmez; dağıtım kaydına not düşülür. Modülün SYG belgesinin "Onay durumu" satırına baseline yazılır (`vX.Y.0`, tarih, kabul kararı); kabul raporu olan modülün SYG'si baseline'sızsa CI düşer (`requirement-traceability-check.mjs` denetim 6, #485) | `git tag -n2`; SYG başlığı |
 | B3 | Modülün **`[GEREKSİNİM]` issue'su** kabul ölçütlerinin kanıtlarıyla kapatılır | Issue yorumu |
 
@@ -66,3 +66,4 @@ dener ve Bilgi İşlem kabul planının senaryolarını prova eder.
 | 2026-11-18 | 1.3 | A6.1: canlı geri dönüş provası, modülün ilk adayında ve geri dönüş yordamı değiştiğinde; A9'a kaydı (#399; 15.11.2026 geri dönüş sınaması §4'ün önerisi kalıcı adım oldu) | Bilgi İşlem |
 | 2026-11-19 | 1.4 | A6: boş alan eşiği, imaj saklama kuralı ve disk doluluğu (#450) | Bilgi İşlem |
 | 2026-12-09 | 1.5 | B2: SYG baseline satırı ve CI denetimi (T1 modül sonu denetimi B-07, #485) | Bilgi İşlem |
+| 2026-12-10 | 1.6 | A2 ve B1: entegrasyon raporu kabul edilen sürüme bağlanır; B1 satırı CI'da (T1 modül sonu denetimi C-01, #488) | Bilgi İşlem |
