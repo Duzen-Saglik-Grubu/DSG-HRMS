@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.8-YAK
 **Süreç:** TEC.8 — Entegrasyon
-**Son güncelleme:** 2026-11-20
+**Son güncelleme:** 2026-12-10
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir. Ayrıca `PA 2.1` için hedef, sorumluluk, kaynak ve taraflar arası arayüzler (§1, §4, §5).
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -37,7 +37,7 @@ sunucusunun kurulumu ve dağıtım yordamı (TEC.10, runbook), İK kabulü (TEC.
 
 | Arayüz | Yön / protokol | Kısıt | Kaynak |
 |---|---|---|---|
-| **LOGO** (MSSQL) | Okuma, TDS | Yazma, güncelleme, silme yapılmaz; ayrı `LogoDbContext`, şema yönetilmez (`--context HrmsDbContext`). T1 beş tablo daha okur ve her çalışmadan önce şemayı denetler (SYG-PERS-011); fotoğraf önce özetle karşılaştırılır, yalnızca değişen fotoğraf okunur (SYG-PERS-013, 014); kan grubu yerelde okunmaz (SYG-PERS-005) | `KR-003`, `KR-004`, ADR-0003, ADR-0021 §4–§5; SYG-KMLK §2.3, SYG-PERS §2.3 |
+| **LOGO** (MSSQL) | Okuma, TDS | Yazma, güncelleme, silme yapılmaz; ayrı `LogoDbContext`, şema yönetilmez (`--context HrmsDbContext`). T1 altı tablo daha okur (`LH_001_FAMILY`, `LH_001_PERIDINF`, `LH_001_TYPEDEF`, `L_CAPIDIV`, `L_CAPIDEPT`, `LH_001_ASSIGN`; görevlendirme geçmişinin ücret sütunları okunmaz) ve her çalışmadan önce şemayı denetler (SYG-PERS-011); fotoğraf önce özetle karşılaştırılır, yalnızca değişen fotoğraf okunur (SYG-PERS-013, 014); kan grubu yerelde okunmaz (SYG-PERS-005) | `KR-003`, `KR-004`, ADR-0003, ADR-0021 §4–§5; SYG-KMLK §2.3, SYG-PERS §2.3 |
 | **NetGSM** | Giden, HTTPS | Standart SMS servisi; gönderim kipi | ADR-0012, `KR-083` |
 | **Kurum SMTP** (`mail.duzen.com.tr:587`) | Giden, SMTP + STARTTLS | Sunucu sertifikası doğrulanır, doğrulama kapatılmaz | Runbook §10.5, R-20 |
 | **Tarayıcı ↔ nginx ↔ API** | Gelen, HTTPS | Kurum içi erişim; API yalnızca HTTPS isteğe hizmet verir; `X-Forwarded-*` yalnızca güvenilen vekil ağından okunur | `KR-067`, `KR-093`, runbook §10.4, R-22 |
@@ -107,8 +107,17 @@ adayla bırakılmaz. T3 raporu: `raporlar/2026-10-05-t3-entegrasyon-raporu.md` (
 (A-1…A-7): dördü CI'da, üçü UAT'de bulundu; UAT'dekilerin üçü de ortam yapılandırmasıydı.
 1.0–1.1 `v0.2.0-rc.2`'de kalmıştı (T3 modül sonu denetimi Ek C YB-07). T1 raporu:
 `raporlar/2026-11-15-t1-entegrasyon-raporu.md` (#397). Yedi arayüzü kapsar (beşi T3'ten,
-T1 ↔ T3 ve sır dosyası yeni) ve A-8…A-13'ü kaydeder; 1.0 UAT'deki `6dbe9d5`'i kapsar,
-kabul adayıyla güncellenir (#399).
+T1 ↔ T3 ve sır dosyası yeni) ve A-8…A-17'yi kaydeder. 2.0 kabul edilen `v0.3.0`'ı (`42d62bf`)
+kapsar (10.12.2026); 1.0 UAT'deki `6dbe9d5`'te kalmıştı ve bu YB-07'nin T1'de tekrarıydı
+(T1 modül sonu denetimi C-01, #488).
+
+İki modülde de kural yazılıydı ama uygulanmadı. Bu yüzden kural artık iki yerde zorlanır:
+
+- **Sürüm kontrol listesi** A2 (kabul adayından önce rapor adaya göre güncel) ve B1 (kabul
+  kaydında raporun `**Entegre edilen sürüm:**` satırı kabul edilen etiketi ve commit'i anar).
+- **CI:** belge tutarlılık denetimi her `vX.Y.0` etiketi için bu satırı arar; etiketi ve
+  commit'ini anan rapor yoksa düşer. SYG'deki şema denetimi satırının adını verdiği her LOGO
+  tablosu §2'deki LOGO satırında da bulunmalıdır (ADR-0011 A21 (15), #488).
 
 ### 3.6 Anomaliler
 
@@ -210,3 +219,4 @@ gözden geçirilir.
 | 2026-11-14 | 1.2 | §2 LOGO satırı: T1 tabloları, şema denetimi, fotoğraf özeti; kaynakta SYG-PERS §2.3 (T1 geliştirme sonu denetimi YB-06; #392) | Bilgi İşlem |
 | 2026-11-15 | 1.3 | §3.5 T1 entegrasyon raporu; §9 madde 1 kapandı (`deploy-uat.sh` A6, #391) (#397) | Bilgi İşlem |
 | 2026-11-20 | 1.4 | §9: Durum sütunu eklendi; durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408). #4 "Kısmen": her aday için kalıcı CI özeti (#136) | Bilgi İşlem |
+| 2026-12-10 | 1.5 | §2 LOGO satırı altı tablo (`LH_001_ASSIGN`); §3.5 T1 raporu 2.0 `v0.3.0`'ı kapsar, kural sürüm kontrol listesinde ve CI'da (T1 modül sonu denetimi C-01, #488) | Bilgi İşlem |

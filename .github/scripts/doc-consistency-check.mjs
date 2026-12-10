@@ -1,6 +1,6 @@
 // Belge tutarliligi denetimi (MAN.6 / TEC.3; #214, denetim A-06 ve TEC.3-7)
 //
-// On dort kural denetlenir; 3-14 sonradan eklendi, ayrintisi kendi bolumunde:
+// On bes kural denetlenir; 3-15 sonradan eklendi, ayrintisi kendi bolumunde:
 //   1. "Son guncelleme" basligi, degisiklik gecmisinin en yeni satirindan eski olamaz
 //      (harita bolum 4.4, MAN.6 YAKLASIM bolum 2.1). docs/ altindaki her .md dosyasinda, hem
 //      basinda "**Son guncelleme:** YYYY-AA-GG" hem sonunda "Degisiklik Gecmisi"
@@ -27,6 +27,8 @@
 //      basina yazarsa yakalanir (#485).
 //  14. Durum raporlari: en yenisi disindaki her raporun "Iletim kaydi" satiri tarihle baslar;
 //      yeni rapor eklenirken oncekinin iletimi bos kalamaz (#487).
+//  15. Her vX.Y.0 etiketini ve commit'ini bir entegrasyon raporu anar; SYG'deki sema denetiminin
+//      LOGO tablolari TEC.8 YAKLASIM §2'de (#488).
 //
 // Neden otomatik? 13.10.2026 modul sonu denetiminde 13 belgenin basligi gecmisin
 // gerisindeydi ve SYG bolum 1 sayimlari iki degisiklik talebi sonrasinda bayatti. Yazili
@@ -595,6 +597,62 @@ export function transmissionProblems(files) {
   return errors;
 }
 
+// ------------------------------------------------------------------ 15. entegrasyon raporu kabul edilen surumde (#488)
+//
+// TEC.8 YAKLASIM §3.5: entegrasyon raporu modulun kabul edilen surumunu (vX.Y.0) kapsar. T3
+// raporu rc.2'de (13.10 YB-07), T1 raporu 1.0 6dbe9d5'te kaldi (09.12 C-01); kural iki modulde
+// de yalnizca belgedeydi. T1'de ayrica YAKLASIM §2 LOGO satiri SYG-PERS-011'in altinci
+// tablosundan habersiz "bes tablo" demeye devam etti.
+// Kural: (a) v0.1.0 (teknik iskelet; entegrasyon raporu yok) disindaki her vX.Y.0 etiketi icin
+// bir entegrasyon raporunun "**Entegre edilen surum:**" satiri etiketi ve commit'inin kisa
+// ozetini (7 karakter) anar; her raporda bu satir vardir. (b) SYG belgelerinde "Sema denetimi"
+// ile baslayan gereksinim satirinin andigi her LOGO tablosu YAKLASIM §2'nin LOGO satirinda gecer.
+// Etiketler git'ten okunur; CI adimi etiketleri ceker. Hic etiket yoksa denetim duser.
+const INTEGRATION_DIR = 'docs/33061/TEC.8-entegrasyon/raporlar/';
+const INTEGRATION_APPROACH = 'docs/33061/TEC.8-entegrasyon/YAKLASIM.md';
+const INTEGRATED_LINE = /^\*\*Entegre edilen sürüm:\*\*(.*)$/m;
+const RELEASE_TAG = /^v\d+\.\d+\.0$/;
+const TAG_EXEMPT = new Set(['v0.1.0']);
+const LOGO_TABLE = /`(L[GH]?_\d{3}_[A-Z_]+|L_[A-Z]+)`/g;
+const SCHEMA_CHECK_ROW = /^\| \*\*SYG-[A-Z]+-\d+\*\* \| Şema denetimi/;
+
+export function integrationReportProblems(tags, files) {
+  const reports = files.filter(({ path }) => path.startsWith(INTEGRATION_DIR) && path.endsWith('-entegrasyon-raporu.md'))
+    .map(({ path, text }) => ({ path, line: INTEGRATED_LINE.exec(text)?.[1] ?? '' }));
+  const errors = reports.filter(({ line }) => !line)
+    .map(({ path }) => `${path}: "**Entegre edilen sürüm:**" satırı yok (TEC.8 YAKLAŞIM §3.5)`);
+  for (const { tag, commit } of tags) {
+    if (TAG_EXEMPT.has(tag)) continue;
+    const short = commit.slice(0, 7);
+    if (!reports.some(({ line }) => line.includes(`\`${tag}\``) && line.includes(short))) {
+      errors.push(`${tag} (${short}): bu etiketi ve commit'ini "Entegre edilen sürüm" satırında anan entegrasyon raporu yok; rapor kabul edilen sürüme bağlanır (TEC.8 YAKLAŞIM §3.5, sürüm kontrol listesi B1; #488)`);
+    }
+  }
+  return errors;
+}
+
+export function logoTableProblems(sygFiles, approachText) {
+  const row = approachText.split('\n').find((l) => l.startsWith('| **LOGO**')) ?? '';
+  const errors = row ? [] : [`${INTEGRATION_APPROACH}: §2'de LOGO satırı bulunamadı`];
+  for (const { path, text } of sygFiles) {
+    for (const line of text.split('\n').filter((l) => SCHEMA_CHECK_ROW.test(l))) {
+      for (const m of line.matchAll(LOGO_TABLE)) {
+        if (!row.includes(`\`${m[1]}\``)) errors.push(`${path}: şema denetimindeki ${m[1]} TEC.8 YAKLAŞIM §2 LOGO satırında yok (#488)`);
+      }
+    }
+  }
+  return [...new Set(errors)];
+}
+
+function releaseTags() {
+  const names = execFileSync('git', ['tag', '-l', 'v*'], { cwd: ROOT, encoding: 'utf8' })
+    .split('\n').map((t) => t.trim()).filter((t) => RELEASE_TAG.test(t));
+  return names.map((tag) => ({
+    tag,
+    commit: execFileSync('git', ['rev-list', '-n', '1', tag], { cwd: ROOT, encoding: 'utf8' }).trim(),
+  }));
+}
+
 // ------------------------------------------------------------------ calistir
 
 function markdownFiles() {
@@ -1010,6 +1068,39 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ Durum raporu iletimi: ${reports.length} raporun öncekilerinde iletim tarihi var`);
+    }
+  }
+}
+
+// --- 15. entegrasyon raporu kabul edilen surumde (#488)
+{
+  // Once denetimin kendisi: adayda kalan rapor (T3 1.1, T1 1.0 gibi) ve bayat LOGO satiri
+  // yakalanmali; etiketi ve commit'ini anan rapor ile tam satir gecmeli.
+  const tag = [{ tag: 'v9.9.0', commit: 'abcdef1234567890' }, { tag: 'v0.1.0', commit: '0000000' }];
+  const report = (line) => [{ path: `${INTEGRATION_DIR}2099-01-01-x-entegrasyon-raporu.md`, text: `# R\n\n**Entegre edilen sürüm:** ${line}\n` }];
+  const stale = integrationReportProblems(tag, report('`v9.9.0-rc.1` (commit `1234567`)'));
+  const good = integrationReportProblems(tag, report('`v9.9.0` = `v9.9.0-rc.2` (commit `abcdef1`)'));
+  const noLine = integrationReportProblems([], [{ path: `${INTEGRATION_DIR}2099-01-01-x-entegrasyon-raporu.md`, text: '# R\n' }]);
+  const syg = [{ path: 'SYG-X.md', text: '| **SYG-X-011** | Şema denetimi iki tabloyu kapsar: `LH_001_FAMILY`, `LH_001_ASSIGN` | x |\n' }];
+  const staleRow = logoTableProblems(syg, '| **LOGO** (MSSQL) | `LH_001_FAMILY` |\n');
+  const fullRow = logoTableProblems(syg, '| **LOGO** (MSSQL) | `LH_001_FAMILY`, `LH_001_ASSIGN` |\n');
+  const tags = releaseTags();
+  if (stale.length !== 1 || good.length !== 0 || noLine.length !== 1 || staleRow.length !== 1 || fullRow.length !== 0) {
+    fail('Entegrasyon raporu denetimi kendi sınamasını geçemedi');
+  } else if (tags.filter(({ tag: t }) => !TAG_EXEMPT.has(t)).length === 0) {
+    fail('Entegrasyon raporu: sürüm etiketi (vX.Y.0) bulunamadı; CI adımı etiketleri çekmeli (#488)');
+  } else {
+    const approachPath = join(ROOT, INTEGRATION_APPROACH);
+    const sygDocs = docs.filter(({ path }) => /\/gereksinimler\/SYG-[A-Z]+\.md$/.test(path));
+    const errors = [
+      ...integrationReportProblems(tags, docs),
+      ...(existsSync(approachPath) ? logoTableProblems(sygDocs, read(approachPath)) : [`${INTEGRATION_APPROACH} bulunamadı`]),
+    ];
+    if (errors.length) {
+      fail(`Entegrasyon raporu: ${errors.length} sorun (#488)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ Entegrasyon raporu: ${tags.filter(({ tag: t }) => !TAG_EXEMPT.has(t)).length} sürüm etiketi (v0.1.0 hariç) raporlarda; ${sygDocs.length} SYG'nin şema denetimi tabloları TEC.8'de`);
     }
   }
 }
