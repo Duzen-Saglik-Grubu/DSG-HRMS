@@ -1,7 +1,7 @@
 # Paket Envanteri
 
 **Belge kimliği:** MIM-003
-**Son güncelleme:** 2026-12-01
+**Son güncelleme:** 2026-12-10
 **İlgili süreç:** TEC.5 (Tasarım), MAN.5 (Konfigürasyon Yönetimi)
 **İlgili kararlar:** `KR-001`, `KR-005`, `KR-006`, `KR-025`, `KR-026`, `KR-057`
 
@@ -124,6 +124,7 @@ sabitlenirler. Üst paketler yamalı sürümü kendisi getirdiğinde satır kald
 | Paket | Sürüm | Lisans | Nereden gelir | Neden |
 |---|---|---|---|---|
 | System.Security.Cryptography.Pkcs | 10.0.13 | MIT | MimeKit (MailKit), Microsoft.Data.SqlClient | 10.0.0–10.0.12'de iki DoS açığı: CVE-2026-84008 (yüksek), CVE-2026-70162 (orta); 13.10.2026'da yayımlandı (#223) |
+| Microsoft.Bcl.Cryptography | 10.0.16 | MIT | Microsoft.AspNetCore.Authentication.JwtBearer → Microsoft.IdentityModel.Tokens 8.19.2 (10.0.2 getirir) | 10.0.0–10.0.15'te hizmet engelleme açığı: CVE-2026-128145 (GHSA-jhxf-6qff-p2jg, yüksek); 10.12.2026'da yayımlandı (#500) |
 
 ### 3.7 Raporlama
 
@@ -298,3 +299,4 @@ Reddedilen bir paket varsa §2 tablosuna gerekçesiyle yazılır.
 | 2026-11-04 | 0.11 | §3.7: ClosedXML 0.105.1, SixLabors.Fonts 1.0.1 sabit; PDFsharp/MigraDoc kaldırıldı ve reddedilenlere işlendi (AGPL-3.0); PDF SkiaSharp ile; test için PdfPig (`KR-131`, #330) | Bilgi İşlem |
 | 2026-11-14 | 0.12 | §4.3: güvenlik için zorlanan dolaylı paket `minimatch` ^11.0.1 (Dependabot #5, #393) | Bilgi İşlem |
 | 2026-12-01 | 0.13 | react-router 8.3 → 8.5 (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj, GHSA-mjj8-rxh9-q8f5); dolaylı `cross-spawn` 7.1.2, kilit dosyasında (#473) | Bilgi İşlem |
+| 2026-12-10 | 0.14 | §3.6.1: güvenlik için sabitlenen dolaylı paket `Microsoft.Bcl.Cryptography` 10.0.16 (GHSA-jhxf-6qff-p2jg, #500) | Bilgi İşlem |
