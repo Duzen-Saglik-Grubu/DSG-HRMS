@@ -1,7 +1,7 @@
 # UAT Ortamı — Kurulum ve Dağıtım Runbook'u
 
 **Belge kimliği:** TEC.10-RB-001
-**Son güncelleme:** 2026-12-01
+**Son güncelleme:** 2026-12-09
 **İlgili süreçler:** TEC.10 (Geçiş), MAN.5 (Konfigürasyon Yönetimi)
 **İlgili kararlar:** `KR-024`, `KR-038`, `KR-065`, `KR-097`
 
@@ -453,7 +453,7 @@ değişmez; onları **Yeniden şifrele** işi taşır. İşi yalnızca Sistem Y�
 | Webmin (10000) | ✅ Kaldırıldı (06.10.2026, #179); belgelenmemişti ve kullanılmıyordu |
 | Avahi (UDP 5353) ve CUPS (631) | ✅ Kapatıldı ve maskelendi (13.10.2026, #207). Masaüstü kurulumundan kalmışlardı; kullanılmıyorlardı |
 | Sır dosyası kopyaları | ✅ `secrets/` dizininde yalnızca `.env.uat` bulunur. 27.09 tarihli `.env.uat.yedek-20260929` silindi (13.10.2026, #207). Sır dosyası değiştirilirken yedek kopya bırakılmaz |
-| İşletim sistemi güncellemeleri | Güvenlik güncellemeleri `unattended-upgrades` ile kendiliğinden gelir. Yeniden başlatma gerektiğinde (`/var/run/reboot-required`) duyurulmuş bir zamanda yapılır; son yeniden başlatma 13.10.2026 (#207). Konteynerler `unless-stopped` ile kendiliğinden kalkar |
+| İşletim sistemi güncellemeleri | Güvenlik güncellemeleri `unattended-upgrades` ile kendiliğinden gelir. Yeniden başlatma gerektiğinde (`/var/run/reboot-required`) duyurulmuş bir zamanda yapılır; son yeniden başlatmalar 13.10.2026 (#207), 13.11.2026 (kayıtsız) ve 09.12.2026 (#490). Yeniden başlatmadan sonra A6 elle çalıştırılır ve dağıtım kaydına "(yeniden başlatma)" satırı yazılır. Konteynerler `unless-stopped` ile kendiliğinden kalkar |
 | Kimlik doğrulama | ✅ T3 Kimlik Yönetimi (`v0.2.0-rc.2`) |
 
 ---
@@ -882,3 +882,4 @@ curl -sI https://insankaynaklaritest.duzen.com.tr/health/live | grep -i "^date";
 | 2026-11-19 | 1.20 | §3.7 imaj saklama ve boş alan: saklama kuralı (çalışan, önceki, son baseline), kurulum öncesi 15 GB eşiği, kurulum sonrası temizlik, elle temizlik; §3.5 A6 özetinde disk doluluğu; §3.6 imaj notu §3.7'ye bağlandı (#450) | Bilgi İşlem |
 | 2026-11-19 | 1.21 | §3.5: "Dağıtan" `HRMS_DEPLOYER` değişkeninden; iki kayda aynı değer, elle düzeltme yok (#451) | Bilgi İşlem |
 | 2026-12-01 | 1.22 | §7.2: sertifika yenilendi, bitiş 01.03.2027 (§1, §6); komuta `--deploy-hook` eklendi (olmadan `certonly` yenileme yapılandırmasındaki kancayı siler, sertifika nginx'e kopyalanmadı); adım 5 ve 6; §7.3 parmak izi karşılaştırması (#386) | Bilgi İşlem |
+| 2026-12-09 | 1.23 | §6: son yeniden başlatma 09.12.2026 (#490); 13.11.2026 yeniden başlatması kayda geçmemişti; yeniden başlatma sonrası A6 ve dağıtım kaydı | Bilgi İşlem |
