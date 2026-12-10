@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.2-YAK
 **Süreç:** MAN.2 — Proje Değerlendirme ve Kontrol
-**Son güncelleme:** 2026-12-10
+**Son güncelleme:** 2026-12-11
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: hedefler, izleme sıklığı, sorumluluklar, kaynaklar ve arayüzler. `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -176,7 +176,7 @@ Durumlar 14.10.2026'da T3 modül sonu denetimine (MAN.8 Ek A §2) göre güncell
 | 5 | ~~`KR-077` fiilî bir yeniden planlamadır; plana etkisi analiz edilmedi~~ | #127 (MAN.1) | ✅ Kapandı (06.10.2026): plan 0.3 §5.2 T3'ün öne alınmasını yansıtıyor; Üst Yönetim onayladı (`KR-103`) |
 | 6 | Ölçütleri GitHub'dan otomatik derleyen bir araç yok; değerler elle toplanacak | — | Açık |
 | 7 | Eskalasyon eşiği tanımlı değil. Bugünkü tek yazılı kural: puanı 6 ve üzeri risk Üst Yönetime gider (MAN.4) | — | Açık |
-| 8 | Durum raporu 2 ve 3 Üst Yönetim'e iletilmedi; karar konuları Bilgi İşlem'ce karara bağlandı (`KR-139`). İletimi ve kararın RACI'deki A rolüne gitmesini zorlayan bir adım yok (T1 modül sonu denetimi A-01) | #487 | ⚠️ Kısmen (#487): rapor 2, 3 ve 4 09.12.2026'da iletildi; önceki raporun iletim tarihi CI'da (A21 (14)). RACI A denetimi ve Üst Yönetim'in cevabı bekliyor |
+| 8 | Durum raporu 2 ve 3 Üst Yönetim'e iletilmedi; karar konuları Bilgi İşlem'ce karara bağlandı (`KR-139`). İletimi ve kararın RACI'deki A rolüne gitmesini zorlayan bir adım yok (T1 modül sonu denetimi A-01) | #487 | ⚠️ Kısmen (#487): rapor 2, 3 ve 4 09.12.2026'da iletildi, Üst Yönetim 10.12.2026'da `KR-139` (1)–(4)'ü teyit etti (`KR-156`); önceki raporun iletim tarihi CI'da (A21 (14)). Kararın RACI'deki A rolüne gitmesini denetleyen adım (Y-02, Y-03) bekliyor |
 
 ---
 
@@ -197,4 +197,4 @@ gözden geçirilir. Rapor dönemi pratikte işlemiyorsa burada değiştirilir.
 | 2026-11-14 | 1.5 | §2, §2.5: durum raporları 1–3 var; "henüz yok" ve "ilk rapor" ifadeleri bayattı (T1 geliştirme sonu denetimi A-13; #392) | Bilgi İşlem |
 | 2026-11-20 | 1.6 | §8: Durum sütunu eklendi; durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408) | Bilgi İşlem |
 | 2026-12-09 | 1.7 | §2.2 T1 kapıları (G1–G4); §8 açık nokta 8: durum raporu iletimi (T1 modül sonu denetimi A-01, #485) | Bilgi İşlem |
-| 2026-12-10 | 1.8 | §2.5: rapor 4 ve 09.12.2026 iletimi; `İletim kaydı` satırı ve CI denetimi (A21 (14)); §8 açık nokta 8 kısmen (#487) | Bilgi İşlem |
+| 2026-12-11 | 1.8 | §2.5: rapor 4 ve 09.12.2026 iletimi; `İletim kaydı` satırı ve CI denetimi (A21 (14)); §8 açık nokta 8 kısmen, Üst Yönetim teyidi (`KR-156`, #487) | Bilgi İşlem |

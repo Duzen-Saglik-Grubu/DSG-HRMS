@@ -127,7 +127,8 @@ Aşağıdaki konuların ilk dördü durum raporu 3'te Üst Yönetim'e sunulmak �
    - kabul kanıtı (#486; ıslak imzadan önce).
 4. **Bu raporun beşincisi:** T2 geliştirme sonunda veya en geç 09.01.2027'de.
 
-**İletim kaydı:** 09.12.2026 — Doğuş Uçanok (Bilgi İşlem Birim Sorumlusu) Üst Yönetim'e gönderdi; durum raporu 2 ve 3 ile birlikte. Üst Yönetim'in cevabı bekleniyor (§6).
+**İletim kaydı:** 09.12.2026 — Doğuş Uçanok (Bilgi İşlem Birim Sorumlusu) Üst Yönetim'e gönderdi; durum raporu 2 ve 3 ile birlikte.
+**Cevap kaydı:** 10.12.2026 — Elvan Laleli Şahin (Yönetim Kurulu Üyesi) e-postayla cevap verdi; teyit formu doldurularak `kayitlar/2026-12-09-ust-yonetim-teyit-talebi.md` ve `kayitlar/2026-12-10-ust-yonetim-teyit-formu.docx` olarak kayda alındı (`KR-156`). §6'daki dört karar teyit edildi; proje mevcut kapsam ve sırayla sürer; Seviye 2 beyanı için bağımsız teyit şimdilik istenmedi.
 
 ## Değişiklik Geçmişi
 
@@ -135,4 +136,4 @@ Aşağıdaki konuların ilk dördü durum raporu 3'te Üst Yönetim'e sunulmak �
 |---|---|---|---|
 | 2026-12-09 | 1.0 | Dördüncü durum raporu; T1 kapanışı (#485) | Bilgi İşlem |
 | 2026-12-09 | 1.1 | İK'nın `KR-139` (7) teyidi (`KR-154`); §6 Üst Yönetim teyit talebi formuna bağlandı (#487) | Bilgi İşlem |
-| 2026-12-10 | 1.2 | İletim kaydı: 09.12.2026, rapor 2 ve 3 ile birlikte (#487) | Bilgi İşlem |
+| 2026-12-11 | 1.2 | İletim kaydı: 09.12.2026, rapor 2 ve 3 ile birlikte; cevap kaydı: 10.12.2026 (`KR-156`, #487) | Bilgi İşlem |

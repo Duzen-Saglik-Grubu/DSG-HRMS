@@ -5,7 +5,7 @@
 **Sunan:** Bilgi İşlem · **Teyit edecek:** Üst Yönetim
 **Dayanak:** Proje durum raporu 4 (`raporlar/2026-12-09-durum-raporu.md`) §6; durum raporu 2 ve 3
 **Tarih:** 2026-12-09 · **Kaynak:** #487 (T1 modül sonu denetimi A-01)
-**Sonuç:** Bekliyor
+**Sonuç:** Teyit edildi (10.12.2026, e-posta; `KR-156`). Doldurulmuş form: `kayitlar/2026-12-10-ust-yonetim-teyit-formu.docx`
 
 > Bu form doldurulup imzalanır ve taranır. Üst Yönetim cevabını yazılı olarak da (e-posta) bildirebilir; o zaman cevabın tarihi ve kanalı §4'e yazılır. Kararlar karar defterine tarihli olarak işlenir. Doldurulmuş form depoya `kayitlar/` altına alınır (`KR-107` (2)).
 
@@ -35,6 +35,8 @@ Bu nedenle kararlar Üst Yönetim'in **teyidine** sunuluyor. Teyit edilmeyen kar
 
 ☐ **Teyit edildi** (hedef tarih proje sonuna bağlı) ☐ **Hedef tarih verildi:** ………… ☐ **Değişiklikle teyit edildi** (aşağıya yazılır)
 
+**Üst Yönetim (10.12.2026):** Teyit edildi (hedef tarih proje sonuna bağlı)
+
 Not: ……………………………………………………………………………………………
 
 ### Karar 2 — Risk kabulü: mevcut İK sisteminin desteksiz PostgreSQL 14'te çalışması (R-09)
@@ -47,6 +49,8 @@ Not: …………………………………………………………………
 
 ☐ **Puan 3 ve kabul teyit edildi** ☐ **Puan 6 kalır; risk Üst Yönetim tarafından kabul edildi** ☐ **Ek önlem istendi** (aşağıya yazılır)
 
+**Üst Yönetim (10.12.2026):** Puan 3 ve kabul teyit edildi
+
 Not: ……………………………………………………………………………………………
 
 ### Karar 3 — İmzaların proje sonuna ertelenmesi (`KR-107`)
@@ -57,6 +61,8 @@ Not: …………………………………………………………………
 
 ☐ **Teyit edildi** (imzalar proje sonunda) ☐ **İmza takvimi verildi:** ………… (aşağıya yazılır)
 
+**Üst Yönetim (10.12.2026):** Teyit edildi (imzalar proje sonunda)
+
 Not: ……………………………………………………………………………………………
 
 ### Karar 4 — Bütçe
@@ -64,6 +70,8 @@ Not: …………………………………………………………………
 **Bilgi İşlem'in kararı (`KR-139` (4)):** Proje için bütçe oluşturulmaz; bütün ihtiyaçlar iç kaynaklardan karşılanır.
 
 ☐ **Teyit edildi** ☐ **Bütçe oluşturulacak** (aşağıya yazılır)
+
+**Üst Yönetim (10.12.2026):** Teyit edildi
 
 Not: ……………………………………………………………………………………………
 
@@ -75,6 +83,8 @@ Not: …………………………………………………………………
 
 ☐ **Mevcut kapsam ve sırayla devam edilsin** ☐ **Kapsam veya öncelik gözden geçirilsin** (aşağıya yazılır)
 
+**Üst Yönetim (10.12.2026):** Mevcut kapsam ve sırayla devam edilsin
+
 Not: ……………………………………………………………………………………………
 
 ### 6 — Süreç olgunluğu için bağımsız teyit
@@ -82,6 +92,8 @@ Not: …………………………………………………………………
 Proje hedeflerinden biri TS ISO/IEC TS 33061 Seviye 2'dir (başarı ölçütü H6). T1 modül sonu denetiminde dört süreç Seviye 2 eşiğine geldi. Değerlendirmeyi süreci yürüten birim yaptığı için bu sonuç Seviye 2 olarak **beyan edilmedi**. Beyan için öz değerlendirmenin bağımsız biri tarafından teyit edilmesi gerekiyor.
 
 ☐ **Kalite Uzmanı teyit edecek** ☐ **Üst Yönetim teyit edecek** ☐ **Başka biri teyit edecek:** ………… ☐ **Şimdilik gerekmiyor**
+
+**Üst Yönetim (10.12.2026):** Şimdilik gerekmiyor
 
 Not: ……………………………………………………………………………………………
 
@@ -93,15 +105,15 @@ Sıradaki modül T2 Organizasyon Yönetimi'dir (`KR-139` (7)). Modül önceliği
 
 | | Ad soyad | Unvan | Tarih | İmza |
 |---|---|---|---|---|
-| Teyit eden (Üst Yönetim) | | | | |
+| Teyit eden (Üst Yönetim) | Elvan Laleli Şahin | Yönetim Kurulu Üyesi | 10.12.2026 | — (e-posta) |
 | Sunan (Bilgi İşlem) | Doğuş Uçanok | Bilgi İşlem Birim Sorumlusu | 09.12.2026 | |
 
 **İletim kaydı:** 09.12.2026 — Doğuş Uçanok, durum raporu 2, 3 ve 4 ile birlikte Üst Yönetim'e gönderdi.
-**Cevap kaydı:** —
+**Cevap kaydı:** 10.12.2026 — Elvan Laleli Şahin (Yönetim Kurulu Üyesi) e-postayla cevap verdi; Doğuş Uçanok cevapları forma işledi (`kayitlar/2026-12-10-ust-yonetim-teyit-formu.docx`). Form imzasızdır; imzalar proje sonunda alınır (`KR-107`, burada teyit edildi). Kararlar `KR-156` ile karar defterine işlendi.
 
 ## Değişiklik Geçmişi
 
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-12-09 | 1.0 | Teyit talebi hazırlandı; İK teyidi bilgi olarak eklendi (#487) | Bilgi İşlem |
-| 2026-12-10 | 1.1 | İletim kaydı: 09.12.2026 (#487) | Bilgi İşlem |
+| 2026-12-11 | 1.1 | İletim kaydı: 09.12.2026; Üst Yönetim cevabı (10.12.2026, e-posta): dört karar teyit edildi, kapsam ve sırayla devam, bağımsız teyit şimdilik gerekmiyor (`KR-156`, #487) | Bilgi İşlem |

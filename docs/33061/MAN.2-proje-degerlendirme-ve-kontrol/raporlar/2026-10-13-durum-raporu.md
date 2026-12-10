@@ -84,10 +84,11 @@ Risk defteri T3 kapanışında gözden geçirildi (sürüm 1.5). Üç yeni risk 
 5. **Bu raporun üçüncüsü:** sıradaki modülün kapanışında veya en geç bir ay sonra.
 
 **İletim kaydı:** 09.12.2026 — Doğuş Uçanok (Bilgi İşlem Birim Sorumlusu) Üst Yönetim'e gönderdi; durum raporu 3 ve 4 ile birlikte. Rapor yazıldığında iletilmemişti (T1 modül sonu denetimi A-01, #487).
+**Cevap kaydı:** 10.12.2026 — Elvan Laleli Şahin (Yönetim Kurulu Üyesi) e-postayla cevap verdi; teyit formu doldurularak `kayitlar/2026-12-09-ust-yonetim-teyit-talebi.md` ve `kayitlar/2026-12-10-ust-yonetim-teyit-formu.docx` olarak kayda alındı (`KR-156`).
 
 ## Değişiklik Geçmişi
 
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-10-13 | 1.0 | İkinci durum raporu; T3 kapanışı (#206) | Bilgi İşlem |
-| 2026-12-10 | 1.1 | İletim kaydı: 09.12.2026 (#487) | Bilgi İşlem |
+| 2026-12-11 | 1.1 | İletim kaydı: 09.12.2026; cevap kaydı: 10.12.2026 (`KR-156`, #487) | Bilgi İşlem |
