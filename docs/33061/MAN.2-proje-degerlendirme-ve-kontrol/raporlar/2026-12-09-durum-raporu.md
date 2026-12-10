@@ -3,7 +3,7 @@
 **Belge kimliği:** MAN.2-DR-2026-12-09
 **Süreç:** MAN.2 — Proje Değerlendirme ve Kontrol
 **Dönem:** 13.11.2026 – 09.12.2026
-**Hazırlayan:** Bilgi İşlem · **Sunulan:** Üst Yönetim · **İletim:** Doğuş Uçanok iletir; iletim tarihi ve cevap §7'ye işlenir. Durum raporu 2 (13.10) ve 3 (12.11) Üst Yönetim'e iletilmemişti; bu raporla birlikte iletilir (§6, T1 modül sonu denetimi A-01, #487). Cevap için teyit talebi formu: `kayitlar/2026-12-09-ust-yonetim-teyit-talebi.md`.
+**Hazırlayan:** Bilgi İşlem · **Sunulan:** Üst Yönetim · **İletim:** Doğuş Uçanok iletir; iletim tarihi ve cevap §7'ye işlenir. Durum raporu 2 (13.10) ve 3 (12.11) Üst Yönetim'e iletilmemişti; bu raporla birlikte 09.12.2026'da iletildi (§6, T1 modül sonu denetimi A-01, #487). Cevap için teyit talebi formu: `kayitlar/2026-12-09-ust-yonetim-teyit-talebi.md`.
 **Sıklık:** Her modül kapanışında ve en geç ayda bir (`KR-101`). Bu rapor T1'in kapanışında (G4), aylık sınırdan (12.12) önce yazıldı. Önceki: `2026-11-12-durum-raporu.md`.
 
 ---
@@ -127,7 +127,7 @@ Aşağıdaki konuların ilk dördü durum raporu 3'te Üst Yönetim'e sunulmak �
    - kabul kanıtı (#486; ıslak imzadan önce).
 4. **Bu raporun beşincisi:** T2 geliştirme sonunda veya en geç 09.01.2027'de.
 
-**İletim kaydı:** —
+**İletim kaydı:** 09.12.2026 — Doğuş Uçanok (Bilgi İşlem Birim Sorumlusu) Üst Yönetim'e gönderdi; durum raporu 2 ve 3 ile birlikte. Üst Yönetim'in cevabı bekleniyor (§6).
 
 ## Değişiklik Geçmişi
 
@@ -135,3 +135,4 @@ Aşağıdaki konuların ilk dördü durum raporu 3'te Üst Yönetim'e sunulmak �
 |---|---|---|---|
 | 2026-12-09 | 1.0 | Dördüncü durum raporu; T1 kapanışı (#485) | Bilgi İşlem |
 | 2026-12-09 | 1.1 | İK'nın `KR-139` (7) teyidi (`KR-154`); §6 Üst Yönetim teyit talebi formuna bağlandı (#487) | Bilgi İşlem |
+| 2026-12-10 | 1.2 | İletim kaydı: 09.12.2026, rapor 2 ve 3 ile birlikte (#487) | Bilgi İşlem |

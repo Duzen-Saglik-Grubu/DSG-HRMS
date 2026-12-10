@@ -1,6 +1,6 @@
 // Belge tutarliligi denetimi (MAN.6 / TEC.3; #214, denetim A-06 ve TEC.3-7)
 //
-// On uc kural denetlenir; 3-13 sonradan eklendi, ayrintisi kendi bolumunde:
+// On dort kural denetlenir; 3-14 sonradan eklendi, ayrintisi kendi bolumunde:
 //   1. "Son guncelleme" basligi, degisiklik gecmisinin en yeni satirindan eski olamaz
 //      (harita bolum 4.4, MAN.6 YAKLASIM bolum 2.1). docs/ altindaki her .md dosyasinda, hem
 //      basinda "**Son guncelleme:** YYYY-AA-GG" hem sonunda "Degisiklik Gecmisi"
@@ -24,6 +24,8 @@
 //      kopyalanmaz (#386).
 //  13. Her belge bir "# " basligiyla baslar; betikle yapilan bir duzenleme metni dosyanin
 //      basina yazarsa yakalanir (#485).
+//  14. Durum raporlari: en yenisi disindaki her raporun "Iletim kaydi" satiri tarihle baslar;
+//      yeni rapor eklenirken oncekinin iletimi bos kalamaz (#487).
 //
 // Neden otomatik? 13.10.2026 modul sonu denetiminde 13 belgenin basligi gecmisin
 // gerisindeydi ve SYG bolum 1 sayimlari iki degisiklik talebi sonrasinda bayatti. Yazili
@@ -417,16 +419,17 @@ function checkServerPaths(files, archived) {
 // yeni kural yine "yazili ama kimse bakmiyor" durumuna duser (#17, #44, #67, #438, #460).
 // Kural: (a) CONTRIBUTING'in numarali her bolumu (## N. / ### N.N) envanterin "Bolum"
 // sutununda en az bir kez gecer; (b) "Kapi / dayanak" sutununda anilan her A/B kapisi
-// ADR-0011 §6'da vardir; (c) kural numaralari (K-NN) tekrar etmez.
+// ADR-0011 §6'da vardir; (c) kural numaralari (K-NN) tekrar etmez. Yonetim kurallari (Y-NN, #487)
+// (b) ve (c)'ye girer; bolumleri CONTRIBUTING'in degil, YAKLASIM belgelerinindir.
 const RULE_INVENTORY = 'docs/33061/MAN.8-kalite-guvence/kural-denetim-envanteri.md';
 
 function checkRuleInventory(contributing, inventory, adrText) {
   const sections = [...contributing.matchAll(/^#{2,3} (\d+(?:\.\d+)?)\.? /gm)].map((m) => m[1]);
-  const rows = inventory.split('\n').filter((l) => /^\| K-\d+ \|/.test(l)).map((l) => l.split('|').map((c) => c.trim()));
+  const rows = inventory.split('\n').filter((l) => /^\| [KY]-\d+ \|/.test(l)).map((l) => l.split('|').map((c) => c.trim()));
   const errors = [];
   if (sections.length === 0) errors.push('CONTRIBUTING.md: numaralı bölüm bulunamadı');
   if (rows.length === 0) errors.push(`${RULE_INVENTORY}: kural satırı (| K-NN |) bulunamadı`);
-  const cited = new Set(rows.flatMap((r) => [...(r[3] ?? '').matchAll(/§(\d+(?:\.\d+)?)/g)].map((m) => m[1])));
+  const cited = new Set(rows.filter((r) => r[1].startsWith('K-')).flatMap((r) => [...(r[3] ?? '').matchAll(/§(\d+(?:\.\d+)?)/g)].map((m) => m[1])));
   for (const s of sections) {
     if (!cited.has(s)) errors.push(`CONTRIBUTING §${s} envanterde yok; kuralları için satır eklenir`);
   }
@@ -507,6 +510,40 @@ export function certbotHookProblems(files) {
 export function headingProblems(files) {
   return files.filter(({ text }) => !text.startsWith('# '))
     .map(({ path, text }) => `${path}: ilk satır başlık değil ("${text.split('\n')[0].slice(0, 40)}"); betikle yapılan bir düzenleme metni dosyanın başına yazmış olabilir (#485)`);
+}
+
+// ------------------------------------------------------------------ 14. durum raporu iletimi (#487)
+//
+// Durum raporu 2 (13.10) ve 3 (12.11) Ust Yonetim'e iletilmedi; rapor 3'un istedigi kararlari
+// Bilgi Islem verdi (KR-139). Iletim yalnizca belge kuraliydi (MAN.2 YAKLASIM §2.5) ve satir
+// bos kaldigi halde rapor 4 yazilabildi (T1 modul sonu denetimi A-01). Kural: raporlar/ altindaki
+// YYYY-AA-GG-durum-raporu.md dosyalarinin en yenisi disindakilerde "**Iletim kaydi:**" satiri
+// GG.AA.YYYY tarihiyle baslar; en yenisinde satir bulunur (cevap beklenirken "—" olabilir).
+// Rapor 1 bu satir yokken yazildi ve iletim bilgisi kayitli degil; kapsam disi.
+const REPORT_DIR = 'docs/33061/MAN.2-proje-degerlendirme-ve-kontrol/raporlar/';
+const REPORT_NAME = /^\d{4}-\d{2}-\d{2}-durum-raporu\.md$/;
+const TRANSMISSION_LINE = /^\*\*İletim kaydı:\*\*(.*)$/m;
+const TRANSMISSION_EXEMPT = new Set([`${REPORT_DIR}2026-10-06-durum-raporu.md`]);
+
+export function statusReports(files) {
+  return files.filter(({ path }) => path.startsWith(REPORT_DIR) && REPORT_NAME.test(path.slice(REPORT_DIR.length)))
+    .sort((a, b) => a.path.localeCompare(b.path));
+}
+
+export function transmissionProblems(files) {
+  const reports = statusReports(files);
+  const errors = [];
+  reports.forEach(({ path, text }, i) => {
+    const line = TRANSMISSION_LINE.exec(text);
+    if (!line) {
+      if (!TRANSMISSION_EXEMPT.has(path)) errors.push(`${path}: "**İletim kaydı:**" satırı yok (MAN.2 YAKLAŞIM §2.5)`);
+      return;
+    }
+    if (i < reports.length - 1 && !/^\s*\d{2}\.\d{2}\.\d{4}\b/.test(line[1])) {
+      errors.push(`${path}: sonraki rapor yazıldı ama iletim tarihi yok; satır "GG.AA.YYYY — kim, kime" ile başlar (#487)`);
+    }
+  });
+  return errors;
 }
 
 // ------------------------------------------------------------------ calistir
@@ -868,6 +905,33 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ İlk satır: ${docs.length} belgenin hepsi başlıkla başlıyor`);
+    }
+  }
+}
+
+// --- 14. durum raporu iletimi (#487)
+{
+  // Once denetimin kendisi: bos iletimli onceki rapor yakalanmali; en yeni raporun bos satiri,
+  // tarihli onceki rapor ve kapsam disi rapor 1 gecmeli.
+  const p = (name) => `${REPORT_DIR}${name}-durum-raporu.md`;
+  const sample = (prev) => [
+    { path: p('2026-10-06'), text: '# R1\n' },
+    { path: p('2026-11-12'), text: `# R3\n\n**İletim kaydı:** ${prev}\n` },
+    { path: p('2026-12-09'), text: '# R4\n\n**İletim kaydı:** —\n' },
+  ];
+  const bad = transmissionProblems(sample('—'));
+  const late = transmissionProblems(sample('Kararlar 13.11.2026\'da verildi'));
+  const good = transmissionProblems(sample('09.12.2026 — Doğuş Uçanok, Üst Yönetim'));
+  const reports = statusReports(docs);
+  if (bad.length !== 1 || late.length !== 1 || good.length !== 0 || reports.length < 4) {
+    fail('İletim denetimi kendi sınamasını geçemedi');
+  } else {
+    const errors = transmissionProblems(docs);
+    if (errors.length) {
+      fail(`Durum raporu iletimi: ${errors.length} sorun (#487)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ Durum raporu iletimi: ${reports.length} raporun öncekilerinde iletim tarihi var`);
     }
   }
 }

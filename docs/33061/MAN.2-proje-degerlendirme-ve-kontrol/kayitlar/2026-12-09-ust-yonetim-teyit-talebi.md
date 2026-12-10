@@ -96,7 +96,7 @@ Sıradaki modül T2 Organizasyon Yönetimi'dir (`KR-139` (7)). Modül önceliği
 | Teyit eden (Üst Yönetim) | | | | |
 | Sunan (Bilgi İşlem) | Doğuş Uçanok | Bilgi İşlem Birim Sorumlusu | 09.12.2026 | |
 
-**İletim kaydı:** —
+**İletim kaydı:** 09.12.2026 — Doğuş Uçanok, durum raporu 2, 3 ve 4 ile birlikte Üst Yönetim'e gönderdi.
 **Cevap kaydı:** —
 
 ## Değişiklik Geçmişi
@@ -104,3 +104,4 @@ Sıradaki modül T2 Organizasyon Yönetimi'dir (`KR-139` (7)). Modül önceliği
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-12-09 | 1.0 | Teyit talebi hazırlandı; İK teyidi bilgi olarak eklendi (#487) | Bilgi İşlem |
+| 2026-12-10 | 1.1 | İletim kaydı: 09.12.2026 (#487) | Bilgi İşlem |
