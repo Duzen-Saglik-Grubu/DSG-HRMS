@@ -78,6 +78,11 @@
          (Directory.Build.props) bu surum butun projelere uygulanir. Ust paketler 10.0.13
          veya ustunu getirdiginde bu satir kaldirilir (#223). -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <!-- Dogrudan kullanilmaz; Microsoft.AspNetCore.Authentication.JwtBearer ->
+         Microsoft.IdentityModel.Tokens 8.19.2 uzerinden 10.0.2 gelir. 10.0.0-10.0.15'te
+         hizmet engelleme acigi: CVE-2026-128145 (GHSA-jhxf-6qff-p2jg, yuksek), 10.12.2026.
+         Ust paket 10.0.16 veya ustunu getirdiginde bu satir kaldirilir (#500). -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup Label="Raporlama">

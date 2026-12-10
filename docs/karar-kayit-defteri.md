@@ -1,7 +1,7 @@
 # Karar Kayıt Defteri
 
 **Belge kimliği:** KKD
-**Son güncelleme:** 2026-12-09
+**Son güncelleme:** 2026-12-10
 **Amaç:** Proje boyunca alınan kararların tek ve resmî kaydı. Bir kararın *ne olduğu*,
 *neden alındığı* ve *ne zaman alındığı* buradan izlenir.
 **İlgili süreçler:** MAN.2 (Proje Değerlendirme ve Kontrol), TEC.2, TEC.5
@@ -180,6 +180,7 @@
 | KR-152 | 2026-12-07 | **T1 kabul oturumu 08.12.2026 15:00** | `KR-151`'deki 23–27.11.2026 haftasının yerine geçer; oturum 08.12.2026 saat 15:00'te UAT'de yapılır. Kabul planı, kabul adayı (`v0.3.0-rc.1`) ve giriş ölçütleri değişmez | İK'nın yoğunluğu nedeniyle oturum 23–27.11.2026 haftasında yapılamadı; İK tarihi 08.12.2026 olarak belirledi. TLS sertifikası 01.12.2026'da yenilendi (bitiş 01.03.2027, #386); oturum sertifika süresi içinde. Proje planı §5.2'ye göre kabul tarihi takvim revizyonu sayılmaz | Doğuş Uçanok, Bilgi İşlem Birim Sorumlusu, İK ile oturum planlamasında (07.12.2026; #475) | Yürürlükte |
 | KR-153 | 2026-12-08 | **T1 Personel Yönetimi kabul edildi (G3)** | (1) İK, `v0.3.0-rc.1` (`42d62bf`) sürümünü kabul etti; koşul yok. (2) 13 senaryonun tamamı geçti; 12 kanıt gösterimi incelendi; PİN-01 uygun (5 aktif rol üyesinin 5'inde gizlilik taahhüdü var); PG-PERS-24 ve 34'ün T2'ye kalması ve T-01…T-16 teyit maddeleri uygun bulundu. (3) Kabul edilen commit `v0.3.0` olarak etiketlenir ve T1 baseline'ı olur (`KR-097`). (4) Islak imzalar onaylı kalite belgeleriyle birlikte toplanır (`KR-107`) | Onaylı 45 paydaş gereksiniminin tamamı senaryo, kanıt gösterimi veya incelemeyle karşılandı; karşılanmayan "Olmalı" gereksinim yok; kabulde `[HATA]` kaydı açılmadı | Elvan Laleli Şahin, İnsan Kaynaklarından Sorumlu Yönetim Kurulu Üyesi; kabul formu `TEC.11-gecerleme/kayitlar/2026-12-08-t1-kabul-formu.md` (#481) | Yürürlükte |
 | KR-154 | 2026-12-09 | **Sıradaki modül T2: İK teyidi** | İK, `KR-139` (7)'yi teyit etti: sıradaki modül T2 Organizasyon Yönetimi'dir. Gereksinimler BK-21'deki çalışma dosyası üzerinden ilerler; dosya İK gereksinim toplantısından önce birlikte gözden geçirilir (`KR-068`) | RACI §3.2'ye göre modül önceliğinin onaylayanı (A) İK'dır. `KR-139` (7)'yi Bilgi İşlem vermişti; T1 modül sonu denetimi bunu bulgu yaptı (A-01) ve durum raporu 4 §6 teyit istedi | İK; Doğuş Uçanok, Bilgi İşlem Birim Sorumlusu bildirdi (09.12.2026, #487) | Yürürlükte |
+| KR-155 | 2026-12-10 | **UAT doğrulama komutu dönemsel çalıştırılmaz** | `docker/verify-uat.sh` zamanlanmış görevle çalıştırılmaz. Komut sunucuda elle yapılan her işlemin son adımıdır (runbook §4.1) ve her modül sonu konfigürasyon denetiminde çalıştırılır (KÖ listesi §1) | GitHub'ın barındırdığı çalıştırıcılar kurum içindeki UAT sunucusuna erişemiyor. Sunucuda zamanlayıcı (a) sunucuya yeni bir GitHub belirteci (sır) koymayı, kurum içi bir makine (b) Bilgi İşlem'e yeni bir bakım yükü getirmeyi gerektiriyordu. UAT'de değişiklik yalnızca kurulum ve elle işlemle olduğundan, ikisinin sonunda doğrulama yeterli görüldü | Doğuş Uçanok, Bilgi İşlem Birim Sorumlusu (10.12.2026, #490) | Yürürlükte |
 
 ---
 
@@ -274,3 +275,4 @@
 | 2026-12-08 | 5.35 | KR-153 eklendi: T1 Personel Yönetimi kabul edildi (G3), `v0.3.0` (#481) | Bilgi İşlem |
 | 2026-12-09 | 5.36 | KR-146 ve KR-147'nin durum hücreleri düzeltildi: #433'te yer değiştirmişti; `KR-148`'in değiştirdiği karar KR-147'dir (T1 modül sonu denetimi Ek B B-11, #485) | Bilgi İşlem |
 | 2026-12-09 | 5.37 | KR-154 eklendi: İK, sıradaki modülün T2 olmasını teyit etti; KR-139'un durumuna teyit bilgisi (#487) | Bilgi İşlem |
+| 2026-12-10 | 5.38 | KR-155 eklendi: UAT doğrulama komutu dönemsel çalıştırılmaz; elle işlemlerin son adımı ve modül sonu konfigürasyon denetimi (#490) | Bilgi İşlem |

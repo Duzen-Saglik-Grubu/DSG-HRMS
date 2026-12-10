@@ -13,6 +13,14 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Yeni guvenlik duyurulari koddan bagimsiz yayimlanir (R-29). Gonderim beklenirse acik,
+  # ilgisiz bir PR'in kapisinda ya da birlestirmeden sonra main'de yakalanir (#223, #500).
+  # Her sabah mesai oncesi (06:23 TSI) main ayni kapilarla yeniden sinanir; dusen calisma
+  # "main kirmizi denetimi" ile [HATA] issue'su acar. Tarama PR kapisinin kendisidir,
+  # ayri bir kopya tutulmaz.
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read

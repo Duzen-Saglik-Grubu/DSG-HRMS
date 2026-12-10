@@ -400,6 +400,9 @@ HRMS_DEPLOYER="Ad Soyad" ./docker/verify-uat.sh --record "yeniden başlatma"   #
 `--record` verilirse doğrulama geçtiğinde dağıtım kaydına "(doğrulama)" satırı yazılır: sunucudaki
 `deployments.log` ve depodaki `uat-dagitim-kaydi.md` (§3.5). Depodaki satır PR ile commit edilir.
 
+Komut zamanlanmış görevle çalıştırılmaz (`KR-155`). Elle işlemlerin yanında her modül sonu
+konfigürasyon denetiminde de çalıştırılır (`konfigurasyon-ogeleri.md` §1).
+
 | İşlem | Yordam | Kayıt olayı |
 |---|---|---|
 | Sunucunun yeniden başlatılması | §6 | `yeniden başlatma` |
@@ -913,4 +916,4 @@ curl -sI https://insankaynaklaritest.duzen.com.tr/health/live | grep -i "^date";
 | 2026-11-19 | 1.21 | §3.5: "Dağıtan" `HRMS_DEPLOYER` değişkeninden; iki kayda aynı değer, elle düzeltme yok (#451) | Bilgi İşlem |
 | 2026-12-01 | 1.22 | §7.2: sertifika yenilendi, bitiş 01.03.2027 (§1, §6); komuta `--deploy-hook` eklendi (olmadan `certonly` yenileme yapılandırmasındaki kancayı siler, sertifika nginx'e kopyalanmadı); adım 5 ve 6; §7.3 parmak izi karşılaştırması (#386) | Bilgi İşlem |
 | 2026-12-09 | 1.23 | §6: son yeniden başlatma 09.12.2026 (#490); 13.11.2026 yeniden başlatması kayda geçmemişti; yeniden başlatma sonrası A6 ve dağıtım kaydı | Bilgi İşlem |
-| 2026-12-10 | 1.24 | §4: A6 ayrı komutta (`docker/verify-uat.sh`), izin listesi, sertifika ve bekleyen yeniden başlatma kontrolleri; yeni §4.1 kurulum dışı işlemlerden sonra doğrulama ve "(doğrulama)" kaydı; §5, §6, §7.2, §10.2 son adım doğrulama; §7.1 yenileme yapılandırması ve `renew_hook` (#490) | Bilgi İşlem |
+| 2026-12-10 | 1.24 | §4: A6 ayrı komutta (`docker/verify-uat.sh`), dönemsel çalıştırma yok (`KR-155`), izin listesi, sertifika ve bekleyen yeniden başlatma kontrolleri; yeni §4.1 kurulum dışı işlemlerden sonra doğrulama ve "(doğrulama)" kaydı; §5, §6, §7.2, §10.2 son adım doğrulama; §7.1 yenileme yapılandırması ve `renew_hook` (#490) | Bilgi İşlem |

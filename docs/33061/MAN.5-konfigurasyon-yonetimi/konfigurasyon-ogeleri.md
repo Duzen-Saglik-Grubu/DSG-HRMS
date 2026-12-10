@@ -21,7 +21,7 @@
 | Depo dışı öğeler (§3.2, §3.2a, §3.3) | Bu listedeki konum ve değişiklik yolu | Konfigürasyon denetimi raporu (`raporlar/`) |
 
 Modül kapanışında ve kabul adayı etiketlendiğinde konfigürasyon denetimi yapılır.
-Denetim, depo dışı öğelerin bu listeyle uyumunu sınar. UAT'de her denetimde şunlar da sınanır: dinleyen portlar TCP **ve UDP** için (`ss -ltnup`); `secrets/` dizininin tamamı (yalnızca `.env.uat` bulunur, kopya yoktur); bekleyen yeniden başlatma ve `apt` geçmişi (#207).
+Denetim, depo dışı öğelerin bu listeyle uyumunu sınar. UAT'de her denetimde şunlar da sınanır: dinleyen portlar TCP **ve UDP** için (`ss -ltnup`); `secrets/` dizininin tamamı (yalnızca `.env.uat` bulunur, kopya yoktur); bekleyen yeniden başlatma ve `apt` geçmişi (#207). UAT denetimi `docker/verify-uat.sh` ile başlar; komutun dönemsel çalıştırılması yoktur (`KR-155`, #490).
 
 ---
 
@@ -122,4 +122,4 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | 2026-11-19 | 1.13 | KÖ-09: imaj tanımlarında apt yeniden denemeli (#455) | Bilgi İşlem |
 | 2026-12-01 | 1.14 | KÖ-31: sertifika yenilendi, bitiş 01.03.2027 (#386) | Bilgi İşlem |
 | 2026-12-09 | 1.15 | KÖ-14a: `.githooks/`; KÖ-31: `/etc/letsencrypt/` ve dağıtım kancası `/usr/local/sbin/dsg-renew-tls.sh` (T1 modül sonu konfigürasyon denetimi D-17, D-23; #485) | Bilgi İşlem |
-| 2026-12-10 | 1.16 | KÖ-13: `verify-uat.sh`; KÖ-31: yenileme yapılandırmasında `renew_hook` ve denetimi (#490) | Bilgi İşlem |
+| 2026-12-10 | 1.16 | KÖ-13: `verify-uat.sh`; KÖ-31: yenileme yapılandırmasında `renew_hook` ve denetimi; §1 denetim `verify-uat.sh` ile başlar (`KR-155`, #490) | Bilgi İşlem |
