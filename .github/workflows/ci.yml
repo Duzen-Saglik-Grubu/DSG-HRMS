@@ -467,6 +467,10 @@ jobs:
       - name: EF araclarini kur
         run: dotnet tool install --global dotnet-ef --version 10.0.12
 
+      # Sema betigini "dotnet ef" uretir; geri yukleme yapilmadan calismaz.
+      - name: Paketleri geri yukle
+        run: dotnet restore src/backend/Dsg.Hrms.slnx
+
       # Kurulum betigi 15 GB bos alan ister (#450); calisticida kullanilmayan araclar silinir.
       - name: Disk alani ac
         run: |
