@@ -139,6 +139,7 @@ sayıyordu).
 | A38 | Hata kaydında sınıf taraması | Kapatılan `[HATA]` (`tur:hata`) kaydının gövdesinde ya da bir yorumunda "Aynı sınıf başka nerede?" bölümü var; `Sınıf`, `Tarama`, `Kalıcı önlem` satırları dolu, "incelenecek" veya yalnızca "yok" değil (`pr-rules.cjs`, #491) | `pr-traceability-check.yml` · Denetle |
 | A39 | Hata ve düzeltici kayıtta risk bağlantısı | Kapatılan `[HATA]` ve `[DÜZELTİCİ]` kaydının gövdesinde ya da bir yorumunda "Risk defteri" bölümü var; değer R-NN ise her biri risk defterinde var ve o kaydın bölümü issue'yu anar (defter PR'ın kendi hâlinden okunur); değilse `risk değil` ve gerekçesi. "yeni" kapanışta kabul edilmez (MAN.4 YAKLAŞIM §2.5; `pr-rules.cjs`, #489) | `pr-traceability-check.yml` · Denetle |
 | A40 | Plan hedef tarihleri | Plan §5.2'deki kalın hedef ifadesi (`**… hedefi: <tarih>**`, `**… oturumu: <tarih>**`) tarih taşır; kabulü bekleyen aday etiketi (`vX.Y.0-rc.N` var, `vX.Y.0` yok) varsa o sürümün satırında `**Kabul oturumu: <tarih>**` yazılı (T1 dersi D-09; MAN.2 YAKLAŞIM §2.4, #489) (`plan-target-check.mjs`) | `pr-traceability-check.yml` |
+| A41 | Kurulum ve geri dönüş betikleri | `deploy-uat.sh`, `rollback-uat.sh` ve `verify-uat.sh` değiştirilmeden geçici bir yığında çalışır; `ssh` yerel kabuğa yönlenir (`uat-local/ssh`), sunucu dizini ve sırlar çalışmaya özel üretilir. Senaryo: kurulum (sağlık beklemesi, A6, kayıt adımı, `tools` aktarımı), yeniden oluşturulan API'de doğrulama, kuru, kopyasız ve kopyalı geri dönüş, şema ilerideyken kopyasız dönüşün durması (T1 modül sonu denetimi C-05; #430, #441, #444, #446, #493) (`uat-local-test.sh`) | `ci.yml` · `uat-scripts` |
 
 **B. `main`'de çalışanlar — tespit edici; başarısızlık issue açar.**
 
@@ -270,3 +271,4 @@ dönmek ise kalite kaybı demektir.
 | 2026-12-11 | 0.31 | §6: A21 (16) karar ve geçmiş tutarlılığı (T1 modül sonu denetimi B-08, B-10, B-11, B-12, #495) | Bilgi İşlem |
 | 2026-12-11 | 0.32 | §6: A21 (17) kabul kanıtı (T1 modül sonu denetimi B-04, B-14, C-02, C-08, #486) | Bilgi İşlem |
 | 2026-12-11 | 0.33 | §6: A39 hata ve düzeltici kayıtta risk bağlantısı; A40 ve B8 plan hedef tarihleri; B4 risk bölümü notu (T1 modül sonu denetimi A-02, A-03, #489) | Bilgi İşlem |
+| 2026-12-11 | 0.35 | §6: A41 kurulum ve geri dönüş betikleri yerel kipte (T1 modül sonu denetimi C-05, #493) | Bilgi İşlem |
