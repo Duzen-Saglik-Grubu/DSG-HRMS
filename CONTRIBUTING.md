@@ -1,6 +1,6 @@
 # Katkı Rehberi
 
-**Son güncelleme:** 2026-11-22
+**Son güncelleme:** 2026-12-11
 **İlgili süreçler:** TEC.7 (Gerçekleştirme), TEC.9 (Doğrulama), MAN.5 (Konfigürasyon Yönetimi), MAN.8 (Kalite Güvence)
 
 Bu belge, depoda çalışma kurallarını tanımlar. Kurallar aynı zamanda
@@ -49,13 +49,28 @@ tamamlanamazsa (iptal, zaman aşımı) `main-failure-check.yml` otomatik olarak
 `[HATA] main kırmızı: …` issue'su açar. Aynı iş akışı için açık bir kayıt varsa yeni
 başarısızlık o kayda eklenir. Tamamlanamayan çalışma da `main`'in doğrulanmadığı anlamına gelir.
 
+Eski bir commit'in iptali veya başlayamaması (`startup_failure`) `main`'i doğrulanmamış bırakmaz,
+yeter ki aynı iş akışı `main`'in başında doğrulanmış olsun ya da hâlâ sürsün. Bu durumda kayıt
+yerine çalışmanın özetine not yazılır (#492). `main`'in başına ait her sonuç ve eski commit'in
+başarısız (`failure`) veya zaman aşımıyla biten sonucu yine kayda geçer.
+
 Kayıt tutan işin kendisi de çalışmayabilir (05.10.2026, #208). Bu yüzden `main-health-sweep.yml`
-6 saatte bir son `main` commit'inin doğrulandığını ve kayıt kontrolünün çalıştığını sınar;
+son `main` commit'inin doğrulandığını ve kayıt kontrolünün çalıştığını sınar;
 sorun bulursa `[HATA] main doğrulanmadı: …` veya `[HATA] Denetim çalışmadı: …` issue'su açar.
+`main` taraması saatlik zamanlanmıştır ve ayrıca her CI çalışması bittiğinde çalışır; issue
+taramaları 6 saatte birdir. GitHub zamanlanmış çalışmaları yoğunlukta atlıyor: 11.11–11.12.2026'da
+6 saatlik plan %46 gerçekleşti, en uzun ara 28,8 saat oldu (#492, `schedule-frequency.mjs`).
 
 - `main` kırmızıyken yeni özellik **birleştirilmez**. PR denetimi, açık kırmızı kayıt varken `feat` PR'ını düşürür; kırmızıyken birleştirilen özellik Dal Koruma Denetiminde kayda geçer (#463).
 - Düzeltme ayrı bir PR ile yapılır ve issue'yu kapatır; ilgisiz bir özellik PR'ının içine konmaz.
 - Neden, etki ve tekrarı önleyen önlem issue'ya yazılır.
+- `main` çalışması elle **iptal edilmez**. İptal, `main`'i doğrulanmamış bırakır ve kayıt açar;
+  9.12.2026'da bir yazılım ajanının yaptığı iptal iki yanlış kayıt açtı (#483, #484, #492).
+- Takılan veya başlayamayan `main` çalışmasında: (1) iptal etmeden çalışmanın bağlantısı ilgili
+  `[HATA]` kaydına yazılır; (2) GitHub durum sayfası kontrol edilir; (3) çalışma bitmişse
+  (başarısız, `startup_failure`) yalnızca o çalışma yeniden çalıştırılır (`gh run rerun <id>`);
+  (4) 2 saat içinde başlamayan çalışma kendiliğinden düşer, sağlık taraması bunu yakalar.
+  Sonraki commit'in doğrulanması yeterliyse eski çalışma kendi hâline bırakılır.
 
 Gerekçe: 30.09.2026'da `main` bir güvenlik açığı nedeniyle yaklaşık 21 saat kırmızı kaldı ve
 bu hiçbir yerde kayda geçmedi; düzeltme bir özellik PR'ının içinde geldi.
@@ -581,3 +596,4 @@ Envanter, bir sonraki tekrarı beklemeden açıkları gösterir (#72).
 | 2026-11-21 | 1.13 | §1.1, §5, §5.2, §11: kırmızı `main`'e özellik, gereksinim kapatma, kapılar geçmeden birleştirme ve zorla gönderim denetimde (#463) | Bilgi İşlem |
 | 2026-11-21 | 1.14 | §3.3: günlük şablonunda hassas adlı ham yer tutucu mimari testinde (#464) | Bilgi İşlem |
 | 2026-11-22 | 1.15 | §3.2, §4, §8, §10: ASCII tanımlayıcı, commit özeti, yaşayan belge, veri dosyası ve issue etiketleri denetimde (#465) | Bilgi İşlem |
+| 2026-12-11 | 1.16 | §1.1: eski commit iptali kayıt yerine not; `main` çalışması elle iptal edilmez, takılan çalışma yordamı; sağlık taraması saatlik ve her CI bitişinde de çalışır (T1 modül sonu denetimi C-06, #492) | Bilgi İşlem |

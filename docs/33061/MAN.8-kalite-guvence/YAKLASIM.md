@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.8-YAK
 **Süreç:** MAN.8 — Kalite Güvencesi
-**Son güncelleme:** 2026-11-21
+**Son güncelleme:** 2026-12-11
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: amaç, planlama, sorumluluk, kaynak ve arayüzler (§1–§4). `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir (§5). `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir (§6).
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -46,8 +46,8 @@ Kalite güvencesi, ürünün ve süreçlerin tanımlı kurallara uyduğuna dair 
 | Denetim | Neyi yakalar | Sonuç |
 |---|---|---|
 | `branch-protection-check.yml` | PR'sız commit; birleştirmeden önce onay yorumu olmayan PR; denetimin kendisinin çökmesi | `[DÜZELTİCİ]` issue'su |
-| `main-failure-check.yml` | `main`'de CI, API sözleşme denetimi veya Dal Koruma Denetiminin başarısız, iptal veya zaman aşımıyla bitmesi | `[HATA] main kırmızı` issue'su; kırmızıyken özellik birleştirilmez |
-| `main-health-sweep.yml` (6 saatte bir) | `main`'in son commit'inin doğrulanmaması; `main-failure-check`'in kendisinin çalışmaması (#208) | `[HATA]` issue'su |
+| `main-failure-check.yml` | `main`'de CI, API sözleşme denetimi veya Dal Koruma Denetiminin başarısız, iptal veya zaman aşımıyla bitmesi | `[HATA] main kırmızı` issue'su; kırmızıyken özellik birleştirilmez. Eski commit'in iptali, baş doğrulanmışsa not olur (#492) |
+| `main-health-sweep.yml` (saatlik ve her CI bitişinde, #492) | `main`'in son commit'inin doğrulanmaması; `main-failure-check`'in kendisinin çalışmaması (#208) | `[HATA]` issue'su |
 
 Bu üç denetim ADR-0011 §6'nın B tablosudur.
 
@@ -182,3 +182,4 @@ Bu belge her modül sonu süreç denetiminde gözden geçirilir. Denetim bu belg
 | 2026-10-15 | 1.1 | §2.1: Tamamlanma Tanımının tek kaynağı PR şablonu, gerekçe maddenin satırına; kapı listesi ADR-0011 §6'ya bırakıldı. §2.2: sağlık taraması. §2.5: kalite güvence ölçütleri K1–K6. §8: açık nokta 2, 3, 5 ve 6 kapandı (`KR-111`, #217) | Bilgi İşlem |
 | 2026-11-20 | 1.2 | §8: durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408); #4 izleyen issue #72 | Bilgi İşlem |
 | 2026-11-21 | 1.3 | §8: açık nokta 4 kapandı; kural denetim envanteri (#72) | Bilgi İşlem |
+| 2026-12-11 | 1.4 | §2 B tablosu: eski commit iptali not olur; sağlık taramasına saatlik ve CI bitişi tetikleyicileri (T1 modül sonu denetimi C-06, #492) | Bilgi İşlem |

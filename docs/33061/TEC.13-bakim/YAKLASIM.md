@@ -71,7 +71,7 @@ Hata olmayan ama sistemi etkileyen olaylar (denetimin çökmesi, klasör kaybı,
 | Konteyner imajında kritik ve yüksek açık | `ci.yml`, trivy (yaması olan açıklar) | Açık varsa CI düşer |
 | Taban imaj paketleri | Dockerfile'larda derlemede güncelleme (`KR-065`) | Yeni yamalar her derlemede alınır |
 
-CI PR'da ve `main`'e gönderimde çalışır. Ayrıca `main` sağlık taraması 6 saatte bir zamanlanmış çalışır ve `main`'in son commit'inin doğrulandığını sonradan sınar (#208). Ortam koşulları elle izlenir: UAT sertifikası (runbook §7, R-18), SMTP sertifikası (runbook §10.5, R-20), sunucu saati (runbook §12, R-21).
+CI PR'da ve `main`'e gönderimde çalışır. Ayrıca `main` sağlık taraması zamanlanmış çalışır ve `main`'in son commit'inin doğrulandığını sonradan sınar (#208). Zamanlanmış çalışmanın fiili sıklığı `schedule-frequency.mjs` ile ölçülür: 11.11–11.12.2026'da beklenen 123 çalışmanın 56'sı gerçekleşti (%46), 6 saatlik 123 pencerenin 55'inde çalışma vardı, en uzun ara 28,8 saat oldu. Bu yüzden `main` taraması saatlik zamanlandı ve her CI çalışması bittiğinde de çalışır; atlanan saatlik çalışmalara karşın ara kısa kalır, yoğun dönemde CI bitişleri taramayı tetikler (#492). Ölçüm modül sonu denetiminde yinelenir. Ortam koşulları elle izlenir: UAT sertifikası (runbook §7, R-18), SMTP sertifikası (runbook §10.5, R-20), sunucu saati (runbook §12, R-21).
 
 ---
 
@@ -150,3 +150,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) ve üretime geçişten önc
 | 2026-11-20 | 1.4 | §7: durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408); sertifika listesi #42'ye bağlandı | Bilgi İşlem |
 | 2026-12-10 | 1.5 | §7 zamanlanmış güvenlik taraması kapandı: CI her sabah `main`'de çalışır (#500) | Bilgi İşlem |
 | 2026-12-11 | 1.6 | §2.1 4a sınıf taraması: hata şablonunda "Aynı sınıf başka nerede?", kapanışta CI denetimi (A38), şablonsuz kayda not (B4); T1 geriye dönük taraması (T1 modül sonu denetimi B-13, C-03; #491) | Bilgi İşlem |
+| 2026-12-11 | 1.8 | §2.4: sağlık taramasının ölçülen sıklığı (%46, en uzun ara 28,8 sa) ve ek tetikleyiciler: saatlik, her CI bitişi (T1 modül sonu denetimi C-06, #492) | Bilgi İşlem |

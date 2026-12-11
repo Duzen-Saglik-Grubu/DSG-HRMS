@@ -24,6 +24,7 @@ on:
     branches: [main]
 
 permissions:
+  contents: read
   issues: write
   actions: read
 
@@ -34,6 +35,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # Kayit kurali betikte ve testli (#492): main-failure-rules.cjs, main-failure-rules-test.mjs.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
       - name: Issue ac veya mevcut issue'ya ekle
         uses: actions/github-script@v7
         with:
@@ -42,6 +48,26 @@ jobs:
             const run = context.payload.workflow_run;
             const sha = run.head_sha;
             const title = `[HATA] main kırmızı: ${run.name}`;
+
+            // #492: 09.12.2026'da main'in basi dogrulanmisken eski commit'in takili calismalari
+            // elle iptal edildi ve iki yanlis kayit acildi (#483, #484). Eski commit'in iptali
+            // veya baslayamamasi, ayni is akisi basta dogrulanmissa ya da suruyorsa not olur.
+            const { decide } = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/main-failure-rules.cjs`);
+            const headSha = (await github.rest.repos.getBranch({
+              owner: context.repo.owner, repo: context.repo.repo, branch: 'main',
+            })).data.commit.sha;
+            const headRuns = headSha === sha ? [] : (await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner, repo: context.repo.repo, workflow_id: run.workflow_id,
+              branch: 'main', head_sha: headSha, per_page: 20,
+            })).data.workflow_runs;
+            const decision = decide(run, headSha, headRuns);
+            if (!decision.record) {
+              const note = `Kayıt açılmadı: ${run.name} ${sha.substring(0, 7)} \`${run.conclusion}\` (${run.html_url}). Gerekçe: ${decision.reason}.`;
+              core.notice(note);
+              await core.summary.addHeading('Kayıt yerine not (#492)', 3).addRaw(note).write();
+              return;
+            }
+            core.info(`Kayda geçiyor: ${decision.reason}`);
 
             // Ayni is akisi icin acik bir kayit varsa yeni issue acilmaz; calisma eklenir.
             const open = await github.paginate(github.rest.issues.listForRepo, {
