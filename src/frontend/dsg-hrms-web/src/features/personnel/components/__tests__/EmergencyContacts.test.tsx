@@ -1,7 +1,9 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/shared/api/problemDetails';
+import { queryKeys } from '@/shared/api/queryKeys';
+import { watchInvalidations } from '@/test/queryCache';
 import { renderWithProviders } from '@/test/render';
 import { emergencyContactsApi, type EmergencyContact } from '../../api/emergencyContactsApi';
 import { displayMobilePhone } from '../../display';
@@ -108,6 +110,7 @@ describe('EmergencyContacts', () => {
 
   it('duzenleme mevcut degerlerle acilir ve degisikligi gonderir', async () => {
     const change = vi.spyOn(emergencyContactsApi, 'change').mockResolvedValue(SPOUSE);
+    const cache = watchInvalidations();
     const user = userEvent.setup();
     renderWithProviders(<EmergencyContacts personId="p-1" contacts={[SPOUSE]} editable />);
 
@@ -129,6 +132,15 @@ describe('EmergencyContacts', () => {
       lastName: 'Deniz',
       mobilePhone: '533 999 88 77',
     });
+    await waitFor(() => expect(cache.covers(queryKeys.personnel.persons)).toBe(true));
+    // #506: liste bu alanla suzulur; kart kadar liste de yenilenir.
+    for (const key of [
+      queryKeys.personnel.card('p-1'),
+      queryKeys.personnel.me,
+      queryKeys.personnel.list('status=active'),
+    ]) {
+      expect(cache.covers(key)).toBe(true);
+    }
   });
 
   it('pasife alinmis yakinlik duzenlenen kayitta secili gorunur', async () => {

@@ -7,7 +7,7 @@ import { alpha } from '@mui/material/styles';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { EmploymentCard, PersonCard } from '../api/personsApi';
-import { queryKeys } from '@/shared/api/queryKeys';
+import { invalidatePersonRecord } from '@/shared/api/personnelCache';
 import { displayDate, joinParts } from '../display';
 import { permissions } from '@/shared/auth/permissions';
 import { usePermission } from '@/shared/auth/usePermission';
@@ -395,11 +395,8 @@ function Employments({
           onSaved={async () => {
             setOrdering(false);
             setIndex(0);
-            // Esas sicil kartta, Profilim'de ve listede degisir (#357 dersi: iki kart anahtari da).
-            await Promise.all([
-              queryClient.invalidateQueries({ queryKey: queryKeys.personnel.cards }),
-              queryClient.invalidateQueries({ queryKey: queryKeys.personnel.persons }),
-            ]);
+            // Esas sicil kartta, Profilim'de ve listede degisir (#357, #506).
+            await invalidatePersonRecord(queryClient);
           }}
         />
       ) : null}

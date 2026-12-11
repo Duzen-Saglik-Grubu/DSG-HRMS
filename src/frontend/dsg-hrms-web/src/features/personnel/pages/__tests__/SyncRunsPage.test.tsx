@@ -1,8 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/shared/api/problemDetails';
 import { permissions } from '@/shared/auth/permissions';
+import { queryKeys } from '@/shared/api/queryKeys';
+import { watchInvalidations } from '@/test/queryCache';
 import { renderWithProviders } from '@/test/render';
 import { setSession } from '@/test/session';
 import { syncApi, type SyncRun, type SyncRunList } from '../../api/syncApi';
@@ -110,6 +112,37 @@ describe('SyncRunsPage', () => {
     // Liste yeniden istenir.
     expect(load.mock.calls.length).toBeGreaterThan(1);
   });
+
+  it('calisma bitince kart, liste ve veri kalitesi de yenilenir (#506)', async () => {
+    // Calisma LOGO'dan butun personel verisini yeniler; yalnizca tazelik ve kalite yenilenince
+    // liste ve kart 60 sn eski kaliyordu.
+    await setSession({ status: 'authenticated', permissions: [permissions.syncView] });
+    vi.spyOn(syncApi, 'list')
+      .mockResolvedValueOnce(
+        list([{ ...SUCCEEDED, id: 'r-3', status: 'running', finishedAt: null }], { running: true }),
+      )
+      .mockResolvedValue(list([SUCCEEDED]));
+    const cache = watchInvalidations();
+    renderWithProviders(<SyncRunsPage />);
+
+    expect(await screen.findByText(/Senkronizasyon çalışıyor\./)).toBeInTheDocument();
+    // Sayfa calisma surerken 5 sn'de bir sorar; ikinci yanit calismanin bittigini soyler.
+    await waitFor(
+      () => expect(cache.covers(queryKeys.personnel.list('status=active'))).toBe(true),
+      {
+        timeout: 8_000,
+      },
+    );
+    for (const key of [
+      queryKeys.personnel.card('p-1'),
+      queryKeys.personnel.me,
+      queryKeys.personnel.syncFreshness,
+      queryKeys.personnel.quality('missing', 1, 25),
+      queryKeys.personnel.filterOptions,
+    ]) {
+      expect(cache.covers(key)).toBe(true);
+    }
+  }, 12_000);
 
   it('calisma surerken dugme pasiftir ve calistigi yazar', async () => {
     await setSession({

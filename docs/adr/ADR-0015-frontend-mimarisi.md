@@ -57,9 +57,13 @@ olarak "sunucudan oku, göster, güncelle" örüntüsündedir; sunucu durumu Tan
 tarafından yönetildiğinde geriye kalan istemci durumu çok azdır (KISS, YAGNI).
 
 TanStack Query kuralları:
-- Sorgu anahtarları (query keys) merkezî bir yerde tanımlanır; dize (string) elle
-  yazılmaz.
-- Değişiklik (mutation) sonrası ilgili sorgular **geçersiz kılınır** (invalidate).
+- Sorgu anahtarları (query keys) merkezî bir yerde tanımlanır (`@/shared/api/queryKeys`); dize
+  (string) ya da dizi elle yazılmaz (lint kuralı, #506).
+- Değişiklik (mutation) sonrası ilgili sorgular **geçersiz kılınır** (invalidate). Kişi kaydını
+  değiştiren işlem kartı, Profilim'i ve listeyi `invalidatePersonRecord`
+  (`@/shared/api/personnelCache`) ile birlikte yeniler; kart ya da liste anahtarı tek başına
+  yenilenmez (lint kuralı). Ekran yenilenecek anahtarları kendisi sayınca okuyan ekranlardan biri
+  unutuldu ve 60 sn bayat kaldı; aynı sınıf üç kez çıktı (#357, #419, #506).
 - Varsayılan `staleTime` makul bir değere ayarlanır; her odaklanmada yeniden çekme
   kapatılır.
 
@@ -215,3 +219,4 @@ tüm modülleri etkiler. Bileşen ve tema kararları düşük maliyetle değişt
 | 2026-09-06 | 0.1 | İlk oluşturma | Bilgi İşlem |
 | 2026-11-08 | 0.2 | §8: uygulama notu, dokunmatik ekranda 44 piksel kuralı ve telefonda sığmayan görünüm (#377) | Bilgi İşlem |
 | 2026-11-22 | 0.3 | §2: adres çubuğu durumu `useUrlSearchParams` ile; `useSearchParams` lint kuralıyla yasak (#469) | Bilgi İşlem |
+| 2026-12-11 | 0.4 | §2: kişi kaydı yenilemesi `invalidatePersonRecord` ile; elle yazılan sorgu anahtarı ve tek başına kart/liste yenilemesi lint kuralıyla yasak (#506) | Bilgi İşlem |

@@ -21,6 +21,7 @@ import WorkOutlineRounded from '@mui/icons-material/WorkOutlineRounded';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/shared/api/problemDetails';
+import { invalidatePersonRecord } from '@/shared/api/personnelCache';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { dutiesApi, type Duty } from '../api/dutiesApi';
@@ -48,8 +49,8 @@ export function DutyField({ personId, registryCode, duty }: DutyFieldProps) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const refresh = () =>
-    // Kart iki anahtarla okunur: kisi karti (kimlikle) ve Profilim ('me'). Ikisi de yenilenir (#357).
-    queryClient.invalidateQueries({ queryKey: queryKeys.personnel.cards });
+    // Kart (kisi karti ve Profilim) ve liste birlikte yenilenir; liste bu alanla suzulur (#357, #506).
+    invalidatePersonRecord(queryClient);
 
   return (
     <Box component="span" sx={{ display: 'block' }}>
