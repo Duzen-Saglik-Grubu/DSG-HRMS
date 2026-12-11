@@ -240,3 +240,4 @@ ORDER BY PERREF, LREF;
 | 2026-11-12 | 0.3 | §6: sentetik yığının kalan anonim birimi; düzeltme ve silme (T1 denetimi A-05, #385) | Bilgi İşlem |
 | 2026-11-15 | 0.4 | §6: ölçüm betikleri depoya alındı (`tools/load-test/`, #397) | Bilgi İşlem |
 | 2026-11-18 | 0.5 | §3.4: KPÖ-PERS-1, 2, 5 kabul adayı `v0.3.0-rc.1` ile yinelendi (p95 0,133 / 0,049 / 0,194 sn; #399) | Bilgi İşlem |
+| 2026-12-11 | 1.0 | Kabul kanıtı (T1 kabul planı PKG-07, PKG-08) olarak 1.0'a bağlandı; içerik değişmedi (T1 modül sonu denetimi Ek C C-08, #486) | Bilgi İşlem |
