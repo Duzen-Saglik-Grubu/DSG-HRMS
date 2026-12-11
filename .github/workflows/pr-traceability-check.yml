@@ -67,9 +67,10 @@ jobs:
       # sonu denetiminde 13 belgenin basligi ve SYG sayimlari bayatti; kural yaziliydi
       # ama denetlenmiyordu. Betik once kendini sinar.
       # Kural 15 (#488) her vX.Y.0 etiketinin commit'ini entegrasyon raporunda arar; sig
-      # checkout etiket getirmez. Yalnizca surum etiketleri, derinlik 1 ile cekilir.
-      - name: Surum etiketlerini cek
-        run: git fetch --no-tags --depth=1 origin '+refs/tags/v*:refs/tags/v*'
+      # checkout etiket getirmez. Kural 17 (#486) kabul adayindan rapor tarihine kadar main'e
+      # gelen commit'leri okur; bu yuzden surum etiketleriyle birlikte tam gecmis cekilir.
+      - name: Surum etiketlerini ve gecmisi cek
+        run: git fetch --no-tags --unshallow origin '+refs/tags/v*:refs/tags/v*'
 
       - name: Belge tutarliligini denetle
         run: node .github/scripts/doc-consistency-check.mjs

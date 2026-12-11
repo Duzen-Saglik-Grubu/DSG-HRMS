@@ -86,6 +86,26 @@ değişiklik talebi doğuran senaryolar (PKS-01, 03, 05, 07) aynı gün yeniden 
 | Çalışan izin listesinin ortam dosyasından ayrışması | Oturumdan önce bulundu ve giderildi; kalıcı önlem #477 |
 | R-25: UAT'de gerçek personel verisi | Üst Yönetim tarafından kabul edildi (`KR-103`) |
 
+### 4.1 Adaydan sonra `main`'e gelen düzeltmeler (`v0.3.0`'da yok)
+
+Kabul adayı `v0.3.0-rc.1` 18.11.2026'da etiketlendi. Oturuma kadar `main`'e uygulama kaynağını
+(`src/`) değiştiren üç düzeltme geldi. Üçü de kabul edilen `v0.3.0`'da ve UAT'de **yoktur**.
+Bu bölüm ilk sürümde eksikti (T1 modül sonu denetimi Ek C C-02, Ek B B-14; #486).
+
+| Değişiklik | Etkisi `v0.3.0`'da | Sınıf |
+|---|---|---|
+| #470 (#469): personel listesinde görünüm seçimi kaybolmaz | Arama kutusuna yazdıktan hemen sonra tablo görünümüne geçilirse liste kart görünümüne dönebilir. Veri kaybı yok; görünüm yeniden seçilir | Ürün hatası (bilinen sorun) |
+| #474 (#473): `react-router` ve `cross-spawn` güvenlik yükseltmesi | `react-router` duyurusu ön yüz yönlendirmesini ilgilendirir; `cross-spawn` yalnızca derleme aracıdır. UAT yalnızca kurum ağından ve izin listesiyle erişilir | Güvenlik yükseltmesi |
+| #457 (#455): imaj derlemesinde paket arşivine yeniden deneme | Yalnızca derleme; çalışan uygulamada davranış farkı yok | Derleme |
+
+**Karar (`KR-158`, Doğuş Uçanok, 11.12.2026):** Yeni kabul adayı gerekmez (TEC.13 YAKLAŞIM
+§2.1 adım 5). `v0.3.0` kabulü geçerlidir. Üç değişiklik bir sonraki sürümle UAT'ye kurulur;
+üretime henüz kurulum yapılmadı.
+
+**İK'ya bilgi:** 11.12.2026, e-posta (Doğuş Uçanok). Üç değişiklik, `v0.3.0`'da olmadıkları ve
+yeni kabul oturumu gerekmediği bildirildi; T-10 başlığı notu (kabul formu kaydı §4.1) iletildi,
+ıslak imza sırasında ayrıca gösterilecek.
+
 ---
 
 ## 5. İzlenebilirlik
@@ -124,3 +144,4 @@ T1 kapsama ölçümü (matris §6): kaynaktan kabule **45 / 45 kalem eksiksiz �
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-12-08 | 1.0 | İlk sürüm (#481) | Bilgi İşlem |
+| 2026-12-11 | 1.1 | §4.1: adaydan sonra `main`'e gelen düzeltmeler (#470, #474, #457) ve yeni aday kararı (`KR-158`) ve İK bilgisi (11.12.2026, e-posta; T1 modül sonu denetimi C-02, B-14, #486) | Bilgi İşlem |

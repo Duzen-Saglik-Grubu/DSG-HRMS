@@ -172,4 +172,5 @@ değerlendirilmelidir:
 | 2026-12-11 | 0.41 | ADR-0011 son değişikliği: §6 A38 hata kaydında sınıf taraması (#491) | Bilgi İşlem |
 | 2026-12-11 | 0.42 | ADR-0015 son değişikliği: §2 kişi kaydı yenilemesi ve sorgu anahtarı lint kuralları (#506) | Bilgi İşlem |
 | 2026-12-11 | 0.43 | ADR-0024 eklendi (`KR-147`, `KR-148`, `KR-157`); ADR-0021 durumu; ADR-0011 son değişikliği: §6 A21 (16); ADR-0012 hücresi geçmişin son satırına (0.7) eşitlendi; kural 2'ye karar ve geçmiş tutarlılığı denetimi; geçmişte iki "0.19" satırı sıraya kondu, sonraki 0.19.1 oldu (#495) | Bilgi İşlem |
+| 2026-12-11 | 0.44 | ADR-0011 son değişikliği: §6 A21 (17) kabul kanıtı (#486) | Bilgi İşlem |
 | 2026-12-11 | 0.45 | ADR-0011 son değişikliği: §6 A39, A40, B8 (#489) | Bilgi İşlem |
