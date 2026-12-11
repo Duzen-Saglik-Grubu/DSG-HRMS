@@ -4,8 +4,8 @@
 **Süreç:** TEC.3 — Sistem/Yazılım Gereksinimlerinin Tanımlanması
 **Modül:** T1 Personel Yönetimi
 **Kaynak:** `TEC.2/paydas-gereksinimleri/PG-PERS.md` (19.10.2026'da İK onaylı, 45 gereksinim; değişiklik talepleri #270, #284, #333, #355, #424, #425, #432)
-**Tasarım:** ADR-0019…ADR-0022 (`KR-121`…`KR-126`); T1 tasarım gözden geçirmesi (`TEC.5-tasarim-tanimlama/raporlar/2026-10-22-t1-tasarim-gozden-gecirme.md`)
-**Son güncelleme:** 2026-12-09
+**Tasarım:** ADR-0019…ADR-0022 (`KR-121`…`KR-126`), ADR-0023 (`KR-131`), ADR-0024 (`KR-147`, `KR-148`); T3'ten ADR-0003, ADR-0005, ADR-0007, ADR-0009, ADR-0010, ADR-0014, ADR-0015; T1 tasarım gözden geçirmesi (`TEC.5-tasarim-tanimlama/raporlar/2026-10-22-t1-tasarim-gozden-gecirme.md`)
+**Son güncelleme:** 2026-12-11
 **Sahibi:** Bilgi İşlem
 **Onay durumu:** Bilgi İşlem (RACI TEC.3 A); baseline `v0.3.0` (08.12.2026, `KR-153`); değişiklikler PR onayıyla (`KR-096`). Baseline'dan sonraki değişiklik yeni sürümün baseline'ına girer (`KR-097`, `KR-111`).
 
@@ -145,10 +145,10 @@ CI denetler (`doc-consistency-check.mjs` §4). ADR sütunu izlenebilirlik matris
 | SYG-PERS-015 | `L` `M` | `App/Personnel/Sync/PersonnelSynchronizer.cs`, `Dom/Personnel/Person.cs`; `T/Dsg.Hrms.Api.IntegrationTests/Personnel/PersonListApiTests.cs` | 0005 |
 | SYG-PERS-016 | `U` | `App/Personnel/Quality/DataQualityService.cs`, `App/Personnel/Quality/IDataQualityQuery.cs` | 0003 |
 | SYG-PERS-017 | `E` `U` `M` | `App/Personnel/Cards/PersonCardService.cs`, `Dom/Personnel/Employment.cs`, `FP/components/PersonProfile.tsx` | 0005; 0019 |
-| SYG-PERS-018 | `U` `M` `L` | `App/Personnel/History/EmploymentHistoryService.cs`, `App/Personnel/Sync/ILogoPersonnelSource.cs`, `App/Personnel/Sync/PersonnelDetailsSynchronizer.cs`, `App/Personnel/Sync/PersonnelSyncService.cs` | 0021 |
+| SYG-PERS-018 | `U` `M` `L` | `App/Personnel/History/EmploymentHistoryService.cs`, `App/Personnel/Sync/ILogoPersonnelSource.cs`, `App/Personnel/Sync/PersonnelDetailsSynchronizer.cs`, `App/Personnel/Sync/PersonnelSyncService.cs` | 0021; 0024 |
 | SYG-PERS-019 | `P` `U` `M` | `App/Personnel/Duties/DutyService.cs`, `Dom/Personnel/EmploymentAssignment.cs`, `Dom/Personnel/EmploymentDuty.cs`, `Inf/Data/Configurations/EmploymentDutyConfiguration.cs` | 0021; 0022 |
-| SYG-PERS-020 | `E` `P` `U` `S` | `App/Personnel/Access/IPersonnelQuery.cs`, `App/Personnel/History/EmploymentHistoryService.cs`, `App/Personnel/History/AssignmentPeriods.cs`, `Api/Personnel/EmploymentHistoryController.cs`, `FP/api/historyApi.ts` | 0021 |
-| SYG-PERS-021 | `M` `L` | `App/Personnel/Sync/PersonnelDetailsSynchronizer.cs`, `Dom/Personnel/EmploymentDuty.cs` | 0021; 0022 |
+| SYG-PERS-020 | `E` `P` `U` `S` | `App/Personnel/Access/IPersonnelQuery.cs`, `App/Personnel/History/EmploymentHistoryService.cs`, `App/Personnel/History/AssignmentPeriods.cs`, `Api/Personnel/EmploymentHistoryController.cs`, `FP/api/historyApi.ts` | 0021; 0024 |
+| SYG-PERS-021 | `M` `L` | `App/Personnel/Sync/PersonnelDetailsSynchronizer.cs`, `Dom/Personnel/EmploymentDuty.cs` | 0021; 0022; 0024 |
 | SYG-PERS-022 | `E` `P` `U` `S` | `App/Personnel/Access/IPersonnelQuery.cs`, `App/Personnel/Listing/PersonListService.cs`, `Inf/Personnel/PersonnelQuery.cs`, `Api/Personnel/PersonsController.cs` | 0005; 0015; 0021; 0022 |
 | SYG-PERS-023 | `E` `P` | `Api/Personnel/PersonsController.cs`, `FP/components/PersonCard.tsx`, `FP/listState.ts`, `FP/pages/PersonListPage.tsx` | 0015; 0021 |
 | SYG-PERS-024 | `E` `P` `U` `S` | `App/Personnel/Listing/PersonListFilters.cs`, `App/Personnel/Listing/PersonListService.cs`, `Inf/Data/HrmsDbFunctions.cs`, `Inf/Personnel/PersonFilterOptionsQuery.cs` | 0019; 0021 |
@@ -624,3 +624,4 @@ madde `İptal` notuyla kalır.
 | 2026-11-16 | 0.34 | **Değişiklik talebi #425** (İK onayı 16.11.2026, kapsam değişikliği dâhil): SYG-PERS-011 altıncı tablo `LH_001_ASSIGN`; SYG-PERS-018 HRMS öncesi dönemler LOGO görevlendirme geçmişinden; SYG-PERS-020 tarihçe işe giriş tarihinden, yalnızca değişiklik, "LOGO'da kayıt yok"; AN-03 (`KR-147`); §2.5 tahsis | Bilgi İşlem |
 | 2026-11-17 | 0.35 | **Değişiklik talebi #432** (İK onayı 17.11.2026): SYG-PERS-018 dönemler tamamen LOGO görevlendirme geçmişinin yansıması, her senkronizasyonda eşitleme; SYG-PERS-021 son dönem çıkışın ertesi günü; AN-03 ve AN-19 notu (`KR-148`) | Bilgi İşlem |
 | 2026-12-09 | 0.36 | Baseline `v0.3.0` (T1 kabul edildi, `KR-153`); kaynak satırına #432; ilk satıra yanlışlıkla eklenen metin kaldırıldı ve SYG-PERS-080 öğe tablosundaki `E`, `P`, `U`, `M` satırlarına yazıldı (#427'deki düzenleme hatası). T1 modül sonu denetimi Ek B B-07, B-08 (#485) | Bilgi İşlem |
+| 2026-12-11 | 0.37 | Başlıktaki "Tasarım" satırı §2.5'in andığı bütün ADR'leri kapsıyor (ADR-0023, ADR-0024 ve T3 ADR'leri); §2.5'te SYG-PERS-018, 020 ve 021 ADR-0024'e bağlandı (`KR-157`; T1 modül sonu denetimi B-08, #495) | Bilgi İşlem |

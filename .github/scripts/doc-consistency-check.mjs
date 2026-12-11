@@ -1,6 +1,6 @@
 // Belge tutarliligi denetimi (MAN.6 / TEC.3; #214, denetim A-06 ve TEC.3-7)
 //
-// On bes kural denetlenir; 3-15 sonradan eklendi, ayrintisi kendi bolumunde:
+// On alti kural denetlenir; 3-16 sonradan eklendi, ayrintisi kendi bolumunde:
 //   1. "Son guncelleme" basligi, degisiklik gecmisinin en yeni satirindan eski olamaz
 //      (harita bolum 4.4, MAN.6 YAKLASIM bolum 2.1). docs/ altindaki her .md dosyasinda, hem
 //      basinda "**Son guncelleme:** YYYY-AA-GG" hem sonunda "Degisiklik Gecmisi"
@@ -29,6 +29,8 @@
 //      yeni rapor eklenirken oncekinin iletimi bos kalamaz (#487).
 //  15. Her vX.Y.0 etiketini ve commit'ini bir entegrasyon raporu anar; SYG'deki sema denetiminin
 //      LOGO tablolari TEC.8 YAKLASIM §2'de (#488).
+//  16. Karar ve gecmis tutarliligi: "Degistirildi → KR-x" bagi, degisiklik talebiyle gelen kararin
+//      KR-099 siniflandirmasi, gecmis tablolarinda surum ve tarih sirasi, SYG basligi (#495).
 //
 // Neden otomatik? 13.10.2026 modul sonu denetiminde 13 belgenin basligi gecmisin
 // gerisindeydi ve SYG bolum 1 sayimlari iki degisiklik talebi sonrasinda bayatti. Yazili
@@ -653,6 +655,157 @@ function releaseTags() {
   }));
 }
 
+// ------------------------------------------------------------------ 16. karar ve gecmis tutarliligi (#495)
+//
+// T1 modul sonu denetimi (09.12.2026, Ek B) dort bulgu: KR-147 ve KR-148 ADR-0021 §2'yi tersine
+// cevirdi ama KR-099'a gore siniflandirilmadi (B-10; kural 3c yalnizca "bu kararla revize edildi"
+// ifadesini ariyordu, TEC.5-10'un tekrari); KR-146 ile KR-147'nin durumu #433'ten beri yer
+// degistirmisti (B-11); ADR dizininde iki "0.19", matriste 2.70'ten once 2.71 (B-12); SYG
+// basligindaki "Tasarim" satiri ADR-0023 ve sonrasini anmiyordu (B-08). Dort kural:
+//   a. "Degistirildi → KR-x" diyen kararin kimligi KR-x'in satirinda gecer.
+//   b. ADR gecmisinde "degisiklik talebi" gecen ya da degistirilmis bir karari (a'daki iki uctan
+//      biri) anan satirdaki her KR-1xx siniflandirilmistir: ayni ADR'nin gecmisinde KR'yi ve
+//      "KR-099"u birlikte anan bir satir var ya da baska bir ADR'nin "Degistirdigi:" satiri bu
+//      ADR'yi, "Karar defteri karsiligi" satiri KR'yi anar.
+//   c. Degisiklik gecmisi tablosunda surum artar, tarih azalmaz. Ayni surum yalnizca onay
+//      satirinda tekrar edebilir ("onay" gecer; icerik degismez, MAN.1 plan belgeleri boyle).
+//   d. SYG basligi: "Kaynak" satirindaki degisiklik talepleri PG §2'deki listeyle ayni;
+//      "Tasarim" satiri var ve §2.5'in ADR sutununda anilan her ADR'yi kapsar (araliklar acilir).
+const REGISTER_ROW = /^\| (KR-\d{3}) \|/;
+const CHANGED_TO = /Değiştirildi\**\s*→\s*`?(KR-\d{3})/g;
+
+function registerRows(register) {
+  return new Map(register.split('\n').filter((l) => REGISTER_ROW.test(l)).map((l) => [REGISTER_ROW.exec(l)[1], l]));
+}
+
+const statusCell = (line) => line.split('|').at(-2) ?? '';
+
+export function supersessionProblems(register) {
+  const rows = registerRows(register);
+  const errors = [];
+  for (const [id, line] of rows) {
+    for (const m of statusCell(line).matchAll(CHANGED_TO)) {
+      const target = rows.get(m[1]);
+      if (!target) errors.push(`${id}: "Değiştirildi → ${m[1]}" diyor ama ${m[1]} karar defterinde yok`);
+      else if (!target.includes(id)) errors.push(`${id}: "Değiştirildi → ${m[1]}" diyor ama ${m[1]}'in metni ${id}'yi anmıyor; durum yanlış kayda yazılmış olabilir (#495, B-11)`);
+    }
+  }
+  return errors;
+}
+
+// adrs: [{ id, text }]. Degisiklik talebiyle gelen ya da degistirilmis karari anan gecmis satirlari.
+export function classificationProblems(adrs, register) {
+  const rows = registerRows(register);
+  const changed = new Set();
+  for (const [id, line] of rows) {
+    for (const m of statusCell(line).matchAll(CHANGED_TO)) { changed.add(id); changed.add(m[1]); }
+  }
+  const errors = [];
+  for (const adr of adrs) {
+    const history = adr.text.split('\n').filter((l) => ADR_HISTORY.test(l));
+    for (const line of history) {
+      const krs = [...new Set(line.match(/KR-\d{3}/g) || [])].filter((kr) => KR_SINCE_099(kr) && rows.has(kr));
+      const triggered = /[Dd]eğişiklik talebi/.test(line) || krs.some((kr) => changed.has(kr));
+      if (!triggered) continue;
+      for (const kr of krs) {
+        const inPlace = history.some((l) => l.includes(kr) && l.includes('KR-099'));
+        const asNewAdr = adrs.some((a) => a.id !== adr.id
+          && headerLine(a.text, 'Değiştirdiği').includes(adr.id)
+          && headerLine(a.text, 'Karar defteri karşılığı').includes(kr));
+        if (!inPlace && !asNewAdr) {
+          errors.push(`${adr.id} ${ADR_HISTORY.exec(line)[2]}: ${kr} değişiklik talebiyle ya da değiştirilmiş bir kararla geldi ama KR-099 sınıflandırması yok — ${adr.id} geçmişinde "${kr}" ve "KR-099" geçen gerekçeli satır ya da yeni ADR ("Değiştirdiği: ${adr.id}") (#495, B-10)`);
+        }
+      }
+    }
+  }
+  return [...new Set(errors)];
+}
+
+function compareVersions(a, b) {
+  const x = a.split('.').map(Number);
+  const y = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0);
+    if (d) return d;
+  }
+  return 0;
+}
+
+/** "Degisiklik Gecmisi" bolumundeki satirlar: { date, version, text } (historyDates ile ayni kapsam). */
+export function historyRows(text) {
+  const lines = text.split('\n');
+  let start = -1;
+  let level = 0;
+  lines.forEach((line, i) => {
+    const m = /^(#{1,6})\s+.*(değişiklik|revizyon)\s+geçmişi/i.exec(line);
+    if (m) { start = i; level = m[1].length; }
+  });
+  if (start < 0) return [];
+  const rows = [];
+  for (let i = start + 1; i < lines.length; i++) {
+    const h = /^(#{1,6})\s/.exec(lines[i]);
+    if (h && h[1].length <= level) break;
+    const m = /^\|\s*(\d{4}-\d{2}-\d{2})\s*\|\s*\**v?(\d+(?:\.\d+)*)/.exec(lines[i]);
+    if (m) rows.push({ date: m[1], version: m[2], text: lines[i] });
+  }
+  return rows;
+}
+
+export function historyOrderProblems(path, text) {
+  const rows = historyRows(text);
+  const errors = [];
+  for (let i = 1; i < rows.length; i++) {
+    const prev = rows[i - 1];
+    const row = rows[i];
+    const order = compareVersions(row.version, prev.version);
+    if (order < 0 || (order === 0 && !/onay/i.test(row.text))) {
+      errors.push(`${path}: geçmişte ${prev.version} satırından sonra ${row.version} geliyor; sürüm tekil ve artan olmalı (#495, B-12)`);
+    }
+    if (row.date < prev.date) {
+      errors.push(`${path}: geçmişte ${row.version} satırının tarihi (${row.date}) önceki satırınkinden (${prev.date}) eski (#495, B-12)`);
+    }
+  }
+  return errors;
+}
+
+// "ADR-0019…ADR-0022" -> 0019, 0020, 0021, 0022; tekil "ADR-0024" -> 0024
+function adrIdsInLine(line) {
+  const out = new Set();
+  for (const m of line.matchAll(/ADR-(\d{4})(?:\s*[…–-]\s*ADR-(\d{4}))?/g)) {
+    const last = Number(m[2] ?? m[1]);
+    for (let i = Number(m[1]); i <= last; i++) out.add(String(i).padStart(4, '0'));
+  }
+  return out;
+}
+
+function changeRequestsInSummary(stakeholderDoc) {
+  const row = stakeholderDoc.split('\n').find((l) => l.startsWith('| Onaydan sonraki değişiklik talebi |'));
+  const head = (row?.split('|')[2] ?? '').match(/^\s*\d+\s*\(([^)]*)\)/);
+  return new Set([...(head?.[1] ?? '').matchAll(/#(\d+)/g)].map((m) => m[1]));
+}
+
+export function sygHeaderProblems(module, systemDoc, stakeholderDoc) {
+  const errors = [];
+  const name = `SYG-${module}`;
+  const inSource = new Set([...headerLine(systemDoc, 'Kaynak').matchAll(/#(\d+)/g)].map((m) => m[1]));
+  const inSummary = changeRequestsInSummary(stakeholderDoc);
+  const missing = [...inSummary].filter((n) => !inSource.has(n));
+  const extra = [...inSource].filter((n) => !inSummary.has(n));
+  if (missing.length) errors.push(`${name}: başlıktaki "Kaynak" satırında PG §2'deki talep yok: ${missing.map((n) => '#' + n).join(', ')} (#495, B-08)`);
+  if (extra.length) errors.push(`${name}: başlıktaki "Kaynak" satırındaki talep PG §2'de yok: ${extra.map((n) => '#' + n).join(', ')} (#495, B-08)`);
+  const design = headerLine(systemDoc, 'Tasarım');
+  if (!design) return [...errors, `${name}: başlıkta "Tasarım" satırı yok (#495, B-08)`];
+  const covered = adrIdsInLine(design);
+  const used = new Set();
+  for (const line of subsection(systemDoc, '### 2.5', '\n## ').split('\n').filter((l) => l.startsWith(`| ${name}-`))) {
+    for (const m of statusCell(line).matchAll(/\b(\d{4})\b/g)) used.add(m[1]);
+  }
+  if (!used.size) return [...errors, `${name}: §2.5'in ADR sütunu okunamadı — tablo biçimi değişmiş olabilir`];
+  const uncovered = [...used].filter((id) => !covered.has(id)).sort();
+  if (uncovered.length) errors.push(`${name}: §2.5'te anılan ${uncovered.map((id) => 'ADR-' + id).join(', ')} başlıktaki "Tasarım" satırında yok (#495, B-08)`);
+  return errors;
+}
+
 // ------------------------------------------------------------------ calistir
 
 function markdownFiles() {
@@ -1101,6 +1254,60 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ Entegrasyon raporu: ${tags.filter(({ tag: t }) => !TAG_EXEMPT.has(t)).length} sürüm etiketi (v0.1.0 hariç) raporlarda; ${sygDocs.length} SYG'nin şema denetimi tabloları TEC.8'de`);
+    }
+  }
+}
+
+// --- 16. karar ve gecmis tutarliligi (#495)
+{
+  const register = read(join(ROOT, 'docs/karar-kayit-defteri.md'));
+  const adrDir = join(ROOT, 'docs/adr');
+  const adrs = readdirSync(adrDir).filter((f) => /^ADR-\d{4}-.*\.md$/.test(f))
+    .map((file) => ({ id: file.slice(0, 8), text: read(join(adrDir, file)) }));
+  const stakeholder = (module) => {
+    const p = join(ROOT, STAKEHOLDER_DIR, `PG-${module}.md`);
+    return existsSync(p) ? read(p) : '';
+  };
+
+  // Once denetimin kendisi: dort kuralin her biri bozulmus bir ornegi yakalamali, dogrusunu
+  // gecirmeli. Bozma gercek belgelere uygulanir; ornek ADR'de zaten bulgu varsa ileti karsilastirilir.
+  const kr = (id, text, status) => `| ${id} | 2099-01-01 | sınama | ${text} | - | - | ${status} |`;
+  const swapped = supersessionProblems(`${kr('KR-998', 'a', 'Değiştirildi → `KR-999`')}\n${kr('KR-999', 'b', 'Yürürlükte')}`);
+  const linked = supersessionProblems(`${kr('KR-998', 'a', 'Değiştirildi → `KR-999`')}\n${kr('KR-999', '`KR-998`\'i değiştirir', 'Yürürlükte')}`);
+  const probeAdr = adrs[0];
+  const withRow = (row) => adrs.map((a) => (a === probeAdr ? { ...a, text: `${a.text}\n${row}` } : a));
+  const fakeRegister = `${register}\n${kr('KR-998', 'sınama', 'Yürürlükte')}`;
+  const baseline = new Set(classificationProblems(adrs, register));
+  const unclassified = classificationProblems(withRow('| 2099-01-01 | 99.0 | §1 (`KR-998`, değişiklik talebi #1) | - |'), fakeRegister)
+    .filter((e) => !baseline.has(e));
+  const classified = classificationProblems(withRow('| 2099-01-01 | 99.0 | §1 (`KR-998`, değişiklik talebi #1); `KR-099` (1) | - |'), fakeRegister)
+    .filter((e) => !baseline.has(e));
+  const table = (rows) => `# B\n\n## Değişiklik Geçmişi\n\n| Tarih | Sürüm | Değişiklik | Yapan |\n|---|---|---|---|\n${rows}\n`;
+  const unordered = historyOrderProblems('b.md', table('| 2026-01-02 | 0.2 | x | - |\n| 2026-01-01 | 0.1 | y | - |'));
+  const duplicate = historyOrderProblems('b.md', table('| 2026-01-01 | 0.1 | x | - |\n| 2026-01-02 | 0.1 | y | - |'));
+  const approval = historyOrderProblems('b.md', table('| 2026-01-01 | 0.1 | x | - |\n| 2026-01-02 | 0.1 | Üst Yönetim onayı işlendi | - |'));
+  const sygPath = join(ROOT, SYSTEM_DIR, 'SYG-PERS.md');
+  const syg = existsSync(sygPath) ? read(sygPath) : '';
+  const designGap = sygHeaderProblems('PERS', syg.replace(/^(\*\*Tasarım:\*\*.*?)ADR-0024/m, '$1ADR-9999'), stakeholder('PERS'));
+  const sourceGap = sygHeaderProblems('PERS', syg.replace(/^(\*\*Kaynak:\*\*.*?), #432/m, '$1'), stakeholder('PERS'));
+  const selfTest = swapped.length === 1 && linked.length === 0 && unclassified.length === 1 && classified.length === 0
+    && unordered.length === 2 && duplicate.length === 1 && approval.length === 0
+    && designGap.some((e) => e.includes('ADR-0024')) && sourceGap.some((e) => e.includes('#432'));
+  if (!selfTest) {
+    fail('Karar ve geçmiş denetimi kendi sınamasını geçemedi (#495)');
+  } else {
+    const dated = docs.filter((d) => historyRows(d.text).length);
+    const errors = [
+      ...supersessionProblems(register),
+      ...classificationProblems(adrs, register),
+      ...dated.flatMap((d) => historyOrderProblems(d.path, d.text)),
+      ...modules.flatMap((m) => sygHeaderProblems(m, read(join(ROOT, SYSTEM_DIR, `SYG-${m}.md`)), stakeholder(m))),
+    ];
+    if (errors.length) {
+      fail(`Karar ve geçmiş: ${errors.length} sorun (#495)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ Karar ve geçmiş: "Değiştirildi" bağları ve KR-099 sınıflandırması tutarlı; ${dated.length} belgenin geçmişi sıralı; ${modules.length} SYG başlığı PG §2 ve §2.5 ile aynı`);
     }
   }
 }

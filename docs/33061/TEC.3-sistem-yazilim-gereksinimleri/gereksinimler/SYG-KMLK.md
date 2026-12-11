@@ -3,8 +3,9 @@
 **Belge kimliği:** TEC.3-SYG-KMLK
 **Süreç:** TEC.3 — Sistem/Yazılım Gereksinimlerinin Tanımlanması
 **Modül:** T3 Kimlik Yönetimi
-**Kaynak:** `TEC.2/paydas-gereksinimleri/PG-KMLK.md` (23.09.2026'da İK onaylı, 56 gereksinim)
-**Son güncelleme:** 2026-11-15
+**Kaynak:** `TEC.2/paydas-gereksinimleri/PG-KMLK.md` (23.09.2026'da İK onaylı, 56 gereksinim; değişiklik talepleri #77, #185, #190)
+**Tasarım:** ADR-0003…ADR-0010, ADR-0012, ADR-0015, ADR-0017; T3 tasarım gözden geçirmesi (`TEC.5-tasarim-tanimlama/raporlar/2026-10-20-tasarim-gozden-gecirme.md`)
+**Son güncelleme:** 2026-12-11
 **Sahibi:** Bilgi İşlem
 **Onay durumu:** Bilgi İşlem (RACI TEC.3 A); baseline `v0.2.0` (13.10.2026, `KR-105`); değişiklikler PR onayıyla (`KR-096`). İlk sürüm (PR #65) onay yorumu kuralından önce birleşti; onayı geriye dönük onay kaydındadır (MAN.8 `kayitlar/2026-10-04-pr-onay-kaydi.md`).
 
@@ -596,3 +597,4 @@ madde `İptal` notuyla kalır.
 | 2026-10-15 | 1.9 | Başlığa onay durumu satırı: onaylayan Bilgi İşlem, baseline `v0.2.0`, değişiklik PR onayıyla (TEC.3 YAKLAŞIM §4, `KR-111`, #217) | Bilgi İşlem |
 | 2026-10-20 | 1.10 | §2.2 öğe tablosu genişletildi (dört öğe, katmanlı konumlar, SYG aralıkları); §2.5 SYG → öğe tahsisi (81 madde); §3.1 gerçekleştirme notu: kilit e-posta sayacıdır (tasarım gözden geçirmesi, #234) | Bilgi İşlem |
 | 2026-11-15 | 1.11 | SYG-KMLK-012: şema denetimi "günde bir kez" değil, her senkronizasyon çalışmasından önce (periyot `PRM-ENT-07`); kod T3'ten beri böyle çalışıyor, davranış değişmedi (değişiklik talebi #415, T1 doğrulama raporu §6 madde 3); §1 parametreye bağlı sayısı +1 | Bilgi İşlem |
+| 2026-12-11 | 1.12 | Başlığa "Tasarım" satırı: §2.5'in andığı ADR'ler ve T3 tasarım gözden geçirmesi; "Kaynak" satırına PG §2'deki değişiklik talepleri #77, #185, #190; içerik değişmedi (T1 modül sonu denetimi B-08, #495) | Bilgi İşlem |
