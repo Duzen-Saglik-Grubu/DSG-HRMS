@@ -1,8 +1,8 @@
 # ADR-0021 — T1 Veri Modeli Genişlemesi
 
-**Durum:** **Kabul Edildi**
+**Durum:** **Kabul Edildi** — §2'nin atama dönemi kuralları **ADR-0024 ile değiştirildi** (`KR-147` 16.11.2026, `KR-148` 17.11.2026; ADR olarak 11.12.2026)
 **Tarih:** 2026-10-22
-**Karar defteri karşılığı:** `KR-123`, `KR-126`, `KR-137`, `KR-147`, `KR-148`
+**Karar defteri karşılığı:** `KR-123`, `KR-126`, `KR-137`, `KR-147`, `KR-148`, `KR-157`
 **İlgili süreç:** TEC.5 (Tasarım Tanımlama)
 **Genişlettiği:** ADR-0003 (LOGO entegrasyonu), ADR-0004 §3, §5, §7, §10; ADR-0005 §3, §5
 **Ayrıldığı yer:** ADR-0013 §2 (fotoğraflar veritabanında; gerekçe §5)
@@ -92,6 +92,12 @@ karar T2 tasarımına aittir. T1 `organization_unit` tablosunu kurmaz.
 - Görev değişikliğini `personnel.person.update` izni olan kullanıcı girer; izni olan kullanıcı
   kendi görevini de girer (`KR-137`, değişiklik talebi #355; ilk hâlinde "İK girer").
   Önceki görev yeni görevin başlangıç tarihiyle kapanır.
+
+> **ADR-0024 (11.12.2026, `KR-157`, #495).** Atama dönemlerine ilişkin iki madde ("LOGO
+> yalnızca bugünkü değeri verir; önceki dönemler için geçmiş yoktur" ve "atama silinmez")
+> revizyon 1.8 ve 1.9'da yerinde tersine çevrilmişti. `KR-099` (2), kararı tersine çeviren
+> değişikliği yeni ADR ile ister. Kararın bağlamı, alternatifleri ve sonuçları ADR-0024'tedir;
+> yukarıdaki atama maddeleri ve aşağıdaki tablonun atama satırları oraya bağlıdır.
 
 **Tarih aralığı kuralları** (revizyon 1.2, B-06). Her biri bir entegrasyon testiyle sınanır.
 
@@ -247,8 +253,8 @@ gerçekleştirme notu düşülür.
 
 - Kaynağa göre tablo ayrımı, iki kaynaklı verinin en sık hatasını (senkronizasyonun elle
   girileni ezmesi) yapısal olarak önler.
-- Tarih aralıkları LOGO'nun bugünkü değerinden üretilir; geçmişi uydurmak yerine geçmişin
-  nereden başladığı açıkça kayda geçer.
+- Görevin tarih aralıkları HRMS'te girilir; geçmiş uydurulmaz. Atama dönemleri LOGO
+  görevlendirme geçmişinden gelir; gerekçesi ADR-0024'tedir (revizyon 1.10).
 - Fotoğrafın özetle izlenmesi ve küçük hâlinin saklanması, LOGO yükünü (PG-PERS-41) ve
   liste performansını (PG-PERS-39) birlikte çözer.
 - Arama anahtarı, Türkçe ICU kuralının çözemediği "Türkçe karaktersiz yazım" sorununu
@@ -306,3 +312,4 @@ yeniden üretilebilir.
 | 2026-11-14 | 1.7 | §2: görev değişikliğini izni olan kullanıcı girer, kendi görevi dâhil (`KR-137`, #355; #389'daki tutarlılık denetimiyle bulundu) | Bilgi İşlem |
 | 2026-11-16 | 1.8 | §2: HRMS öncesi dönemler LOGO görevlendirme geçmişinden; kayıt kaynağı, tarihçede birleştirme, aktarım sınırı; §4: `LH_001_ASSIGN` ve ücret sütunu yasağı; Sonuçlar (`KR-147`, değişiklik talebi #425) | Bilgi İşlem |
 | 2026-11-17 | 1.9 | §2: atama dönemleri tamamen LOGO görevlendirme geçmişinin yansıması; her senkronizasyonda eşitleme, silme önce; statü ve SGK meslek güncel dönemde; kaynak alanı kalktı; tarih aralığı tablosu güncellendi (`KR-148`, değişiklik talebi #432) | Bilgi İşlem |
+| 2026-12-11 | 1.10 | Durum, §2 ve Gerekçe: 1.8 ve 1.9 revizyonları ADR-0024'e bağlandı. Sınıflandırma: `KR-147` ve `KR-148`, §2'nin atama kuralını tersine çevirir; `KR-099` (2) gereği yeni ADR (`KR-157`; T1 modül sonu denetimi B-10, #495) | Bilgi İşlem |
