@@ -63,7 +63,27 @@ Bir sonraki adıma geçiş, `proje-plani.md` §3.1'deki kapılarla yetkilendiril
 | Süreç sapması | Düzeltici faaliyet; neden, önlem, doğrulama | `tur:duzeltici-faaliyet` (örn. #128, #129) |
 | Kapsam değişikliği | Değişiklik talebi; İK kabul eder (RACI §3.2) | `tur:degisiklik-talebi` (örn. #77) |
 | Sıra veya kapsam sapması | Karar yazılır, plana yansıtılır (MAN.1 §2.6) | `KR-NNN` + plan revizyonu |
+| Hedef tarihi geçti | Sapma analizi: neden, etki, risk, yeni hedefin kararı; plan §5.2 güncellenir (aşağıda) | B8 taramasının `[GÖREV]` issue'su, `KR-NNN`, `R-15` |
 | Risk niteliğinde olay | Olay kaydı ve risk defteri (MAN.4) | `TEC.13-bakim/kayitlar/`, `R-NN` |
+
+**Hedef tarihi ve takvim sapması (#489).** Plan §5 tarihle değil sırayla kuruludur; bir
+satıra hedef tarih ancak kesinleşince yazılır (örn. modülün kabul haftası). Hedef plan §5.2'de
+kalın yazılır ve tarih taşır: `**Kabul hedefi: 23–27.11.2026 haftası**` ya da
+`**Kabul oturumu: 08.12.2026 15:00**` (aralıkta bitiş günü sayılır). Hedef değişince eskisi düz
+metne iner; yalnızca kalın olan günceldir.
+
+- **Kabul oturumu tarihi aday etiketlenmeden önce** İK ile kesinleşir, karar defterine ve plana
+  yazılır. Kabulü bekleyen aday etiketi varken o sürümün satırında `**Kabul oturumu: <tarih>**`
+  yoksa PR denetimi düşer (ADR-0011 §6 A40; T1 dersi D-09).
+- **Tarih geçince** zamanlanmış tarama tek bir `[GÖREV]` issue'su açar (B8). Issue kapanmadan
+  sapma analizi yazılır: neden (tek cümle yetmez), etki, risk (`R-15` ya da ilgili risk, issue
+  kayda işlenir) ve yeni hedefin kararı (`KR-NNN`). Kabul haftası ve tarihi takvim revizyonu
+  sayılmaz (plan 0.3.2); aşama sırası veya kapsam değişirse plan revizyonu ve onayı gerekir.
+
+Neden: T1'de kabul hedefi (23–27.11.2026) geçtikten 10 gün sonra plana işlendi, iki ertelemenin
+nedeni tek cümleydi ve aday oturum tarihi kesinleşmeden etiketlendi (T1 modül sonu denetimi
+A-02). Kural T1 geçmişinde sınandı: tarama ilk hedefi 21.11'de, ikincisini 28.11'de bulurdu;
+denetim 0.3.3'teki satırı oturum tarihi olmadığı için düşürürdü.
 
 Modül kapanışında (G4) **kapanış gözden geçirmesi** yapılır: planla gerçekleşenin
 karşılaştırması, sapmalar, ölçütler ve alınan dersler. Kayıt `kayitlar/` altına yazılır.
@@ -198,3 +218,4 @@ gözden geçirilir. Rapor dönemi pratikte işlemiyorsa burada değiştirilir.
 | 2026-11-20 | 1.6 | §8: Durum sütunu eklendi; durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408) | Bilgi İşlem |
 | 2026-12-09 | 1.7 | §2.2 T1 kapıları (G1–G4); §8 açık nokta 8: durum raporu iletimi (T1 modül sonu denetimi A-01, #485) | Bilgi İşlem |
 | 2026-12-11 | 1.8 | §2.5: rapor 4 ve 09.12.2026 iletimi; `İletim kaydı` satırı ve CI denetimi (A21 (14)); §8 açık nokta 8 kısmen, Üst Yönetim teyidi (`KR-156`, #487) | Bilgi İşlem |
+| 2026-12-11 | 1.9 | §2.4: hedef tarihi biçimi, kabul oturumu tarihi adaydan önce (A40), tarih geçince tarama ve sapma analizi (B8) (T1 modül sonu denetimi A-02, #489) | Bilgi İşlem |

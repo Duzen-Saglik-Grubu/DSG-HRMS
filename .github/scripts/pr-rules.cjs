@@ -365,6 +365,73 @@ function classScanProblems(issues) {
   return problems;
 }
 
+// --- Hata ve duzeltici kayitta risk defteri baglantisi (#489) ---
+// T1 modul sonu denetimi A-03: olay tetikleyicisi (MAN.4 YAKLASIM §2.5) secici isledi; #450,
+// #423, #477, KR-151/152 ve #478-#484 deftere girmedi. PR sablonunda risk satiri vardi, issue
+// formlarinda yoktu. Kural: kapatilan her [HATA] ve [DUZELTICI] kaydinin govdesinde ya da bir
+// yorumunda "### Risk defteri" bolumu bulunur ve deger su ikisinden biridir:
+//   - bir ya da daha fazla R-NN: her biri defterde vardir ve o kaydin bolumu bu issue'yu (#N) anar;
+//     olay deftere islenmeden kayit kapanmaz;
+//   - "risk değil" ve gerekcesi.
+// "yeni" acilista kalabilir; kapanista risk deftere eklenmis ve numarasi yazilmis olur.
+// Birden cok yerde varsa en son yazilan gecerlidir.
+const RISK_HEADING = /^#{2,4}\s+Risk defteri\s*$/;
+const NOT_A_RISK = /^risk değil\b[\s—–:,.(-]*(.*)$/isu;
+
+function riskSection(text) {
+  const lines = lf(text || '').split('\n');
+  let start = -1;
+  lines.forEach((l, i) => { if (RISK_HEADING.test(l)) start = i; });
+  if (start < 0) return null;
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((l) => /^#{1,4}\s/.test(l));
+  return (end < 0 ? rest : rest.slice(0, end)).join('\n').replace(/_No response_/g, '').trim();
+}
+
+function isCorrectiveIssue(issue) {
+  return (issue.labels || []).includes('tur:duzeltici-faaliyet') || /^\[DÜZELTİCİ\]/.test(issue.title || '');
+}
+
+// Risk defterinde R-NN bolumu ("### R-NN — ..." basligindan sonraki basliga kadar); yoksa null.
+function riskEntry(register, id) {
+  const lines = lf(register || '').split('\n');
+  const start = lines.findIndex((l) => l.startsWith(`### ${id} `));
+  if (start < 0) return null;
+  const end = lines.findIndex((l, i) => i > start && /^#{1,3}\s/.test(l));
+  return lines.slice(start, end < 0 ? undefined : end).join('\n');
+}
+
+// issues: [{ number, closing, title, labels, body, comments: [govde] }]; register: risk defteri metni.
+function riskLinkProblems(issues, register) {
+  const problems = [];
+  for (const issue of issues || []) {
+    if (!issue.closing || !(isBugIssue(issue) || isCorrectiveIssue(issue))) continue;
+    const kind = isBugIssue(issue) ? 'hata' : 'düzeltici faaliyet';
+    const sources = [issue.body, ...(issue.comments || [])].map(riskSection).filter((s) => s !== null);
+    const value = sources.length ? sources[sources.length - 1] : '';
+    const where = `#${issue.number} bir ${kind} kaydı; "Risk defteri" bölümü`;
+    const notRisk = NOT_A_RISK.exec(value);
+    if (notRisk) {
+      if (notRisk[1].replace(/[\s.…—–-]/g, '').length < 5) problems.push(`${where} "risk değil" diyor ama gerekçesi yok (MAN.4 YAKLAŞIM §2.5, #489).`);
+      continue;
+    }
+    const ids = [...new Set(value.match(/\bR-\d{2,}\b/g) || [])];
+    if (!ids.length) {
+      problems.push(`${where} ${value ? `"${value.split('\n')[0].slice(0, 40)}" diyor; R-NN ya da "risk değil — gerekçe" olmalı` : 'yok ya da boş'}. ` +
+        '"yeni" yalnızca açılışta kalabilir: kapanmadan önce risk deftere eklenir ve numarası yazılır (MAN.4 YAKLAŞIM §2.5, #489).');
+      continue;
+    }
+    for (const id of ids) {
+      const entry = riskEntry(register, id);
+      if (entry === null) problems.push(`${where} ${id} diyor ama ${id} risk defterinde yok (#489).`);
+      else if (!new RegExp(`#${issue.number}\\b`).test(entry)) {
+        problems.push(`${where} ${id} diyor ama defterdeki ${id} kaydı #${issue.number}'i anmıyor; olay deftere işlenmeden kayıt kapanmaz (MAN.4 YAKLAŞIM §2.5, #489).`);
+      }
+    }
+  }
+  return problems;
+}
+
 // K-04: main kirmiziyken ozellik birlestirilmez (CONTRIBUTING §1.1). Kirmizi kaydi
 // main-failure-check.yml ve main-health-sweep.mjs acar. Yalnizca "feat" turu durur; duzeltme,
 // CI ve belge isleri kirmiziyi gidermek icin gerekir. Kaydi kapatan PR her turde gecer.
@@ -476,6 +543,8 @@ module.exports = {
   requirementClosingProblems,
   classScanSection,
   classScanProblems,
+  riskSection,
+  riskLinkProblems,
   isRedMainIssue,
   redMainProblems,
   failedChecks,

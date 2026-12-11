@@ -57,6 +57,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node .github/scripts/open-points-check.mjs --sweep
 
+      # Proje plani §5.2'de tamamlanmamis ve hedef tarihi gecmis satir (#489). T1'de kabul
+      # hedefi gectikten 10 gun sonra plana islendi (T1 modul sonu denetimi A-02). Tek [GOREV]
+      # issue'su acar ya da gunceller; PR'lari engellemez. Onceki adimlar dusse de calisir.
+      - name: Plan hedef tarihlerini tara
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '17 */6 * * *') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/plan-target-check.mjs --sweep
+
       # Acik issue'larda tur:, surec: ve milestone (K-47, CONTRIBUTING §10; #465). Bir gunden eski
       # issue'da eksik varsa issue'ya bir kez not yazar; PR'lari engellemez.
       - name: Issue etiket ve milestone taramasi

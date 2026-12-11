@@ -2,8 +2,8 @@
 
 **Belge kimliği:** MAN.1-PP
 **Süreç:** MAN.1 — Proje Planlama
-**Sürüm:** 0.3.7 — onaylı temel **0.3** (Elvan Laleli Şahin (Yönetim Kurulu Üyesi), 09.10.2026); 0.3.x değişiklikleri takvim revizyonu sayılmadı
-**Son güncelleme:** 2026-12-09
+**Sürüm:** 0.3.8 — onaylı temel **0.3** (Elvan Laleli Şahin (Yönetim Kurulu Üyesi), 09.10.2026); 0.3.x değişiklikleri takvim revizyonu sayılmadı
+**Son güncelleme:** 2026-12-11
 **Plan sahibi:** Bilgi İşlem Birim Sorumlusu
 **33061 karşılığı:** *Project objectives*, *Project constraints*, *Project plan*,
 *Project infrastructure needs*, *Project human resources needs*
@@ -154,6 +154,10 @@ kabulden sonra aynı commit `vX.Y.0` olarak etiketlenir. Numaralar kabul sıras�
 | A2 — T1 Personel | **Kabul edildi ve kapandı** (G3 08.12.2026, `KR-153`; G4 09.12.2026, kapanış gözden geçirmesi `MAN.2-…/kayitlar/2026-12-09-t1-kapanis-gozden-gecirmesi.md`) | `v0.3.0` |
 | A2 — T2 Organizasyon | **Sıradaki modül** (`KR-139` (7); İK teyidi 09.12.2026, `KR-154`). Gereksinim çalışma dosyası (BK-21) toplantıdan önce birlikte gözden geçirilir; ardından İK gereksinim toplantısı (`KR-068`) | kabul sırasıyla |
 | A2 — T4, T5 | İK gereksinim toplantısı bekliyor (`KR-068`) | kabul sırasıyla |
+
+> **Hedef tarihi:** Bir satırın hedefi kesinleşince kalın ve tarihli yazılır (`**Kabul hedefi: <tarih>**`,
+> `**Kabul oturumu: <tarih>**`); önceki hedef düz metne iner. Kabul oturumu tarihi aday etiketlenmeden
+> önce kesinleşir. Tarih geçince zamanlanmış tarama issue açar ve sapma analizi ister (MAN.2 YAKLAŞIM §2.4, #489).
 
 **T3 önce geliştirildi.** Diğer bütün modüller giriş ve yetkilendirmeye bağımlı olduğu için
 ilk modül Kullanıcı Girişi'dir (`KR-040`). T3'ün ihtiyaç duyduğu personel çekirdeği
@@ -309,3 +313,4 @@ MAN.2 kapsamında yürütülür.
 | 2026-12-08 | 0.3.5 | §5.2: T1 kabul edildi (G3, 08.12.2026, `KR-153`, #481); sürümü `v0.3.0` | Bilgi İşlem |
 | 2026-12-09 | 0.3.6 | §5.2: T1 kapandı (G4); T2 için İK teyidi. Başlıkta sürüm ile onaylı temel ayrıldı (T1 modül sonu denetimi A-07, #485) | Bilgi İşlem |
 | 2026-12-09 | 0.3.7 | §5.2: İK, T2'nin sıradaki modül olmasını teyit etti (`KR-154`, #487) | Bilgi İşlem |
+| 2026-12-11 | 0.3.8 | §5.2: hedef tarihi biçimi notu; kabul oturumu adaydan önce, tarih geçince tarama (T1 modül sonu denetimi A-02, #489). Takvim değişmedi; yeniden onay gerekmez | Bilgi İşlem |
