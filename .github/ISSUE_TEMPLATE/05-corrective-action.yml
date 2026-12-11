@@ -66,11 +66,23 @@ body:
     validations:
       required: false
 
+  # Risk defteri baglantisi (#489; T1 modul sonu denetimi A-03). Kapatan PR'in denetimi
+  # R-NN'nin defterde oldugunu ve o kaydin bu issue'yu andigini ya da "risk değil" gerekcesini
+  # ister (pr-rules.cjs riskLinkProblems; ADR-0011 A39).
+  - type: textarea
+    id: risk
+    attributes:
+      label: "Risk defteri"
+      description: "Uygunsuzluk hangi riski artırıyor ya da gerçekleştirdi? İlgili kaydın numarası (R-NN); defterde yoksa \"yeni\" (kapanmadan önce deftere eklenir ve numarası buraya yazılır); risk niteliğinde değilse \"risk değil — gerekçe\". Kayıt kapanırken R-NN kaydı bu issue'yu anar (MAN.4 YAKLAŞIM §2.5)."
+      placeholder: "R-15 / yeni / risk değil — yalnızca belge biçimi"
+    validations:
+      required: true
+
   - type: input
     id: related_records
     attributes:
       label: "İlgili kayıt"
-      description: "Risk, karar veya süreç bağlantısı."
-      placeholder: "R-03 / KR-038 / TEC.9"
+      description: "Karar veya süreç bağlantısı."
+      placeholder: "KR-038 / TEC.9"
     validations:
       required: false

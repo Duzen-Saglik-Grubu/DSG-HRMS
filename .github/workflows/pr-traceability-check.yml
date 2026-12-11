@@ -91,6 +91,13 @@ jobs:
       - name: Acik noktalar bicimini denetle
         run: node .github/scripts/open-points-check.mjs
 
+      # Proje plani hedef tarihleri (#489): plan §5.2'deki hedef ifadesi tarih tasir; kabulu
+      # bekleyen aday etiketi varsa satirda kabul oturumu tarihi yazilidir (T1 dersi D-09).
+      # Tarihi gecen satir icin issue'yu zamanlanmis tarama acar (main-health-sweep.yml).
+      # Etiketler yukaridaki adimda cekildi. Betik once kendini sinar.
+      - name: Plan hedef tarihlerini denetle
+        run: node .github/scripts/plan-target-check.mjs
+
       - name: Denetle
         uses: actions/github-script@v7
         with:
@@ -276,8 +283,10 @@ jobs:
                 issue_number: link.number,
               });
               const labels = issue.labels.map(l => l.name || l);
-              // Kapatilan hata kaydinin yorumlari da okunur: sinif taramasi yoruma yazilabilir (#491).
-              const comments = link.closing && (labels.includes('tur:hata') || /^\[HATA\]/.test(issue.title))
+              // Kapatilan hata ve duzeltici kaydin yorumlari da okunur: sinif taramasi (#491) ve
+              // risk defteri bolumu (#489) yoruma yazilabilir.
+              const comments = link.closing && (labels.includes('tur:hata') || /^\[HATA\]/.test(issue.title)
+                || labels.includes('tur:duzeltici-faaliyet') || /^\[DÜZELTİCİ\]/.test(issue.title))
                 ? (await github.paginate(github.rest.issues.listComments, {
                     owner: context.repo.owner,
                     repo: context.repo.repo,
@@ -319,6 +328,20 @@ jobs:
                 '\n    Sınıf: <genel oruntu>' +
                 '\n    Tarama: <komut> — <sonuc; bulunan acik ornekler>' +
                 '\n    Kalıcı önlem: <lint kurali, ortak kanca, mimari test, CI denetimi; yoksa gerekcesi>' +
+                '\n    Yazildiktan sonra bu denetim yeniden calistirilir (issue degisikligi PR denetimini tetiklemez).');
+            }
+
+            // --- 7g. Hata ve duzeltici kayitta risk defteri baglantisi (#489) ---
+            //
+            // T1'de bes olay risk defterine girmedi (T1 modul sonu denetimi A-03). Defter PR'in
+            // kendi halinden okunur: olayi deftere isleyen degisiklik ayni PR'da olabilir.
+            const riskRegister = require('fs').readFileSync(
+              process.env.GITHUB_WORKSPACE + '/docs/33061/MAN.4-risk-yonetimi/risk-kayit-defteri.md', 'utf8');
+            for (const problem of prRules.riskLinkProblems(linked, riskRegister)) {
+              problems.push(problem +
+                '\n    Bolum issue govdesine ya da bir yoruma yazilir:' +
+                '\n    ### Risk defteri' +
+                '\n    R-NN  (defterdeki R-NN kaydi bu issue\'yu anar)  ya da  risk değil — <gerekce>' +
                 '\n    Yazildiktan sonra bu denetim yeniden calistirilir (issue degisikligi PR denetimini tetiklemez).');
             }
             const openBugs = await github.paginate(github.rest.issues.listForRepo, {

@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.8-KDE
 **Süreç:** MAN.8 — Kalite Güvencesi
-**Son güncelleme:** 2026-12-10
+**Son güncelleme:** 2026-12-11
 **Kapsam:** `CONTRIBUTING.md` 1.15'deki her kural (§2); proje yönetimi kuralları (§2.1, #487)
 **Karşıladığı öznitelik maddeleri:** `MAN.8.BP5` (problemlerin eğilimi ve önlenmesi); `PA 2.2 (c)` (bilginin kontrolü)
 
@@ -99,6 +99,8 @@ CONTRIBUTING dışındaki proje yönetimi kuralları. T1 modül sonu denetimi (A
 | Y-01 | Durum raporu Üst Yönetim'e iletilir; iletim tarihi rapora yazılır. Yeni rapor eklenirken öncekilerin iletimi boş kalamaz (`KR-101`) | MAN.2 YAKLAŞIM §2.5 | CI | A21 (14) | — |
 | Y-02 | Karar, RACI §3.2'de o konunun onaylayanı (A) tarafından verilir; başka rol verdiyse karar teyit bekler | RACI §3.2 | Yok | — | Otomatikleştir (#487): karar defterinde RACI satırı eşlemesi ve "Teyit bekliyor" durumu |
 | Y-03 | Puanı 6'nın altına indiren yeniden puanlama ile risk kabulü aynı kişideyse Üst Yönetim teyidi gerekir | MAN.4 YAKLAŞIM §2.4 | Yok | — | Otomatikleştir (#487) |
+| Y-04 | Plan §5.2'de hedef tarihi kalın ve tarihli yazılır; kabul oturumu tarihi aday etiketlenmeden önce kesinleşir; hedef geçince sapma analizi yapılır | MAN.2 YAKLAŞIM §2.4 | CI ve CI (tespit) | A40, B8 (#489) | — |
+| Y-05 | Risk niteliğindeki olay deftere işlenir; `[HATA]` ve `[DÜZELTİCİ]` kaydı ilgili riski anar ya da risk olmadığını gerekçelendirir | MAN.4 YAKLAŞIM §2.5 | CI ve CI (tespit) | A39, B4 (#489) | — |
 
 ---
 
@@ -139,3 +141,4 @@ CONTRIBUTING dışındaki proje yönetimi kuralları. T1 modül sonu denetimi (A
 | 2026-11-21 | 1.2 | K-15 hassas adlı ham yer tutucu A3'te (#464) | Bilgi İşlem |
 | 2026-11-22 | 1.3 | K-12, K-23, K-40, K-44, K-47 denetimde (A3, A10, A21 (10), (11), A22, B6; #465); özet sayılar | Bilgi İşlem |
 | 2026-12-10 | 1.4 | §2.1 yönetim kuralları: Y-01 durum raporu iletimi CI'da (A21 (14)); Y-02 ve Y-03 otomatikleştirilecek (#487) | Bilgi İşlem |
+| 2026-12-11 | 1.5 | §2.1: Y-04 plan hedef tarihleri (A40, B8) ve Y-05 olay → risk defteri (A39, B4) (#489) | Bilgi İşlem |
