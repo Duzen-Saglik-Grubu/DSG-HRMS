@@ -310,6 +310,61 @@ function requirementClosingProblems(issues) {
       'Gereksinim issue\'su "Refs" ile baglanir ve modul kabul edilene kadar acik kalir (CONTRIBUTING §5.2).');
 }
 
+// --- Hata kaydinda sinif taramasi (#491) ---
+// T1 modul sonu denetimi B-13/C-03: urun hatalarinda sinif yerine tek ornek duzeltildi. #357'de
+// onbellek yenilemesi yalnizca gorev ekraninda duzeltildi, ayni sinif #419'da cikti; #373'te
+// "Temizle" yolu kapatildi, ayni kok #469'da main'i kirdi. Sablon "Neden yakalanmadi?" diye
+// soruyordu, "ayni sinif baska nerede?" diye sormuyordu. Kural: kapatilan her hata kaydinin
+// govdesinde ya da bir yorumunda "### Ayni sinif baska nerede?" bolumu bulunur ve Sinif, Tarama,
+// Kalici onlem satirlari doludur ("incelenecek" kabul edilmez). Otomatik acilan main kirmizi
+// kayitlarinda sablon yoktur; bolum yoruma yazilir. Birden cok yerde varsa en son yazilan gecerlidir.
+const CLASS_SCAN_HEADING = /^#{2,4}\s+Aynı sınıf başka nerede\?\s*$/;
+const CLASS_SCAN_KEYS = ['Sınıf', 'Tarama', 'Kalıcı önlem'];
+// "yok" tek basina gerekce degildir: kalici onlem yoksa nedeni yazilir. "incelenecek" ile
+// baslayan deger ("incelenecek — oneri: ...") henuz karar degildir.
+const EMPTY_ANSWER = /^(?:_No response_|incelenecek\b.*|yok\.?|[-—.…\s]*)$/i;
+
+// Metindeki son "Ayni sinif baska nerede?" bolumu; yoksa null.
+function classScanSection(text) {
+  const lines = lf(text || '').split('\n');
+  let start = -1;
+  lines.forEach((l, i) => { if (CLASS_SCAN_HEADING.test(l)) start = i; });
+  if (start < 0) return null;
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((l) => /^#{1,4}\s/.test(l));
+  return (end < 0 ? rest : rest.slice(0, end)).join('\n');
+}
+
+// Bolumdeki eksik ya da bos anahtarlar.
+function classScanGaps(section) {
+  return CLASS_SCAN_KEYS.filter((key) => {
+    const line = section.split('\n').find((l) => l.replace(/^[\s>*-]+/, '').replace(/\*/g, '').startsWith(`${key}:`));
+    if (!line) return true;
+    const value = line.replace(/\*/g, '').slice(line.replace(/\*/g, '').indexOf(':') + 1).trim();
+    return EMPTY_ANSWER.test(value);
+  });
+}
+
+function isBugIssue(issue) {
+  return (issue.labels || []).includes('tur:hata') || /^\[HATA\]/.test(issue.title || '');
+}
+
+// issues: [{ number, closing, title, labels, body, comments: [govde] }]
+function classScanProblems(issues) {
+  const problems = [];
+  for (const issue of issues || []) {
+    if (!issue.closing || !isBugIssue(issue)) continue;
+    const sources = [issue.body, ...(issue.comments || [])].map(classScanSection).filter((s) => s !== null);
+    const section = sources.length ? sources[sources.length - 1] : null;
+    const gaps = section === null ? CLASS_SCAN_KEYS : classScanGaps(section);
+    if (gaps.length) {
+      problems.push(`#${issue.number} bir hata kaydi; "Ayni sinif baska nerede?" bolumunde eksik: ${gaps.join(', ')}. ` +
+        'Hata kapanmadan once sinifi, taramanin komutu ve sonucu, kalici onlem (ya da yoksa gerekcesi) yazilir (TEC.13 YAKLASIM §2.1, #491).');
+    }
+  }
+  return problems;
+}
+
 // K-04: main kirmiziyken ozellik birlestirilmez (CONTRIBUTING §1.1). Kirmizi kaydi
 // main-failure-check.yml ve main-health-sweep.mjs acar. Yalnizca "feat" turu durur; duzeltme,
 // CI ve belge isleri kirmiziyi gidermek icin gerekir. Kaydi kapatan PR her turde gecer.
@@ -419,6 +474,8 @@ module.exports = {
   SIZE_LIMIT,
   TRACEABILITY_CHECK,
   requirementClosingProblems,
+  classScanSection,
+  classScanProblems,
   isRedMainIssue,
   redMainProblems,
   failedChecks,

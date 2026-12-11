@@ -31,7 +31,7 @@ jobs:
         with:
           retries: 3
           script: |
-            const { plan } = require(process.env.GITHUB_WORKSPACE + '/.github/scripts/issue-labels.cjs');
+            const { plan, classScanNote } = require(process.env.GITHUB_WORKSPACE + '/.github/scripts/issue-labels.cjs');
             const issue = context.payload.issue;
             const labels = (issue.labels || []).map(l => l.name || l);
             const { add, note } = plan({ title: issue.title, body: issue.body, labels });
@@ -51,5 +51,16 @@ jobs:
                 repo: context.repo.repo,
                 issue_number: issue.number,
                 body: note,
+              });
+            }
+            // Sablonsuz acilan hata kaydina (main kirmizi, dal koruma) sinif taramasi bolumu
+            // hatirlatilir; kapanista PR denetimi bolumu ister (#491).
+            const scanNote = classScanNote({ title: issue.title, body: issue.body, labels });
+            if (scanNote && context.payload.action === 'opened') {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: scanNote,
               });
             }

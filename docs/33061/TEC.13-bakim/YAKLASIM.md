@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.13-YAK
 **Süreç:** TEC.13 — Bakım
-**Son güncelleme:** 2026-12-10
+**Son güncelleme:** 2026-12-11
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -35,11 +35,18 @@ Bakım, sistemin hizmet verebilir durumda kalmasını sağlar: arızaları gider
    - belirti ve nasıl görüldüğü;
    - kök neden;
    - neden şimdiye kadar görülmediği;
+   - **aynı sınıfın başka nerede olabileceği** (şablonda "Aynı sınıf başka nerede?": sınıf, tarama ve kalıcı önlem; aşağıda 4a);
    - etki (UAT, üretim, tasarım);
    - düzeltme;
    - regresyon testi.
 3. **Öncelik verilir:** `oncelik:yuksek`, `oncelik:orta` veya `oncelik:dusuk`. Etiket yoksa "Hata kaydı etiketleri" iş akışı onu şablondaki şiddetten türetir (Kritik ve Yüksek → yüksek, Orta → orta, Düşük → düşük); şiddet alanı yoksa issue'ya not yazar. Elle verilen öncelik değiştirilmez (#393).
 4. **Düzeltme ayrı PR ile yapılır** (örn. #137 → PR #139, #138 → PR #159, #149 → PR #150). PR issue'yu kapatır. Regresyon testi aynı PR'dadır ve eski kodda düştüğü gösterilir (TEC.9 §2.1).
+4a. **Sınıf taraması (#491):** Düzeltme tek örneği değil sınıfı kapatır. Kayıt kapanmadan önce "Aynı sınıf başka nerede?" bölümüne üç satır yazılır:
+   - `Sınıf:` hatanın genel örüntüsü (örnek: "mutasyondan sonra önbellek yalnızca o ekranda yenileniyor");
+   - `Tarama:` aynı örüntüyü bütün kodda arayan komut ve sonucu; bulunan açık örnekler aynı PR'da düzeltilir ya da ayrı `[HATA]` kaydı olur;
+   - `Kalıcı önlem:` sınıfın yeniden yazılmasını önleyen kural (lint kuralı, ortak kanca veya bileşen, mimari test, CI denetimi). Önlem yoksa nedeni yazılır; yalnızca "yok" yetmez.
+
+   Açılışta "incelenecek" kalabilir. Hatayı kapatan PR'ın izlenebilirlik denetimi bölümü issue gövdesinde ya da yorumunda arar ve üç satır dolmadan geçmez (ADR-0011 §6 A38). Şablonsuz açılan kayıtlara (`main` kırmızı, dal koruma) "Hata kaydı etiketleri" iş akışı açılışta bölümü hatırlatan bir not yazar (B4). Neden: T1'de #357 ve #373'ün düzeltmesi yalnızca o örneği kapattı; aynı sınıf #419 ve #469'da yeniden çıktı (T1 modül sonu denetimi B-13, C-03). T1'in kaçan hatalarının geriye dönük taraması: `kayitlar/2026-12-11-t1-hata-sinif-taramasi.md`.
 5. **Kabul adayını etkiliyorsa** yeni aday etiketlenir ve UAT'ye kurulur (TEC.10 §2.2). Örnek: #138 düzeltmesi `v0.2.0-rc.2` ile geldi; `v0.2.0-rc.1`'in yerini aldı (#160). Düzeltme CHANGELOG'un "Düzeltildi" bölümüne yazılır.
 6. **Risk niteliğindeyse** risk defterine de işlenir. Örnek: SMTP sertifikası → R-20, sunucu saati → R-21.
 
@@ -142,3 +149,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) ve üretime geçişten önc
 | 2026-11-18 | 1.3 | §2 ön yüz bağımlılık kapısı: süreli istisna (`KR-149`, #434) | Bilgi İşlem |
 | 2026-11-20 | 1.4 | §7: durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408); sertifika listesi #42'ye bağlandı | Bilgi İşlem |
 | 2026-12-10 | 1.5 | §7 zamanlanmış güvenlik taraması kapandı: CI her sabah `main`'de çalışır (#500) | Bilgi İşlem |
+| 2026-12-11 | 1.6 | §2.1 4a sınıf taraması: hata şablonunda "Aynı sınıf başka nerede?", kapanışta CI denetimi (A38), şablonsuz kayda not (B4); T1 geriye dönük taraması (T1 modül sonu denetimi B-13, C-03; #491) | Bilgi İşlem |
