@@ -77,6 +77,9 @@ echo "127.0.0.1 $DOMAIN" | sudo tee -a /etc/hosts >/dev/null
 export HRMS_DEPLOYER='CI (yerel kip)'
 # PR'da kurulan commit birlestirme commit'idir: main'in atasi degil ve kendi CI'i bu calismadir.
 export ALLOW_NON_MAIN=1 ALLOW_FAILED_CI=1
+# CI calisticisinda DHCP istemcisi (UDP 68) aciktir; sunucuda yoktur. A6 port denetimi
+# bu porta yalnizca burada izin verir.
+export HRMS_A6_EXTRA_PORTS=68
 ok "sunucu $SERVER, dizin $APP_DIR"
 
 step '1. Kurulum (deploy-uat.sh)'
