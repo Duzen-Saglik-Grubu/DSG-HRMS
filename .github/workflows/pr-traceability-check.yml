@@ -274,10 +274,23 @@ jobs:
                 repo: context.repo.repo,
                 issue_number: link.number,
               });
+              const labels = issue.labels.map(l => l.name || l);
+              // Kapatilan hata kaydinin yorumlari da okunur: sinif taramasi yoruma yazilabilir (#491).
+              const comments = link.closing && (labels.includes('tur:hata') || /^\[HATA\]/.test(issue.title))
+                ? (await github.paginate(github.rest.issues.listComments, {
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: link.number,
+                    per_page: 100,
+                  })).map(c => c.body || '')
+                : [];
               linked.push({
                 ...link,
+                title: issue.title,
+                body: issue.body || '',
+                comments,
                 milestone: issue.milestone ? issue.milestone.title : null,
-                labels: issue.labels.map(l => l.name || l),
+                labels,
               });
             }
             for (const problem of prRules.issueMilestoneProblems(pr.milestone ? pr.milestone.title : null, linked)) {
@@ -292,6 +305,20 @@ jobs:
             // kurali (CONTRIBUTING §1.1) yaziliydi, denetlenmiyordu (kural envanteri K-04, K-28).
             for (const problem of prRules.requirementClosingProblems(linked)) {
               problems.push(problem);
+            }
+
+            // --- 7f. Hata kaydinda sinif taramasi (#491) ---
+            //
+            // T1'de #357 ve #373'un duzeltmesi tek ornegi kapatti; ayni sinif #419 ve #469'da
+            // yeniden cikti (T1 modul sonu denetimi B-13, C-03). Kural pr-rules.cjs'te.
+            for (const problem of prRules.classScanProblems(linked)) {
+              problems.push(problem +
+                '\n    Bolum issue govdesine ya da bir yoruma yazilir:' +
+                '\n    ### Aynı sınıf başka nerede?' +
+                '\n    Sınıf: <genel oruntu>' +
+                '\n    Tarama: <komut> — <sonuc; bulunan acik ornekler>' +
+                '\n    Kalıcı önlem: <lint kurali, ortak kanca, mimari test, CI denetimi; yoksa gerekcesi>' +
+                '\n    Yazildiktan sonra bu denetim yeniden calistirilir (issue degisikligi PR denetimini tetiklemez).');
             }
             const openBugs = await github.paginate(github.rest.issues.listForRepo, {
               owner: context.repo.owner,

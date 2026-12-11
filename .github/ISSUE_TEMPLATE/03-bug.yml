@@ -46,6 +46,21 @@ body:
     validations:
       required: true
 
+  # #491: T1'de #357 ve #373'un duzeltmesi yalnizca o ornegi kapatti; ayni sinif #419 ve #469'da
+  # yeniden cikti (T1 modul sonu denetimi B-13, C-03). Hatayi kapatan PR'in denetimi bu bolumun
+  # uc satirini dolu ister (pr-rules.cjs classScanProblems; ADR-0011 A38).
+  - type: textarea
+    id: class_scan
+    attributes:
+      label: "Aynı sınıf başka nerede?"
+      description: "Hatanın genel örüntüsü (sınıf); aynı sınıfı başka yerlerde arayan tarama (komut ve sonuç, bulunan açık örnekler); sınıfı kapatan kalıcı önlem (lint kuralı, ortak kanca veya bileşen, mimari test, CI denetimi). Kalıcı önlem yoksa nedeni yazılır; yalnızca \"yok\" yetmez. Açılışta bilinmiyorsa \"incelenecek\" kalabilir; hatayı kapatan PR'ın denetimi üç satır dolmadan geçmez."
+      value: |
+        Sınıf: incelenecek
+        Tarama: incelenecek
+        Kalıcı önlem: incelenecek
+    validations:
+      required: true
+
   - type: input
     id: trace_id
     attributes:

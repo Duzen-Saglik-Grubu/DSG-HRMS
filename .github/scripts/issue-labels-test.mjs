@@ -2,7 +2,8 @@ import { createRequire } from 'node:module';
 
 // Hata kaydi etiket kurali (#393). Sinanan kod, is akisinin require ile yukledigi modulun kendisidir.
 const require = createRequire(import.meta.url);
-const { plan, metadataProblems, metadataNote, METADATA_MARKER } = require('./issue-labels.cjs');
+const { plan, classScanNote, metadataProblems, metadataNote, METADATA_MARKER } = require('./issue-labels.cjs');
+const { classScanProblems } = require('./pr-rules.cjs');
 
 const bug = (severity) => `### Ne oldu?\n\nx\n\n### Şiddet\n\n${severity}\n\n### Sürüm\n\n_No response_`;
 let failures = 0;
@@ -22,6 +23,15 @@ check('Elle verilen oncelik korunur', plan({ title: '[HATA] x', body: bug('Düş
 check('Etiketsiz [HATA] basligi: tur da eklenir', plan({ title: '[HATA] x', body: bug('Orta — x'), labels: [] }).add, ['surec:TEC.13', 'tur:hata', 'oncelik:orta']);
 check('Hata olmayan issue dokunulmaz', plan({ title: '[GÖREV] x', body: bug('Orta'), labels: ['tur:gelistirme'] }), { add: [], note: null });
 check('CRLF govde', plan({ title: '[HATA] x', body: bug('Orta — x').replace(/\n/g, '\r\n'), labels: ['tur:hata', 'surec:TEC.13'] }).add, ['oncelik:orta']);
+
+console.log('Sinif taramasi notu (#491):');
+const red = '## Belirti\n\n`main` dalinda CI basarisiz.';
+check('NEGATIF: sablonsuz main kirmizi kaydi -> not yazilir', classScanNote({ title: '[HATA] main kırmızı: CI', body: red, labels: ['tur:hata'] }) !== null, true);
+check('Sablonla acilan kayit -> not yok', classScanNote({ title: '[HATA] x', body: `${bug('Orta')}\n\n### Aynı sınıf başka nerede?\n\nSınıf: incelenecek`, labels: ['tur:hata'] }), null);
+check('Hata olmayan issue -> not yok', classScanNote({ title: '[GÖREV] x', body: 'x', labels: ['tur:gelistirme'] }), null);
+const sample = (classScanNote({ title: '[HATA] main kırmızı: CI', body: red, labels: ['tur:hata'] }) || '').match(/```\n([\s\S]*?)```/)[1];
+check('Nottaki ornek, PR kuralinin basligiyla bulunur (yer tutucular doldurulunca gecer)',
+  classScanProblems([{ number: 1, closing: true, title: '[HATA] x', labels: ['tur:hata'], body: sample.replace(/<[^>]*>/g, 'dolu') }]), []);
 
 console.log('Butun issue: tur, surec, milestone (K-47; #465):');
 check('Tam issue', metadataProblems({ labels: ['tur:gelistirme', 'surec:MAN.8'], milestone: { title: 'SK' } }), []);
