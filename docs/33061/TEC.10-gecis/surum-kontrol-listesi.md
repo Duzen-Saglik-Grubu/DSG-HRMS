@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.10-KL-SURUM
 **Süreç:** TEC.10 — Geçiş, MAN.5 — Konfigürasyon Yönetimi, TEC.9 — Doğrulama, TEC.11 — Geçerleme
-**Son güncelleme:** 2026-12-10 · **Sahibi:** Bilgi İşlem
+**Son güncelleme:** 2026-12-11 · **Sahibi:** Bilgi İşlem
 **Dayanak:** `KR-097` (sürümleme), `KR-110` (konfigürasyon denetimi sıklığı), CONTRIBUTING §9
 
 > **Neden var?** T3'te sürüm adımları beş ayrı belgede yazılıydı ve kontrol listesi yoktu.
@@ -33,14 +33,14 @@ dener ve Bilgi İşlem kabul planının senaryolarını prova eder.
 | A7 | **CI kanıt özeti** etiketin commit'inin CI çalışmasından **hemen** üretilir: `node .github/scripts/ci-evidence-summary.mjs <çalışma> docs/33061/TEC.9-dogrulama/kayitlar/<tarih>-vX.Y.0-rc.N-ci-kanit-ozeti.md "<başlık>"` | Özet dosyası |
 | A8 | **Tam konfigürasyon denetimi** — yalnız **İK kabul oturumuna sunulacak son adayda** (`KR-110`). Ara adaylarda A6 yeterlidir | `MAN.5-…/raporlar/` |
 | A9 | **Kayıt PR'ı:** dağıtım kaydı satırı, CI kanıt özeti, A6 sonucu, yapıldıysa A6.1 geri dönüş provası kaydı, kabul planı §4 "etiketlendi ve UAT'ye kuruldu" maddesi işaretlenir | PR |
-| A10 | İK belge seti (kabul planı, form, katılımcı notu) yeni sürüme göre **Word ile** yeniden üretilir; Masaüstü klasörü (BK-23) güncellenir | Dosya tarihleri |
+| A10 | İK belge seti (kabul planı, form, katılımcı notu) yeni sürüme göre **Word ile** yeniden üretilir; Masaüstü klasörü (BK-23) güncellenir. **Kabul planı değişince de** (teyit maddesi, senaryo, kanıt gösterimi) form yeniden üretilir; formdaki teyit maddesi başlıkları plandaki "Konu" sütunundan **aynen** alınır (T1'de T-10 başlığı eski anlamda kaldı, #486; CI denetler, ADR-0011 A21 (17)) | Dosya tarihleri |
 | A11 | **Yerel ortam** aynı commit'ten yeniden derlenir ve migration'lar uygulanır: `cd docker && docker compose up -d --build api web`; `dotnet ef database update --context HrmsDbContext …` | `public-settings` yanıtı |
 
 ## B. Kabul (G3) ve modül sürümü (`vX.Y.0`)
 
 | # | Adım | Kanıt |
 |---|---|---|
-| B1 | **Kabul kaydı PR'ı:** kabul formunun Markdown kaydı ve doldurulmuş Word formun üst verisi temizlenmiş kopyası (aslının ve kopyanın SHA-256 özetiyle, `KR-107`); kabul raporu; izlenebilirlik matrisinin "Kabul" sütunu; kabul planı durumu; karar defterine kabul kaydı; bilgi kayıt defteri; CHANGELOG `[X.Y.0]` ve README; modülün entegrasyon raporunda `Entegre edilen sürüm:` satırı kabul edilen etiketi (`vX.Y.0`) ve commit'ini anar; durum sütunu kabul edilen yapıya göredir (B2'deki etiket bu satırı CI'da bekler; ADR-0011 A21 (15), #488) | PR |
+| B1 | **Kabul kaydı PR'ı:** kabul formunun Markdown kaydı ve doldurulmuş Word formun üst verisi temizlenmiş kopyası (aslının ve kopyanın SHA-256 özetiyle, `KR-107`); kabul raporu; izlenebilirlik matrisinin "Kabul" sütunu; kabul planı durumu; karar defterine kabul kaydı; bilgi kayıt defteri; CHANGELOG `[X.Y.0]` ve README; modülün entegrasyon raporunda `Entegre edilen sürüm:` satırı kabul edilen etiketi (`vX.Y.0`) ve commit'ini anar; durum sütunu kabul edilen yapıya göredir (B2'deki etiket bu satırı CI'da bekler; ADR-0011 A21 (15), #488). **Adaydan sonraki düzeltmeler (#486):** son adaydan oturuma kadar `main`'e gelen ve uygulama kaynağını (`src/`, testler hariç) değiştiren her `fix`/`feat`/`perf` commit'i kabul raporunda adıyla anılır; yeni aday gerekip gerekmediği (TEC.13 YAKLAŞIM §2.1 adım 5) karar defterine yazılır ve İK'ya bilgi verilir. **Kabul kanıtı olan raporlar** (kabul planında ve raporunda anılan tarihli raporlar) 1.x sürümündedir. Doldurulmuş formun özeti oturum biter bitmez alınır. CI ilk ikisini denetler (ADR-0011 A21 (17)) | PR |
 | B2 | Kabul edilen commit (son aday) **`vX.Y.0`** olarak etiketlenir; bu modülün baseline'ıdır. UAT'de aynı commit çalıştığı için yeniden kurulum gerekmez; dağıtım kaydına not düşülür. Modülün SYG belgesinin "Onay durumu" satırına baseline yazılır (`vX.Y.0`, tarih, kabul kararı); kabul raporu olan modülün SYG'si baseline'sızsa CI düşer (`requirement-traceability-check.mjs` denetim 6, #485) | `git tag -n2`; SYG başlığı |
 | B3 | Modülün **`[GEREKSİNİM]` issue'su** kabul ölçütlerinin kanıtlarıyla kapatılır | Issue yorumu |
 
@@ -67,3 +67,4 @@ dener ve Bilgi İşlem kabul planının senaryolarını prova eder.
 | 2026-11-19 | 1.4 | A6: boş alan eşiği, imaj saklama kuralı ve disk doluluğu (#450) | Bilgi İşlem |
 | 2026-12-09 | 1.5 | B2: SYG baseline satırı ve CI denetimi (T1 modül sonu denetimi B-07, #485) | Bilgi İşlem |
 | 2026-12-10 | 1.6 | A2 ve B1: entegrasyon raporu kabul edilen sürüme bağlanır; B1 satırı CI'da (T1 modül sonu denetimi C-01, #488) | Bilgi İşlem |
+| 2026-12-11 | 1.7 | A10: plan değişince form yeniden üretilir, teyit maddesi başlıkları plandan aynen; B1: adaydan sonraki düzeltmeler ve kararı, kabul kanıtı raporlar 1.x, form özeti oturum biter bitmez (T1 modül sonu denetimi B-04, B-14, C-02, C-08, C-12, #486) | Bilgi İşlem |

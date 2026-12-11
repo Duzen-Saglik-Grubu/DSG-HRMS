@@ -143,6 +143,11 @@
 > Dosya boyutu 27.197 bayt; son değişiklik zamanı 08.12.2026 22:35:18 (+03:00). Form
 > değiştirilirse özet yeniden alınır ve bu kayda yazılır.
 >
+> **Son değişiklik zamanı (11.12.2026, T1 modül sonu denetimi Ek C C-12, #486):** Oturum 15:00'te
+> bitti; dosyanın son değişikliği 22:35'tir ve bu özet o hâlden alındı. Doğuş Uçanok'un teyidi
+> (11.12.2026): oturumdan sonra formun **içeriği değişmedi**; İK'nın kararları ve gözlemleri
+> oturumdaki gibidir. Bundan sonra özet oturum biter bitmez alınır (TEC.11 YAKLAŞIM §2 adım 5).
+>
 > **Depo kopyası (08.12.2026):** `2026-12-08-t1-kabul-formu.docx`, SHA-256 `63eef105f9b4dc43f06b74d12792f1f04eae504813ddfdd3fec928f5acb5130b`.
 > Depo kopyasında yalnızca dosya üst verisindeki "son değiştiren" alanı (Word hesabının
 > kişisel e-posta adresi) "Bilgi İşlem" ile değiştirildi. Belge içeriği ve diğer bütün
@@ -154,3 +159,4 @@
 |---|---|---|---|
 | 2026-12-08 | 1.0 | Oturumda doldurulan formdan depoya alındı; Word formun özeti ve üst verisi temizlenmiş kopyası (`KR-107`, #481) | Bilgi İşlem |
 | 2026-12-09 | 1.1 | §4.1: T-10 başlığının eski anlamı notu (T1 modül sonu denetimi Ek B B-04, #485) | Bilgi İşlem |
+| 2026-12-11 | 1.2 | §6: Word formun son değişiklik zamanı ile oturum arasındaki farkın teyidi (T1 modül sonu denetimi Ek C C-12, #486) | Bilgi İşlem |

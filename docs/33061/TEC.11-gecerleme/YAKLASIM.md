@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.11-YAK
 **Süreç:** TEC.11 — Geçerleme
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-12-11
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -58,8 +58,8 @@ Geçerleme, doğrulama bittikten sonra başlar: **G2 kapısı** geçilmeden kabu
    - Her senaryo "geçti", "geçmedi" veya "koşullu" olarak işaretlenir.
    - Bulunan her sorun bir `[HATA]` issue'su olur, senaryo kimliğiyle.
    - Gözlemler (kullanım güçlüğü vb.) ayrıca yazılır.
-5. **Karar (G3):** İK, kabul ölçütüne göre kararını kabul formuna yazar: kabul, koşullu kabul veya ret. Form, sürüm etiketini taşır. Form oturumda doldurulur ve depoya alınır; ıslak imza kalite belgeleriyle birlikte proje sonunda toplanır (`KR-107`; T3: `KR-105` (4)).
-6. **Kabul raporu:** Bilgi İşlem kabul raporunu yazar; izlenebilirlik matrisinin "Kabul" sütununu doldurur.
+5. **Karar (G3):** İK, kabul ölçütüne göre kararını kabul formuna yazar: kabul, koşullu kabul veya ret. Form, sürüm etiketini taşır. Form oturumda doldurulur ve depoya alınır; ıslak imza kalite belgeleriyle birlikte proje sonunda toplanır (`KR-107`; T3: `KR-105` (4)). Formun SHA-256 özeti ve son değişiklik zamanı **oturum biter bitmez** alınır; sonra yapılan her değişiklik gerekçesiyle form kaydına yazılır (T1'de özet akşam alınmış, fark kayıtta yoktu; C-12, #486). Formdaki teyit maddesi başlıkları kabul planının "Konu" sütunundan aynen alınır.
+6. **Kabul raporu:** Bilgi İşlem kabul raporunu yazar; izlenebilirlik matrisinin "Kabul" sütununu doldurur. Rapor, son adaydan sonra `main`'e gelen ve kabul edilen sürümde olmayan uygulama düzeltmelerini ve yeni aday kararını anar (sürüm kontrol listesi B1, #486).
 
 ### 2.1 Katılımcı seçimi (#219)
 
@@ -156,3 +156,4 @@ gösterimine bırakılan her gereksinimin neden ekrandan denenemediğini yazar.
 | 2026-10-14 | 1.3 | T3 modül sonu gözden geçirmesi: §2 adım 5 imza zamanı (`KR-107`); §5 etiketli sürüm ve dağıtım kaydı kuruldu (#125); §7 (g) (#214) | Bilgi İşlem |
 | 2026-10-15 | 1.4 | §2: senaryoların ekranda denenmesi, ön deneme (1a), giriş ölçütleri; §2.1 katılımcı seçimi İK'nın (oran kuralı yok); §3 kanıt gösterimi kuralı; §5 izin listesi (#219) | Bilgi İşlem |
 | 2026-11-14 | 1.5 | §5: "yalnızca etiketten" ifadesi düzeltildi; ara kurulumlar `main` atası ve A6 ile (`KR-142`; T1 geliştirme sonu denetimi YB-06; #392) | Bilgi İşlem |
+| 2026-12-11 | 1.6 | §2 adım 5: form özeti oturum biter bitmez, teyit maddesi başlıkları plandan aynen; adım 6: adaydan sonraki düzeltmeler kabul raporunda (T1 modül sonu denetimi B-04, B-14, C-02, C-12, #486) | Bilgi İşlem |

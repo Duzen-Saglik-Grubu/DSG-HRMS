@@ -1,6 +1,6 @@
 // Belge tutarliligi denetimi (MAN.6 / TEC.3; #214, denetim A-06 ve TEC.3-7)
 //
-// On bes kural denetlenir; 3-15 sonradan eklendi, ayrintisi kendi bolumunde:
+// On yedi kural denetlenir; 3-17 sonradan eklendi, ayrintisi kendi bolumunde (16: #495):
 //   1. "Son guncelleme" basligi, degisiklik gecmisinin en yeni satirindan eski olamaz
 //      (harita bolum 4.4, MAN.6 YAKLASIM bolum 2.1). docs/ altindaki her .md dosyasinda, hem
 //      basinda "**Son guncelleme:** YYYY-AA-GG" hem sonunda "Degisiklik Gecmisi"
@@ -29,6 +29,8 @@
 //      yeni rapor eklenirken oncekinin iletimi bos kalamaz (#487).
 //  15. Her vX.Y.0 etiketini ve commit'ini bir entegrasyon raporu anar; SYG'deki sema denetiminin
 //      LOGO tablolari TEC.8 YAKLASIM §2'de (#488).
+//  17. Kabul kaniti: adaydan sonraki uygulama duzeltmeleri kabul raporunda, anilan raporlar 1.x,
+//      form basliklari plandan aynen (#486).
 //
 // Neden otomatik? 13.10.2026 modul sonu denetiminde 13 belgenin basligi gecmisin
 // gerisindeydi ve SYG bolum 1 sayimlari iki degisiklik talebi sonrasinda bayatti. Yazili
@@ -653,6 +655,99 @@ function releaseTags() {
   }));
 }
 
+// ------------------------------------------------------------------ 17. kabul kaniti (#486)
+//
+// T1 modul sonu denetimi (09.12.2026) kabul kanitinda uc eksik buldu: adaydan (v0.3.0-rc.1)
+// sonra main'e gelen iki uygulama duzeltmesi (#470, #474) kabul raporunda ve karar defterinde
+// yoktu (C-02, B-14); kabul kaniti olan performans raporu taslak numarasinda (0.5) kaldi (C-08);
+// Word formdaki T-10 basligi plandaki guncel anlami tasimiyordu (B-04). Uc kural:
+//   a. "Kabul edilen surum: vX.Y.0-rc.N ... -> vX.Y.0" diyen her kabul raporu, rc etiketinden
+//      raporun tarihine kadar main'e gelen ve uygulama kaynagini (src/, testler haric) degistiren
+//      her fix/feat/perf commit'ini konu satirindaki issue ya da PR numarasiyla anar.
+//   b. Kabul plani ve raporunda adiyla anilan tarihli raporlar (docs/33061/*/raporlar/) 1.x.
+//   c. Kabul formu kaydindaki teyit maddesi basliklari ("T-xx — <baslik>") plandaki "Konu"
+//      sutunuyla ayni. Yalnizca FORM_TITLE_SINCE'ten sonraki formlar: T3 ve T1 formlari bu
+//      kuraldan once dolduruldu, metinleri imzalanacak nushanin kaydidir; T1'deki fark kayitta notludur.
+const ACCEPTANCE_DIR = 'docs/33061/TEC.11-gecerleme/';
+const ACCEPTED_LINE = /^\*\*Kabul edilen sürüm:\*\*\s*`(v\d+\.\d+\.0-rc\.\d+)`.*?→\s*`(v\d+\.\d+\.0)`/m;
+const REPORT_DATE = /\*\*Tarih:\*\*\s*(\d{4}-\d{2}-\d{2})/;
+const PRODUCT_CHANGE = /^(fix|feat|perf)(\([^)]*\))?!?:/;
+const FORM_TITLE_SINCE = '2026-12-11';
+
+export function acceptanceReports(files) {
+  return files
+    .filter(({ path }) => path.startsWith(`${ACCEPTANCE_DIR}raporlar/`) && path.endsWith('-kabul-raporu.md'))
+    .map(({ path, text }) => {
+      const m = ACCEPTED_LINE.exec(text);
+      return {
+        path,
+        text,
+        candidate: m?.[1],
+        release: m?.[2],
+        date: REPORT_DATE.exec(text)?.[1],
+        module: /-(t\d+)-kabul-raporu\.md$/.exec(path)?.[1].toUpperCase(),
+      };
+    });
+}
+
+// commits: [{ sha, subject }] — adaydan rapor tarihine kadar src/'yi degistirenler.
+export function postCandidateProblems(report, commits) {
+  const errors = [];
+  for (const { sha, subject } of commits.filter((c) => PRODUCT_CHANGE.test(c.subject))) {
+    const refs = [...subject.matchAll(/#(\d+)/g)].map((m) => m[1]);
+    if (!refs.some((n) => new RegExp(`#${n}\\b`).test(report.text))) {
+      errors.push(`${report.path}: ${report.candidate} adayından sonra main'e gelen "${subject}" (${sha.slice(0, 7)}) raporda anılmıyor; kabul edilen sürümde yok, karar ve İK bilgisi gerekir (sürüm kontrol listesi B1, #486)`);
+    }
+  }
+  return errors;
+}
+
+function lastVersion(text) {
+  const rows = text.split('\n').filter((l) => /^\| \d{4}-\d{2}-\d{2} \| \**v?\d+(\.\d+)* /.test(l));
+  return /^\| \d{4}-\d{2}-\d{2} \| \**v?(\d+(?:\.\d+)*)/.exec(rows.at(-1) ?? '')?.[1] ?? null;
+}
+
+// planText ve report: modulun kabul plani ve raporu; files: tum belgeler.
+export function evidenceVersionProblems(report, planText, files) {
+  const errors = [];
+  const names = new Set([...`${planText}\n${report.text}`.matchAll(/\b(\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.md)\b/g)].map((m) => m[1]));
+  for (const name of names) {
+    const doc = files.find(({ path }) => /^docs\/33061\/[^/]+\/raporlar\//.test(path) && path.endsWith(`/${name}`));
+    if (!doc) continue;
+    const version = lastVersion(doc.text);
+    if (version && Number(version.split('.')[0]) < 1) {
+      errors.push(`${doc.path}: ${report.module} kabul kanıtı olarak anılıyor ama sürümü ${version}; kabul kanıtı olan rapor 1.x olur (sürüm kontrol listesi B1, #486)`);
+    }
+  }
+  return errors;
+}
+
+export function formTitleProblems(formPath, formText, planText) {
+  const date = /(\d{4}-\d{2}-\d{2})-t\d+-kabul-formu\.md$/.exec(formPath)?.[1];
+  if (!date || date < FORM_TITLE_SINCE) return [];
+  const topics = new Map(planText.split('\n')
+    .map((l) => /^\| (T-\d{2}) \| ([^|]+?) \|/.exec(l)).filter(Boolean).map((m) => [m[1], m[2].trim()]));
+  const errors = [];
+  for (const m of formText.matchAll(/^\| (T-\d{2}) — ([^|]+?) \|/gm)) {
+    const topic = topics.get(m[1]);
+    if (!topic) errors.push(`${formPath}: ${m[1]} kabul planında yok`);
+    else if (m[2].trim() !== topic) errors.push(`${formPath}: ${m[1]} başlığı "${m[2].trim()}", planda "${topic}"; form başlıkları plandan aynen alınır (TEC.11 YAKLAŞIM §2 adım 5, #486)`);
+  }
+  return errors;
+}
+
+function commitsSince(candidate, date) {
+  const out = execFileSync('git', [
+    'log', '--format=%H%x09%s', `${candidate}..HEAD`, `--until=${date}T23:59:59+03:00`, '--', 'src',
+    ':(exclude)src/backend/tests', ':(exclude,glob)**/__tests__/**', ':(exclude,glob)**/*.test.ts',
+    ':(exclude,glob)**/*.test.tsx', ':(exclude)src/frontend/dsg-hrms-web/src/test', ':(exclude)src/frontend/dsg-hrms-web/e2e',
+  ], { cwd: ROOT, encoding: 'utf8' });
+  return out.split('\n').filter(Boolean).map((l) => {
+    const [sha, subject] = l.split('\t');
+    return { sha, subject };
+  });
+}
+
 // ------------------------------------------------------------------ calistir
 
 function markdownFiles() {
@@ -1101,6 +1196,57 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ Entegrasyon raporu: ${tags.filter(({ tag: t }) => !TAG_EXEMPT.has(t)).length} sürüm etiketi (v0.1.0 hariç) raporlarda; ${sygDocs.length} SYG'nin şema denetimi tabloları TEC.8'de`);
+    }
+  }
+}
+
+// --- 17. kabul kaniti (#486)
+{
+  // Once denetimin kendisi: anilmayan aday sonrasi duzeltme, taslak numarali kanit raporu ve
+  // plandan sapan form basligi yakalanmali; dogrulari gecmeli.
+  const sample = { path: 'r.md', module: 'T9', candidate: 'v9.9.0-rc.1', text: '# R\n\n#470 görünüm seçimi\n' };
+  const unlisted = postCandidateProblems(sample, [
+    { sha: 'abcdef1', subject: 'fix(web): güvenlik yükseltmesi (#473) (#474)' },
+    { sha: 'abcdef2', subject: 'docs(x): y (#1)' },
+  ]);
+  const listed = postCandidateProblems(sample, [{ sha: 'abcdef1', subject: 'fix(personel): görünüm (#469) (#470)' }]);
+  const measured = { path: 'docs/33061/TEC.9-dogrulama/raporlar/2099-01-01-t9-olcum.md', text: '# O\n\n| 2099-01-01 | 0.5 | x | - |\n' };
+  const cited = { ...sample, text: 'bkz. 2099-01-01-t9-olcum.md' };
+  const draft = evidenceVersionProblems(cited, '', [measured]);
+  const final = evidenceVersionProblems(cited, '', [{ ...measured, text: `${measured.text}| 2099-01-02 | 1.0 | y | - |\n` }]);
+  const plan = '| T-10 | "Geçen yıl hangi şubedeydi?" | yorum |\n';
+  const staleTitle = formTitleProblems('k/2099-01-01-t9-kabul-formu.md', '| T-10 — Geçmiş, devreye alma gününden başlar | Uygun |\n', plan);
+  const sameTitle = formTitleProblems('k/2099-01-01-t9-kabul-formu.md', '| T-10 — "Geçen yıl hangi şubedeydi?" | Uygun |\n', plan);
+  const reports = acceptanceReports(docs);
+  if (unlisted.length !== 1 || listed.length !== 0 || draft.length !== 1 || final.length !== 0 || staleTitle.length !== 1 || sameTitle.length !== 0) {
+    fail('Kabul kanıtı denetimi kendi sınamasını geçemedi (#486)');
+  } else if (!reports.length || reports.some((r) => !r.candidate || !r.date || !r.module)) {
+    fail('Kabul kanıtı: kabul raporu bulunamadı ya da "Kabul edilen sürüm" / "Tarih" satırı okunamadı (#486)');
+  } else {
+    const errors = [];
+    let commitCount = 0;
+    let formCount = 0;
+    for (const r of reports) {
+      const planText = docs.find(({ path }) => path === `${ACCEPTANCE_DIR}${r.module}-kabul-plani.md`)?.text ?? '';
+      let commits;
+      try {
+        commits = commitsSince(r.candidate, r.date);
+      } catch {
+        errors.push(`${r.path}: ${r.candidate} etiketinden geçmiş okunamadı; CI adımı tam geçmişi ve etiketleri çekmeli (#486)`);
+        continue;
+      }
+      commitCount += commits.filter((c) => PRODUCT_CHANGE.test(c.subject)).length;
+      errors.push(...postCandidateProblems(r, commits), ...evidenceVersionProblems(r, planText, docs));
+      for (const form of docs.filter(({ path }) => path.startsWith(`${ACCEPTANCE_DIR}kayitlar/`) && path.endsWith(`-${r.module.toLowerCase()}-kabul-formu.md`))) {
+        formCount++;
+        errors.push(...formTitleProblems(form.path, form.text, planText));
+      }
+    }
+    if (errors.length) {
+      fail(`Kabul kanıtı: ${errors.length} sorun (#486)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ Kabul kanıtı: ${reports.length} kabul raporu adaydan sonraki ${commitCount} uygulama düzeltmesini anıyor; anılan raporlar 1.x; ${formCount} form (başlık kuralı ${FORM_TITLE_SINCE} sonrası formlarda)`);
     }
   }
 }
