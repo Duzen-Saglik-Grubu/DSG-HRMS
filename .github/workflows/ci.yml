@@ -435,3 +435,51 @@ jobs:
             src/frontend/dsg-hrms-web/playwright-report/
             src/frontend/dsg-hrms-web/test-results/
           if-no-files-found: ignore
+
+  # ------------------------------------------------------------------
+  # Kurulum ve geri donus betikleri (#493)
+  # ------------------------------------------------------------------
+  # deploy-uat.sh, rollback-uat.sh ve verify-uat.sh gecici bir yiginda, degistirilmeden
+  # calisir: "ssh" yerel kabuga yonlenir, sunucu dizini ve sirlar bu calisma icin uretilir.
+  # T1'de dort betik kusuru ilk canli kullanimda bulundu (#430, #441, #444, #446).
+  # Senaryo: .github/scripts/uat-local-test.sh.
+  uat-scripts:
+    name: Kurulum ve geri donus betikleri (yerel kip)
+    runs-on: ubuntu-latest
+    # deploy-uat.sh kurulan commit'in CI sonucunu okur (gh run list).
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 45
+
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+        with:
+          # Kurulum surumu "git describe --tags" ile, main atasi denetimi gecmisle yapilir.
+          fetch-depth: 0
+
+      - name: .NET kur
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: EF araclarini kur
+        run: dotnet tool install --global dotnet-ef --version 10.0.12
+
+      # Kurulum betigi 15 GB bos alan ister (#450); calisticida kullanilmayan araclar silinir.
+      - name: Disk alani ac
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Kurulum ve geri donus senaryosu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/uat-local-test.sh
+
+      - name: Yigin gunlugu (hata durumunda)
+        if: failure()
+        run: |
+          docker ps -a --filter name=dsg-hrms-uat
+          docker logs dsg-hrms-uat-api 2>&1 | tail -100
