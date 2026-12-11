@@ -23,7 +23,7 @@ import { format, parseISO } from 'date-fns';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/shared/api/problemDetails';
-import { queryKeys } from '@/shared/api/queryKeys';
+import { invalidatePersonRecord } from '@/shared/api/personnelCache';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { marriageApi, type Marriage } from '../api/marriageApi';
 import { displayDate } from '../display';
@@ -51,7 +51,7 @@ export function MarriageActions({ personId, marriage, canEdit }: MarriageActions
   const recorded = marriage.marriageDate !== null;
 
   // Kart iki anahtarla okunur (kisi karti ve Profilim); ikisi de yenilenir (#357).
-  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.personnel.cards });
+  const refresh = () => invalidatePersonRecord(queryClient);
 
   if (!marriage.editable) {
     return canEdit ? (

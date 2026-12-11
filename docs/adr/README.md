@@ -79,7 +79,7 @@ değildir.
 | [ADR-0012](ADR-0012-bildirim-altyapisi.md) | Bildirim Altyapısı | Kabul Edildi | 2026-11-14 (0.6) | E-posta/SMS/uygulama içi, NetGSM standart servisi, dayanıklılık |
 | [ADR-0013](ADR-0013-dosya-saklama.md) | Dosya Saklama ve Güvenlik Taraması | Kabul Edildi | 2026-11-14 (0.3) | NAS + `IFileStorage`, ClamAV, yükleme/indirme denetimleri |
 | [ADR-0014](ADR-0014-raporlama-ve-disa-aktarma.md) | Raporlama ve Dışa Aktarma | Kabul Edildi; §1 PDF kütüphanesi → ADR-0023 | 2026-11-14 (0.4) | ClosedXML + SkiaSharp (ADR-0023), `export` izni, dışa aktarma kaydı |
-| [ADR-0015](ADR-0015-frontend-mimarisi.md) | Frontend Mimarisi ve Arayüz İlkeleri | Kabul Edildi | 2026-11-22 (0.3) | Modül bazlı yapı, TanStack Query, ortak bileşenler, kullanılabilirlik |
+| [ADR-0015](ADR-0015-frontend-mimarisi.md) | Frontend Mimarisi ve Arayüz İlkeleri | Kabul Edildi | 2026-12-11 (0.4) | Modül bazlı yapı, TanStack Query, ortak bileşenler, kullanılabilirlik |
 | [ADR-0016](ADR-0016-modul-siniri-denetimi.md) | Modül Sınırının Denetimi | Kabul Edildi | 2026-10-22 (0.2) | Bildirilen bağımlılık tablosu; ölçülen ve bildirilen bağımlılıkların birebir karşılaştırılması |
 | [ADR-0017](ADR-0017-iki-adimli-dogrulama-kullanici-tercihi.md) | İki Adımlı Doğrulamanın Kullanıcı Tercihine Bağlanması | Kabul Edildi | 2026-10-14 (1.0) | Parametre yalnızca kullanıma açar; kullanıcı kodla açar, parolayla kapatır; İK kurtarması (`KR-104`) |
 | [ADR-0018](ADR-0018-ortamlarin-verisi.md) | Ortamların Verisi | Kabul Edildi | 2026-10-14 (1.0) | Yerel geliştirme ve UAT gerçek personel verisiyle; CI sentetik (`KR-108`) |
@@ -165,3 +165,4 @@ değerlendirilmelidir:
 | 2026-12-10 | 0.39 | ADR-0011 son değişikliği: §6 A21 (15) entegrasyon raporu (#488) | Bilgi İşlem |
 | 2026-12-10 | 0.40 | ADR-0011 son değişikliği: §6 A21 (14) durum raporu iletimi (#487) | Bilgi İşlem |
 | 2026-12-11 | 0.41 | ADR-0011 son değişikliği: §6 A38 hata kaydında sınıf taraması (#491) | Bilgi İşlem |
+| 2026-12-11 | 0.42 | ADR-0015 son değişikliği: §2 kişi kaydı yenilemesi ve sorgu anahtarı lint kuralları (#506) | Bilgi İşlem |

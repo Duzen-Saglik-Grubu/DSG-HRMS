@@ -1,7 +1,9 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/shared/api/problemDetails';
+import { queryKeys } from '@/shared/api/queryKeys';
+import { watchInvalidations } from '@/test/queryCache';
 import { renderWithProviders } from '@/test/render';
 import { marriageApi, type Marriage } from '../../api/marriageApi';
 import { MarriageActions } from '../MarriageActions';
@@ -67,6 +69,7 @@ describe('MarriageActions', () => {
 
   it('onaydan sonra siler', async () => {
     const remove = vi.spyOn(marriageApi, 'remove').mockResolvedValue();
+    const cache = watchInvalidations();
     const user = userEvent.setup();
     renderWithProviders(<MarriageActions personId="p-1" marriage={RECORDED} canEdit />);
 
@@ -76,6 +79,15 @@ describe('MarriageActions', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Evlilik bilgisini sil' }));
 
     expect(remove).toHaveBeenCalledWith('p-1');
+    await waitFor(() => expect(cache.covers(queryKeys.personnel.persons)).toBe(true));
+    // #506: liste bu alanla suzulur; kart kadar liste de yenilenir.
+    for (const key of [
+      queryKeys.personnel.card('p-1'),
+      queryKeys.personnel.me,
+      queryKeys.personnel.list('status=active'),
+    ]) {
+      expect(cache.covers(key)).toBe(true);
+    }
   });
 
   it('medeni hal Evli degilse duzenlenemez; izni olana nedeni yazar', () => {

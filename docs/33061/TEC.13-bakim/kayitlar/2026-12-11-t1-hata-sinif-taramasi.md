@@ -36,9 +36,9 @@ Aşağıdakiler hata olarak kaydedilmedi. Hata olup olmadıkları bir karara ba�
 
 | # | Konu | Yer | Durum |
 |---|---|---|---|
-| K-1 | Hesap araması, Türkçe büyük/küçük harf kuralına göre katı arıyor (ASCII "ISMAIL" yazılırsa "İSMAİL" bulunmaz). Personel araması ise ASCII'ye indirip arıyor; iki ekran farklı sonuç veriyor | `Infrastructure/Identity/AccountAdministrationStore.cs:46-51` | Karar bekliyor: Bilgi İşlem |
-| K-2 | Hızlı arama "Aktif" seçiliyken eski sicil numarasında da eşleşiyor | `Infrastructure/Personnel/PersonnelQuery.cs:502-503` | Karar bekliyor: SYG-PERS-030 ile ADR-0019 §6 karşılaştırılır |
-| K-3 | Ertelenmiş bildirim denemesi bellekte tutuluyor; uygulama yeniden başlarsa kaybolur. Kayıp sessiz değil, `deferred-lost` olarak yazılıyor | `Infrastructure/Notifications/NotificationDispatcher.cs:210-240` | Karar bekliyor: kalıcı kuyruk gerekir mi |
+| K-1 | Hesap araması, Türkçe büyük/küçük harf kuralına göre katı arıyor (ASCII "ISMAIL" yazılırsa "İSMAİL" bulunmaz). Personel araması ise ASCII'ye indirip arıyor; iki ekran farklı sonuç veriyor | `Infrastructure/Identity/AccountAdministrationStore.cs:46-51` | Karar verildi (2026-12-11, Doğuş Uçanok): düzenleme gerekmez |
+| K-2 | Hızlı arama "Aktif" seçiliyken eski sicil numarasında da eşleşiyor | `Infrastructure/Personnel/PersonnelQuery.cs:502-503` | Karar verildi (2026-12-11, Doğuş Uçanok): düzenleme gerekmez |
+| K-3 | Ertelenmiş bildirim denemesi bellekte tutuluyor; uygulama yeniden başlarsa kaybolur. Kayıp sessiz değil, `deferred-lost` olarak yazılıyor | `Infrastructure/Notifications/NotificationDispatcher.cs:210-240` | Karar verildi (2026-12-11, Doğuş Uçanok): düzenleme gerekmez; kayıp `deferred-lost` olarak görünür kalır |
 | Ö-1 | Ortak test sarmalayıcısı StrictMode kullanmıyor. #315 sınıfına yalnızca bir test bakıyor | `src/test/render.tsx` | Öneri; #315 sınıfının kalıcı önlemini genişletir |
 
 ## Değişiklik Geçmişi
@@ -46,3 +46,4 @@ Aşağıdakiler hata olarak kaydedilmedi. Hata olup olmadıkları bir karara ba�
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-12-11 | 1.0 | İlk tarama: 8 hata, 6 sınıf, 4 açık örnek (#506) (#491) | Bilgi İşlem |
+| 2026-12-11 | 1.1 | K-1…K-3 kararları işlendi: düzenleme gerekmez; #506 düzeltmesi PR #508 (#506) | Bilgi İşlem |

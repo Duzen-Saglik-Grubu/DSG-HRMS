@@ -78,8 +78,9 @@ export function SyncRunsPage() {
     if (wasRunning.current) {
       wasRunning.current = false;
       setAwaitingSince(null);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.personnel.syncFreshness });
-      void queryClient.invalidateQueries({ queryKey: ['personnel', 'quality'] });
+      // Calisma LOGO'dan butun personel verisini yeniler: kart, liste, suzgec secenekleri,
+      // veri kalitesi ve tazelik birlikte bayatlar (#506).
+      void queryClient.invalidateQueries({ queryKey: queryKeys.personnel.all });
     }
   }, [list.data, running, queryClient]);
 

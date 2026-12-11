@@ -76,6 +76,29 @@ export default tseslint.config(
       // Yanlislikla birakilan hata ayiklama ciktisi uretime gitmemeli.
       'no-console': ['error', { allow: ['warn', 'error'] }],
 
+      // Onbellek yenilemesi ekran ekran elle sayilinca okuyan ekranlardan biri unutuldu ve
+      // 60 sn bayat kaldi; ayni sinif uc kez cikti (#357, #419, #506).
+      'no-restricted-syntax': [
+        'error',
+        {
+          // Sorgu anahtari yalnizca queryKeys'ten gelir: elle yazilan dizi onekleri kaydirir.
+          selector: "Property[key.name='queryKey'] > ArrayExpression",
+          message:
+            'Sorgu anahtarini elle yazmayin; @/shared/api/queryKeys kullanin (#506). ' +
+            'Yeni anahtar oraya eklenir.',
+        },
+        {
+          // Kisi kaydi degisince kart ve liste birlikte yenilenir.
+          selector:
+            'CallExpression[callee.property.name=/^(invalidateQueries|refetchQueries|resetQueries)$/] ' +
+            "MemberExpression[object.object.name='queryKeys'][object.property.name='personnel']" +
+            '[property.name=/^(cards|card|me|persons|list)$/]',
+          message:
+            'Kart veya liste anahtarini tek basina yenilemeyin; invalidatePersonRecord ' +
+            '(@/shared/api/personnelCache) ikisini birlikte yeniler (#357, #419, #506).',
+        },
+      ],
+
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },

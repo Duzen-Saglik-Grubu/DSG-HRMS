@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { format } from 'date-fns';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/shared/api/problemDetails';
+import { queryKeys } from '@/shared/api/queryKeys';
+import { watchInvalidations } from '@/test/queryCache';
 import { renderWithProviders } from '@/test/render';
 import { dutiesApi, type Duty } from '../../api/dutiesApi';
 import { DutyField } from '../DutyField';
@@ -40,6 +42,7 @@ describe('DutyField', () => {
     const assign = vi
       .spyOn(dutiesApi, 'assign')
       .mockResolvedValue({ id: 'd-2', name: 'Hemşire', validFrom: '2026-11-06', validTo: null });
+    const cache = watchInvalidations();
     const user = userEvent.setup();
     renderWithProviders(<DutyField personId="p-1" registryCode="00012" duty={BIOLOGIST} />);
 
@@ -52,6 +55,14 @@ describe('DutyField', () => {
     expect(assign).toHaveBeenCalledWith('p-1', '00012', 'g-2', format(new Date(), 'yyyy-MM-dd'));
     expect(dutiesApi.options).toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // #506: liste bu alanla suzulur; kart kadar liste de yenilenir.
+    for (const key of [
+      queryKeys.personnel.card('p-1'),
+      queryKeys.personnel.me,
+      queryKeys.personnel.list('status=active'),
+    ]) {
+      expect(cache.covers(key)).toBe(true);
+    }
   });
 
   it('gecmis bir tarihten baslatilabilir', async () => {
