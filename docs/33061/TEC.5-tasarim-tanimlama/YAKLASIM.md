@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.5-YAK
 **Süreç:** TEC.5 — Tasarım Tanımlama
-**Son güncelleme:** 2026-11-20
+**Son güncelleme:** 2026-12-11
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir. Ayrıca `PA 2.1` için hedef, sorumluluk, kaynak ve arayüzler (§1, §3, §4).
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -103,6 +103,13 @@ yapıldı ve T1'e girdi oldu (`raporlar/2026-10-20-tasarim-gozden-gecirme.md`).
 
 **Uygulamalar:** T3 (`raporlar/2026-10-20-tasarim-gozden-gecirme.md`), T1 (`raporlar/2026-10-22-t1-tasarim-gozden-gecirme.md`; dört yüksek önemli bulgu, ADR revizyonu #268).
 
+**Karar tersine dönerken (#495):** Bir değişiklik talebi bir ADR kararını tersine çeviriyor ya da
+yerine başka bir çözüm koyuyorsa (`KR-099` (2)), **uygulama PR'ından önce** yeni ADR taslağı
+adım 2'deki gibi bağımsız gözden geçirilir. Bulgular ve sınıflandırma değişiklik talebi
+issue'suna yazılır; uygulama PR'ı yeni ADR'yi anar. T1'de `KR-147` ve `KR-148` bu adım olmadan
+ADR-0021'e yerinde işlendi; sınıflandırma modül sonu denetiminde yakalandı (B-10) ve
+ADR-0024 ile kapandı (`KR-157`).
+
 **Bağımsızlık sınırı:** Alt ajan, geliştirme yardımcısıyla aynı model ailesindendir.
 İnceleme kurum dışı veya insan bağımsızlığı sağlamaz; kalan risk R-23'tür.
 
@@ -130,6 +137,7 @@ riskleri R-05 ve R-23 olarak izlenir.
 | API sözleşme denetimi | Koddan üretilen OpenAPI belgesi depodakiyle aynı | `.github/workflows/api-contract-check.yml` |
 | Üretilen API tipleri | Frontend tipleri OpenAPI belgesiyle aynı | `ci.yml`, "Uretilen API tipleri guncel mi" |
 | Migration denetimi | EF modeli ile migration'lar arasında bekleyen değişiklik yok (ADR-0004) | `ci.yml`, `migration-check` |
+| Karar ve ADR tutarlılığı | ADR dizini ve başlık karar listesi; `KR-099` sınıflandırması (değişiklik talebiyle gelen ya da değiştirilmiş kararı anan geçmiş satırı dahil); "Değiştirildi → KR-x" bağı; geçmiş tablolarında sürüm ve tarih sırası; SYG başlığının "Kaynak" ve "Tasarım" satırları (ADR-0011 A21 (3) ve (16)) | `.github/scripts/doc-consistency-check.mjs` |
 
 ---
 
@@ -207,3 +215,4 @@ geçirilir.
 | 2026-10-22 | 1.4 | §2.5: T1 tasarım gözden geçirmesi uygulandı (#267) | Bilgi İşlem |
 | 2026-11-14 | 1.5 | §1.1, §7 (a): T1 diyagram belgesi; SYG §2.2 ve §2.5 yollarının ve kapsamının CI denetimi (T1 geliştirme sonu denetimi TEC.5-11, #389) | Bilgi İşlem |
 | 2026-11-20 | 1.6 | §8: Durum sütunu eklendi; durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408) | Bilgi İşlem |
+| 2026-12-11 | 1.7 | §2.5: kararı tersine çeviren değişiklik talebinde uygulama PR'ından önce bağımsız gözden geçirme; §4: karar ve ADR tutarlılığı denetimi (T1 modül sonu denetimi B-10, #495) | Bilgi İşlem |

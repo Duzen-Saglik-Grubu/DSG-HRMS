@@ -37,12 +37,16 @@ Bu proje için iki nedenle kritiktir:
      `KR-099` gerekçesiyle kayda geçer.
    - **CI denetler (#389):** `doc-consistency-check.mjs`; T3'te iki kez, T1'de üçüncü kez
      ADR'ler kararların gerisinde kaldığı için (T1 geliştirme sonu denetimi TEC.5-9).
-     Denetim dört şeye bakar:
+     Denetim şunlara bakar:
      - Bu dizindeki "Son değişiklik", ADR'nin değişiklik geçmişinin son satırıyla aynı.
      - Geçmişte anılan her `KR`, ADR başlığındaki "Karar defteri karşılığı" satırında var.
      - ADR'yi "bu kararla" revize eden karar sınıflandırılmış.
      - Revize edilen bir paydaş gereksinimine "İlgili gereksinimler" başlığında dayanan ADR,
        kararı anıyor.
+     - **#495:** ADR geçmişinde değişiklik talebiyle gelen ya da değiştirilmiş bir kararı anan
+       satırın kararı sınıflandırılmış: aynı ADR'nin geçmişinde `KR-099` gerekçeli bir satır ya da
+       yeni ADR'nin **Değiştirdiği:** satırı. "Değiştirildi → KR-x" diyen kararın kimliği
+       KR-x'in metninde geçiyor. Geçmiş tablolarında sürüm tekil ve artan, tarih azalmıyor.
 3. Her ADR, `docs/karar-kayit-defteri.md` içindeki ilgili `KR-NNN` kayıtlarına atıf
    yapar. Karar defteri **ne** karar verildiğini, ADR **neden** karar verildiğini tutar.
 4. Yeni ADR `docs/sablonlar/ADR-sablonu.md` şablonuyla oluşturulur.
@@ -76,7 +80,7 @@ değildir.
 | [ADR-0009](ADR-0009-loglama-denetim-izi-ve-kvkk.md) | Loglama, Denetim İzi ve KVKK | Kabul Edildi; §7 → ADR-0018 | 2026-11-14 (0.11) | Üç kayıt türü, maskeleme, erişim kaydı, saklama ve imha |
 | [ADR-0010](ADR-0010-api-sozlesmesi-ve-hata-yonetimi.md) | API Sözleşmesi ve Hata Yönetimi | Kabul Edildi | 2026-11-14 (0.4) | OpenAPI, Problem Details, sayfalama, eşzamanlılık; API'de HTTPS zorunluluğu (`KR-093`) |
 | [ADR-0011](ADR-0011-test-stratejisi.md) | Test Stratejisi ve Kalite Kapıları | Kabul Edildi; §7 Veri sütunu → ADR-0018 | 2026-12-11 (0.32) | Test piramidi, kapsam eşikleri, Testcontainers, kalite kapısı tanımı ve tek kapı listesi |
-| [ADR-0012](ADR-0012-bildirim-altyapisi.md) | Bildirim Altyapısı | Kabul Edildi | 2026-11-14 (0.6) | E-posta/SMS/uygulama içi, NetGSM standart servisi, dayanıklılık |
+| [ADR-0012](ADR-0012-bildirim-altyapisi.md) | Bildirim Altyapısı | Kabul Edildi | 2026-11-16 (0.7) | E-posta/SMS/uygulama içi, NetGSM standart servisi, dayanıklılık |
 | [ADR-0013](ADR-0013-dosya-saklama.md) | Dosya Saklama ve Güvenlik Taraması | Kabul Edildi | 2026-11-14 (0.3) | NAS + `IFileStorage`, ClamAV, yükleme/indirme denetimleri |
 | [ADR-0014](ADR-0014-raporlama-ve-disa-aktarma.md) | Raporlama ve Dışa Aktarma | Kabul Edildi; §1 PDF kütüphanesi → ADR-0023 | 2026-11-14 (0.4) | ClosedXML + SkiaSharp (ADR-0023), `export` izni, dışa aktarma kaydı |
 | [ADR-0015](ADR-0015-frontend-mimarisi.md) | Frontend Mimarisi ve Arayüz İlkeleri | Kabul Edildi | 2026-12-11 (0.4) | Modül bazlı yapı, TanStack Query, ortak bileşenler, kullanılabilirlik |
@@ -85,9 +89,10 @@ değildir.
 | [ADR-0018](ADR-0018-ortamlarin-verisi.md) | Ortamların Verisi | Kabul Edildi | 2026-10-14 (1.0) | Yerel geliştirme ve UAT gerçek personel verisiyle; CI sentetik (`KR-108`) |
 | [ADR-0019](ADR-0019-personel-verisine-erisim-kapsam-ve-alan-gorunurlugu.md) | Personel Verisine Erişim: Kapsam ve Alan Görünürlüğü | Kabul Edildi | 2026-11-16 (1.6) | `All`/`Self` kapsam, kapsamlı sorgu, tek görünürlük politikası (yanıt, filtre, dışa aktarma); liste erişim kaydında kişi kimlikleri (`KR-121`) |
 | [ADR-0020](ADR-0020-ozel-nitelikli-verinin-sifrelenmesi.md) | Özel Nitelikli Verinin Şifrelenmesi | Kabul Edildi | 2026-11-14 (1.6) | Kan grubu AES-256-GCM, ayrı anahtar, AAD, blind index yok; yerelde senkronize edilmez (`KR-122`) |
-| [ADR-0021](ADR-0021-t1-veri-modeli-genislemesi.md) | T1 Veri Modeli Genişlemesi | Kabul Edildi | 2026-11-17 (1.9) | Kaynağa göre tablo ayrımı, tarih aralıklı atama (LOGO görevlendirme geçmişinin yansıması) ve görev, fotoğraf özeti ve küçük hâli, Türkçe karaktersiz arama (`KR-123`) |
+| [ADR-0021](ADR-0021-t1-veri-modeli-genislemesi.md) | T1 Veri Modeli Genişlemesi | Kabul Edildi; §2 atama dönemleri → ADR-0024 | 2026-12-11 (1.10) | Kaynağa göre tablo ayrımı, tarih aralıklı atama (LOGO görevlendirme geçmişinin yansıması) ve görev, fotoğraf özeti ve küçük hâli, Türkçe karaktersiz arama (`KR-123`) |
 | [ADR-0022](ADR-0022-t1-yatay-cekirdekler.md) | T1'de Kurulan Yatay Çekirdekler | Kabul Edildi | 2026-11-14 (1.8) | Referans veri, denetim kaydı görüntüleme, İK'ya bildir ve uygulama içi bildirim, dışa aktarma, parametreler (`KR-124`) |
 | [ADR-0023](ADR-0023-pdf-raporlarinin-skiasharp-ile-uretilmesi.md) | PDF Raporlarının SkiaSharp ile Üretilmesi | Kabul Edildi | 2026-11-14 (1.0) | PDFsharp/MigraDoc AGPL-3.0'a geçti; PDF SkiaSharp ile, Noto Sans gömülü; SixLabors.Fonts 1.x'e sabit (`KR-131`) |
+| [ADR-0024](ADR-0024-atama-donemlerinin-logo-gorevlendirme-gecmisinden-esitlenmesi.md) | Atama Dönemlerinin LOGO Görevlendirme Geçmişinden Eşitlenmesi | Kabul Edildi | 2026-12-11 (1.0) | Firma, şube, birim ve ünvan dönemleri yalnızca `LH_001_ASSIGN`'dan; her senkronizasyonda eşitleme, farklı dönem silinir (`KR-148`) |
 
 ---
 
@@ -141,8 +146,8 @@ değerlendirilmelidir:
 | 2026-11-15 | 0.16 | ADR-0011 son değişikliği: §6 kapı listesi güncellendi ve CI denetimine bağlandı (#413) | Bilgi İşlem |
 | 2026-11-16 | 0.17 | ADR-0019 son değişikliği: §6 elle sicil sırası (`KR-146`, #424) | Bilgi İşlem |
 | 2026-11-16 | 0.18 | ADR-0021 1.8: HRMS öncesi dönemler LOGO görevlendirme geçmişinden (`KR-147`, #425) | Bilgi İşlem |
-| 2026-11-17 | 0.19 | ADR-0021 1.9: atama dönemleri tamamen LOGO görevlendirme geçmişinin yansıması (`KR-148`, #432) | Bilgi İşlem |
 | 2026-11-16 | 0.19 | ADR-0011 son değişikliği: §6 A31 sağlık ucu bekleme (#430) | Bilgi İşlem |
+| 2026-11-17 | 0.19.1 | ADR-0021 1.9: atama dönemleri tamamen LOGO görevlendirme geçmişinin yansıması (`KR-148`, #432) | Bilgi İşlem |
 | 2026-11-18 | 0.20 | ADR-0011 son değişikliği: §6 A5 süreli istisna (`KR-149`, #434) | Bilgi İşlem |
 | 2026-11-18 | 0.21 | ADR-0011 son değişikliği: §6 A23 bağlı issue'nun milestone'u (#438) | Bilgi İşlem |
 | 2026-11-18 | 0.22 | ADR-0011 son değişikliği: §6 A31 kapsayıcı sağlık okuması (#441) | Bilgi İşlem |
@@ -166,4 +171,5 @@ değerlendirilmelidir:
 | 2026-12-10 | 0.40 | ADR-0011 son değişikliği: §6 A21 (14) durum raporu iletimi (#487) | Bilgi İşlem |
 | 2026-12-11 | 0.41 | ADR-0011 son değişikliği: §6 A38 hata kaydında sınıf taraması (#491) | Bilgi İşlem |
 | 2026-12-11 | 0.42 | ADR-0015 son değişikliği: §2 kişi kaydı yenilemesi ve sorgu anahtarı lint kuralları (#506) | Bilgi İşlem |
+| 2026-12-11 | 0.43 | ADR-0024 eklendi (`KR-147`, `KR-148`, `KR-157`); ADR-0021 durumu; ADR-0011 son değişikliği: §6 A21 (16); ADR-0012 hücresi geçmişin son satırına (0.7) eşitlendi; kural 2'ye karar ve geçmiş tutarlılığı denetimi; geçmişte iki "0.19" satırı sıraya kondu, sonraki 0.19.1 oldu (#495) | Bilgi İşlem |
 | 2026-12-11 | 0.44 | ADR-0011 son değişikliği: §6 A21 (17) kabul kanıtı (#486) | Bilgi İşlem |
