@@ -1,7 +1,7 @@
 # Risk Kayıt Defteri
 
 **Belge kimliği:** MAN.4-RKD
-**Son güncelleme:** 2026-12-10
+**Son güncelleme:** 2026-12-11
 **Gözden geçirme sıklığı:** Her modül kapanışında ve en geç ayda bir
 **Risk sahibi (genel):** Bilgi İşlem Birim Sorumlusu
 
@@ -128,7 +128,7 @@ raporunda ayrıca ele alınır.
 | **Puan gerekçesi** | **Olasılık 3:** PostgreSQL 14 desteği Kasım 2026'da bitiyor. Üretim altyapısı için kaynak ayrıldı ama hedef tarih belirlenmedi (`KR-103` karar 4); kesimin destek bitişinden sonraya kalması artık neredeyse kesindir. **Etki 2:** Eski sistem yalnızca veri kaynağı olarak kalır ve yeni geliştirme yapılmaz; desteksiz sürümde güvenlik yaması alınamaz. **Etki 2 → 1 (13.11.2026, `KR-139`):** Desteği biten sunucu yalnızca mevcut İK uygulamasının veritabanıdır. Yeni sistem bu sunucuyu hiçbir ortamda kullanmaz; üretim, hazır sunuculardan birine kurulacak güncel PostgreSQL üzerinde çalışır. Mevcut uygulamada geliştirme yapılmadığı için desteğe ihtiyaç duyulmuyor. Kalan etki, eski sistemin kesime kadar güvenlik yaması almamasıdır; sunucu kurum içindedir. |
 | **Sahibi** | Bilgi İşlem |
 | **Önlem** | (1) **Karar (2026-09-04):** Yeni sistem, **ayrı bir sunucuda kurulacak güncel PostgreSQL sürümü** üzerinde çalışacaktır; mevcut sunucu ve sürüm yükseltilmeyecektir. (2) Geçiş tamamlanana kadar mevcut sistem yerinde kalacağı için, kesim tarihi Kasım 2026 sonrasına sarkarsa eski sistem desteksiz sürümde çalışmaya devam eder. Bu süre boyunca eski sistem yalnızca veri kaynağı olarak kullanılacak, yeni geliştirme yapılmayacaktır. (3) Kesim sonrası eski veritabanı salt-okunur arşive alınacaktır. **Güncelleme (2026-10-13):** Puan 6'ya çıktığı için risk aktif takibe alındı ve durum raporlarında ayrıca ele alınır (§1). |
-| **Durum** | **Kabul edildi** — Bilgi İşlem (Doğuş Uçanok), 13.11.2026 (`KR-139`). Puan 3 olduğu için kabul yetkisi RACI'ye göre Bilgi İşlem'dedir. Puanı düşüren değerlendirmeyi ve kabulü aynı kişi yaptı; Üst Yönetim'e durum raporu 4 ile bilgi verilir. **09.12.2026:** Durum raporu 2 ve 3 Üst Yönetim'e iletilmemişti; rapor 4 ile birlikte iletilir ve `KR-139` (1), (2), (4) için Üst Yönetim teyidi istenir (T1 modül sonu denetimi A-01, #487). **Gerçekleşti (12.11.2026):** PostgreSQL 14'ün üretici desteği bitti. Üretim altyapısı proje bittiğinde kurulur; hedef tarih verilmez (`KR-139` (1)) |
+| **Durum** | **Kabul edildi** — Bilgi İşlem (Doğuş Uçanok), 13.11.2026 (`KR-139`). Puan 3 olduğu için kabul yetkisi RACI'ye göre Bilgi İşlem'dedir. Puanı düşüren değerlendirmeyi ve kabulü aynı kişi yaptı; Üst Yönetim'e durum raporu 4 ile bilgi verilir. **09.12.2026:** Durum raporu 2 ve 3 Üst Yönetim'e iletilmemişti; rapor 4 ile birlikte iletilir ve `KR-139` (1), (2), (4) için Üst Yönetim teyidi istenir (T1 modül sonu denetimi A-01, #487). **10.12.2026:** Üst Yönetim puan 3'ü ve kabulü teyit etti (`KR-156`). **Gerçekleşti (12.11.2026):** PostgreSQL 14'ün üretici desteği bitti. Üretim altyapısı proje bittiğinde kurulur; hedef tarih verilmez (`KR-139` (1)) |
 
 ### R-10 — Değerlendirme (rating) çerçevesinin elde bulunmaması
 | | |
@@ -188,7 +188,7 @@ raporunda ayrıca ele alınır.
 | **O / E / Puan** | 3 / 2 / **6** |
 | **Sahibi** | Bilgi İşlem + Üst Yönetim |
 | **Önlem** | (1) **Yatay modüllere öncelik verilecek.** Onay akışı, bildirim, dosya, raporlama, denetim ve çalışma takvimi altyapısı bir kez yazılır; 20 iş modülü aynı altyapıyı kullanır. Bu, tek seferlik değil **20 kez geri dönen** bir yatırımdır (`KR-053`). (2) Modül bağımlılık haritası (`docs/mimari/modul-listesi-ve-bagimliliklar.md`) ile İK'nın ön koşulu tamamlanmamış modül seçmesi engellenir; yeniden çalışma önlenir. (3) Her modül kapanışında hız ölçülür ve kalan modüller için tahmin güncellenir (MAN.2). (4) Kapsam ve takvim beklentisi üst yönetimle dönemsel durum raporlarında paylaşılır. (5) İK onayı beklenirken enine kesen işler yapılarak boş zaman oluşması engellenir. (6) **(09.12.2026)** Kabul oturumu tarihi aday etiketlenmeden önce İK ile kesinleşir; plan §5.2'de hedef tarihi geçmiş satır zamanlanmış taramayla issue'ya döner (#489). |
-| **Durum** | Açık. **09.12.2026 (T1 kapanışı, önlem 3):** T1 çevrimi **50 gün** (G1 19.10 → G2 15.11: 27 gün → G3 08.12: 23 gün; T3: 20 gün). Adaydan kabule 20 gün geçti; oturum İK takvimi nedeniyle iki kez ertelendi (`KR-151`, `KR-152`) ve erteleme plana 10 gün geç işlendi. Plan varsayımı PV1 ("İK UAT için zaman ayırabilecek") T1'de tutmadı. Kaba hız tahmini: iki modülün ortalaması 35 gün; kalan 33 modül sırayla yapılırsa yaklaşık 3 yıl (yatay modüllerin kazancı ve paralel iş hesaba katılmadı). Önlem 4 işlemedi: durum raporları Üst Yönetim'e iletilmedi (#487); tahmin durum raporu 4 ile paylaşılır |
+| **Durum** | Açık. **09.12.2026 (T1 kapanışı, önlem 3):** T1 çevrimi **50 gün** (G1 19.10 → G2 15.11: 27 gün → G3 08.12: 23 gün; T3: 20 gün). Adaydan kabule 20 gün geçti; oturum İK takvimi nedeniyle iki kez ertelendi (`KR-151`, `KR-152`) ve erteleme plana 10 gün geç işlendi. Plan varsayımı PV1 ("İK UAT için zaman ayırabilecek") T1'de tutmadı. Kaba hız tahmini: iki modülün ortalaması 35 gün; kalan 33 modül sırayla yapılırsa yaklaşık 3 yıl (yatay modüllerin kazancı ve paralel iş hesaba katılmadı). Önlem 4 işlemedi: durum raporları Üst Yönetim'e iletilmedi (#487); tahmin durum raporu 4 ile paylaşılır. **10.12.2026:** Üst Yönetim mevcut kapsam ve sırayla devam edilmesini istedi (`KR-156`) |
 
 ### R-16 — Sunucu tarafı dal koruma özelliğinin kullanılamaması
 | | |
@@ -450,3 +450,4 @@ yükseltmelerde majör şema değişikliği olmadığı bilgisiyle **6'dan 3'e d
 | 2026-12-01 | 1.24 | R-18: sertifika 01.12.2026'da yenilendi, bitiş 01.03.2027; kopyalanmayan sertifika ve kalıcı önlem (#386) | Bilgi İşlem |
 | 2026-12-09 | 1.25 | T1 modül kapanışı gözden geçirmesi (#485): dönem olayları işlendi (R-15, R-24, R-25, R-28); R-28 2/2/4 → 3/2/6; R-03, R-09, R-18 güncellendi; özet güncellendi | Bilgi İşlem |
 | 2026-12-10 | 1.26 | R-29: on birinci olay (`Microsoft.Bcl.Cryptography`, GHSA-jhxf-6qff-p2jg, #500); önlem 3 uygulandı (zamanlanmış CI) | Bilgi İşlem |
+| 2026-12-11 | 1.27 | R-09 ve R-15 durumu: Üst Yönetim teyidi (10.12.2026, `KR-156`, #487) | Bilgi İşlem |

@@ -75,7 +75,7 @@ değildir.
 | [ADR-0008](ADR-0008-sir-ve-yapilandirma-yonetimi.md) | Sır ve Yapılandırma Yönetimi | Kabul Edildi | 2026-11-14 (0.3) | User Secrets / ortam değişkeni, `gitleaks`, açılışta doğrulama |
 | [ADR-0009](ADR-0009-loglama-denetim-izi-ve-kvkk.md) | Loglama, Denetim İzi ve KVKK | Kabul Edildi; §7 → ADR-0018 | 2026-11-14 (0.11) | Üç kayıt türü, maskeleme, erişim kaydı, saklama ve imha |
 | [ADR-0010](ADR-0010-api-sozlesmesi-ve-hata-yonetimi.md) | API Sözleşmesi ve Hata Yönetimi | Kabul Edildi | 2026-11-14 (0.4) | OpenAPI, Problem Details, sayfalama, eşzamanlılık; API'de HTTPS zorunluluğu (`KR-093`) |
-| [ADR-0011](ADR-0011-test-stratejisi.md) | Test Stratejisi ve Kalite Kapıları | Kabul Edildi; §7 Veri sütunu → ADR-0018 | 2026-12-10 (0.28) | Test piramidi, kapsam eşikleri, Testcontainers, kalite kapısı tanımı ve tek kapı listesi |
+| [ADR-0011](ADR-0011-test-stratejisi.md) | Test Stratejisi ve Kalite Kapıları | Kabul Edildi; §7 Veri sütunu → ADR-0018 | 2026-12-10 (0.29) | Test piramidi, kapsam eşikleri, Testcontainers, kalite kapısı tanımı ve tek kapı listesi |
 | [ADR-0012](ADR-0012-bildirim-altyapisi.md) | Bildirim Altyapısı | Kabul Edildi | 2026-11-14 (0.6) | E-posta/SMS/uygulama içi, NetGSM standart servisi, dayanıklılık |
 | [ADR-0013](ADR-0013-dosya-saklama.md) | Dosya Saklama ve Güvenlik Taraması | Kabul Edildi | 2026-11-14 (0.3) | NAS + `IFileStorage`, ClamAV, yükleme/indirme denetimleri |
 | [ADR-0014](ADR-0014-raporlama-ve-disa-aktarma.md) | Raporlama ve Dışa Aktarma | Kabul Edildi; §1 PDF kütüphanesi → ADR-0023 | 2026-11-14 (0.4) | ClosedXML + SkiaSharp (ADR-0023), `export` izni, dışa aktarma kaydı |
@@ -163,3 +163,4 @@ değerlendirilmelidir:
 | 2026-12-10 | 0.37 | ADR-0011 son değişikliği: §6 B7 zamanlanmış CI; A21 (6) zamanlamalar (#500) | Bilgi İşlem |
 | 2026-12-10 | 0.38 | ADR-0011 son değişikliği: §6 A21 (8) "Yer" tabloları, A31 doğrulama betiği (#490) | Bilgi İşlem |
 | 2026-12-10 | 0.39 | ADR-0011 son değişikliği: §6 A21 (15) entegrasyon raporu (#488) | Bilgi İşlem |
+| 2026-12-10 | 0.40 | ADR-0011 son değişikliği: §6 A21 (14) durum raporu iletimi (#487) | Bilgi İşlem |
