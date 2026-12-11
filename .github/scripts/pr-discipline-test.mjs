@@ -10,7 +10,7 @@ const {
   templateProblems, hasReviewNote, needsReviewNote, localTrialMissing,
   linkedIssues, issueMilestoneProblems, closingRefs, strayClosingRefs,
   requirementClosingProblems, redMainProblems, failedChecks, forcedPushIssue, TRACEABILITY_CHECK,
-  subjectProblems, classScanProblems,
+  subjectProblems, classScanProblems, riskLinkProblems,
 } = require('./pr-rules.cjs');
 const workflowText = readFileSync('.github/workflows/pr-traceability-check.yml', 'utf8');
 const protectionText = readFileSync('.github/workflows/branch-protection-check.yml', 'utf8');
@@ -272,6 +272,40 @@ check('Hata sablonu ayni basligi ve uc anahtari tasiyor; acilis degeri kapanista
   && ['Sınıf: incelenecek', 'Tarama: incelenecek', 'Kalıcı önlem: incelenecek'].every((k) => bugTemplate.includes(k)), true);
 check('Is akisi kurali bu modulden calistiriyor ve yorumlari okuyor (#491)',
   workflowText.includes('prRules.classScanProblems(') && workflowText.includes('issues.listComments'), true);
+
+console.log('Hata ve duzeltici kayitta risk defteri baglantisi (#489):');
+const REGISTER = '## 2. Risk Kayıtları\n\n### R-24 — UAT kapasitesi\n\n| **Durum** | disk dolu (#450) |\n\n### R-28 — Sessiz kalan otomatik kontrol\n\n| **Durum** | x |\n\n---\n\n## 3. Özet\n\n#478\n';
+const risk = (value) => `### Ne oldu?\n\nx\n\n### Risk defteri\n\n${value}\n\n### traceId\n\n_No response_`;
+const riskBug = (body, comments = [], extra = {}) => ({ number: 450, closing: true, title: '[HATA] UAT diski doldu', labels: ['tur:hata'], body, comments, ...extra });
+check('R-NN defterde ve kayit issue\'yu aniyor: gecer', riskLinkProblems([riskBug(risk('R-24'))], REGISTER), []);
+check('NEGATIF: bolum yok (A-03 turu): duser', riskLinkProblems([riskBug('### Ne oldu?\n\nx')], REGISTER).length, 1);
+check('NEGATIF: sablon bos (_No response_): duser', riskLinkProblems([riskBug(risk('_No response_'))], REGISTER).length, 1);
+check('NEGATIF: kapanista hala "yeni": duser',
+  /yalnızca açılışta/.test(riskLinkProblems([riskBug(risk('yeni'))], REGISTER)[0] || ''), true);
+check('NEGATIF: R-NN defterde yok: duser',
+  /R-99 risk defterinde yok/.test(riskLinkProblems([riskBug(risk('R-99'))], REGISTER)[0] || ''), true);
+check('NEGATIF: R-28 var ama kaydi issue\'yu anmiyor (#478 ozette, kayitta degil): duser',
+  /R-28 kaydı #478'i anmıyor/.test(riskLinkProblems([riskBug(risk('R-28'), [], { number: 478 })], REGISTER)[0] || ''), true);
+check('NEGATIF: iki risk, biri issue\'yu anmiyor: yalniz o duser',
+  riskLinkProblems([riskBug(risk('R-24, R-28 — disk ve tarama'))], REGISTER).length, 1);
+check('NEGATIF: #4500 #450 sayilmaz', riskLinkProblems([riskBug(risk('R-24'), [], { number: 45 })], REGISTER).length, 1);
+check('"risk değil — gerekce": gecer', riskLinkProblems([riskBug(risk('risk değil — tek ekranda görsel kayma'))], REGISTER), []);
+check('NEGATIF: "risk değil" gerekcesiz: duser', riskLinkProblems([riskBug(risk('Risk değil.'))], REGISTER).length, 1);
+check('Son yazilan gecerli: govde "yeni", yorum R-24: gecer',
+  riskLinkProblems([riskBug(risk('yeni'), ['Deftere işlendi.\n\n### Risk defteri\nR-24 — disk'])], REGISTER), []);
+check('Duzeltici faaliyet kaydi da denetlenir',
+  riskLinkProblems([{ number: 489, closing: true, title: '[DÜZELTİCİ] x', labels: ['tur:duzeltici-faaliyet'], body: 'x' }], REGISTER).length, 1);
+check('Refs ile baglanan kayit ve gorev issue\'su denetlenmez',
+  riskLinkProblems([riskBug('x', [], { closing: false }), { number: 7, closing: true, title: '[GÖREV] x', labels: ['tur:gelistirme'], body: 'x' }], REGISTER), []);
+for (const [file, sample] of [['03-bug.yml', 'R-24'], ['05-corrective-action.yml', 'R-24']]) {
+  const form = readFileSync(`.github/ISSUE_TEMPLATE/${file}`, 'utf8');
+  check(`${file}: "Risk defteri" alani zorunlu ve kuralin basligiyla bulunur`,
+    /id: risk\n\s+attributes:\n\s+label: "Risk defteri"[\s\S]*?required: true/.test(form)
+    && riskLinkProblems([riskBug(`### Risk defteri\n\n${sample}`)], REGISTER).length === 0, true);
+}
+check('Is akisi kurali bu modulden calistiriyor, defteri PR\'dan okuyor ve duzeltici kaydin yorumlarini aliyor (#489)',
+  workflowText.includes('prRules.riskLinkProblems(linked, riskRegister)')
+  && workflowText.includes('risk-kayit-defteri.md') && workflowText.includes("|| labels.includes('tur:duzeltici-faaliyet')"), true);
 const RED ={ number: 500, title: '[HATA] main kırmızı: CI' };
 const UNVERIFIED = { number: 501, title: '[HATA] main doğrulanmadı: CI' };
 const BUG = { number: 502, title: '[HATA] Liste suzgeci bos donuyor' };

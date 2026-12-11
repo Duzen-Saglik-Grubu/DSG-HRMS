@@ -61,6 +61,19 @@ body:
     validations:
       required: true
 
+  # Risk defteri baglantisi (#489). T1'de bes olay (#450, #423, #477, KR-151/152, #478-#484)
+  # deftere girmedi (T1 modul sonu denetimi A-03): form riskle bag kurmayi istemiyordu. Kaydi
+  # kapatan PR'in denetimi R-NN'nin defterde oldugunu ve o kaydin bu issue'yu andigini ya da
+  # "risk değil" gerekcesini ister (pr-rules.cjs riskLinkProblems; ADR-0011 A39).
+  - type: textarea
+    id: risk
+    attributes:
+      label: "Risk defteri"
+      description: "Bu hata hangi riskin gerçekleşmesi? İlgili kaydın numarası (R-NN); defterde yoksa \"yeni\" (kapanmadan önce deftere eklenir ve numarası buraya yazılır); risk niteliğinde değilse \"risk değil — gerekçe\". Kayıt kapanırken R-NN kaydı bu issue'yu anar (MAN.4 YAKLAŞIM §2.5)."
+      placeholder: "R-28 / yeni / risk değil — tek ekranda görsel kayma"
+    validations:
+      required: true
+
   - type: input
     id: trace_id
     attributes:

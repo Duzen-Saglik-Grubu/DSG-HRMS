@@ -2,8 +2,8 @@ import { createRequire } from 'node:module';
 
 // Hata kaydi etiket kurali (#393). Sinanan kod, is akisinin require ile yukledigi modulun kendisidir.
 const require = createRequire(import.meta.url);
-const { plan, classScanNote, metadataProblems, metadataNote, METADATA_MARKER } = require('./issue-labels.cjs');
-const { classScanProblems } = require('./pr-rules.cjs');
+const { plan, classScanNote, riskNote, metadataProblems, metadataNote, METADATA_MARKER } = require('./issue-labels.cjs');
+const { classScanProblems, riskLinkProblems } = require('./pr-rules.cjs');
 
 const bug = (severity) => `### Ne oldu?\n\nx\n\n### Şiddet\n\n${severity}\n\n### Sürüm\n\n_No response_`;
 let failures = 0;
@@ -32,6 +32,16 @@ check('Hata olmayan issue -> not yok', classScanNote({ title: '[GÖREV] x', body
 const sample = (classScanNote({ title: '[HATA] main kırmızı: CI', body: red, labels: ['tur:hata'] }) || '').match(/```\n([\s\S]*?)```/)[1];
 check('Nottaki ornek, PR kuralinin basligiyla bulunur (yer tutucular doldurulunca gecer)',
   classScanProblems([{ number: 1, closing: true, title: '[HATA] x', labels: ['tur:hata'], body: sample.replace(/<[^>]*>/g, 'dolu') }]), []);
+
+console.log('Risk defteri notu (#489):');
+check('NEGATIF: sablonsuz main kirmizi kaydi -> not yazilir', riskNote({ title: '[HATA] main kırmızı: CI', body: red, labels: ['tur:hata'] }) !== null, true);
+check('NEGATIF: sablonsuz duzeltici kayit -> not yazilir', riskNote({ title: '[DÜZELTİCİ] x', body: '### Tespit edilen uygunsuzluk\n\nx', labels: ['tur:duzeltici-faaliyet'] }) !== null, true);
+check('Sablonla acilan kayit -> not yok', riskNote({ title: '[HATA] x', body: `${bug('Orta')}\n\n### Risk defteri\n\nyeni`, labels: ['tur:hata'] }), null);
+check('Gorev issue\'su -> not yok', riskNote({ title: '[GÖREV] x', body: 'x', labels: ['tur:gelistirme'] }), null);
+const riskSample = (riskNote({ title: '[HATA] main kırmızı: CI', body: red, labels: ['tur:hata'] }) || '').match(/```\n([\s\S]*?)```/)[1];
+check('Nottaki ornek, PR kuralinin basligiyla bulunur (R-NN doldurulunca gecer)',
+  riskLinkProblems([{ number: 9, closing: true, title: '[HATA] x', labels: ['tur:hata'], body: riskSample.replace('R-NN', 'R-28') }],
+    '### R-28 — x\n\n#9\n'), []);
 
 console.log('Butun issue: tur, surec, milestone (K-47; #465):');
 check('Tam issue', metadataProblems({ labels: ['tur:gelistirme', 'surec:MAN.8'], milestone: { title: 'SK' } }), []);

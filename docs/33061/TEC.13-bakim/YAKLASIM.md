@@ -48,7 +48,7 @@ Bakım, sistemin hizmet verebilir durumda kalmasını sağlar: arızaları gider
 
    Açılışta "incelenecek" kalabilir. Hatayı kapatan PR'ın izlenebilirlik denetimi bölümü issue gövdesinde ya da yorumunda arar ve üç satır dolmadan geçmez (ADR-0011 §6 A38). Şablonsuz açılan kayıtlara (`main` kırmızı, dal koruma) "Hata kaydı etiketleri" iş akışı açılışta bölümü hatırlatan bir not yazar (B4). Neden: T1'de #357 ve #373'ün düzeltmesi yalnızca o örneği kapattı; aynı sınıf #419 ve #469'da yeniden çıktı (T1 modül sonu denetimi B-13, C-03). T1'in kaçan hatalarının geriye dönük taraması: `kayitlar/2026-12-11-t1-hata-sinif-taramasi.md`.
 5. **Kabul adayını etkiliyorsa** yeni aday etiketlenir ve UAT'ye kurulur (TEC.10 §2.2). Örnek: #138 düzeltmesi `v0.2.0-rc.2` ile geldi; `v0.2.0-rc.1`'in yerini aldı (#160). Düzeltme CHANGELOG'un "Düzeltildi" bölümüne yazılır.
-6. **Risk niteliğindeyse** risk defterine de işlenir. Örnek: SMTP sertifikası → R-20, sunucu saati → R-21.
+6. **Risk niteliğindeyse** risk defterine de işlenir. Örnek: SMTP sertifikası → R-20, sunucu saati → R-21. Şablonun "Risk defteri" alanı bağı kurar: `R-NN`, açılışta bilinmiyorsa "yeni", risk değilse `risk değil — <gerekçe>`. Hatayı kapatan PR'ın denetimi `R-NN` kaydının defterde olduğunu ve issue'yu andığını ister; "yeni" kapanışta kabul edilmez (MAN.4 YAKLAŞIM §2.5, ADR-0011 §6 A39; #489).
 
 ### 2.2 `main` kırmızıyken (CONTRIBUTING §1.1)
 
@@ -150,3 +150,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) ve üretime geçişten önc
 | 2026-11-20 | 1.4 | §7: durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408); sertifika listesi #42'ye bağlandı | Bilgi İşlem |
 | 2026-12-10 | 1.5 | §7 zamanlanmış güvenlik taraması kapandı: CI her sabah `main`'de çalışır (#500) | Bilgi İşlem |
 | 2026-12-11 | 1.6 | §2.1 4a sınıf taraması: hata şablonunda "Aynı sınıf başka nerede?", kapanışta CI denetimi (A38), şablonsuz kayda not (B4); T1 geriye dönük taraması (T1 modül sonu denetimi B-13, C-03; #491) | Bilgi İşlem |
+| 2026-12-11 | 1.7 | §2.1 adım 6: şablonda "Risk defteri" alanı, kapanışta CI denetimi (A39) (T1 modül sonu denetimi A-03, #489) | Bilgi İşlem |

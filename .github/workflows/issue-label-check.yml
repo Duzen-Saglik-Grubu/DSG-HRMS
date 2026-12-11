@@ -4,6 +4,7 @@
 # Kural yaziliydi, denetlenmiyordu: T1'de dort hata kaydinda eksikti. Is akisi eksik
 # etiketi kendisi ekler; onceligi sablondaki "Siddet" alanindan turetir, alan yoksa
 # issue'ya not yazar. Elle verilmis oncelik degistirilmez. Kural .github/scripts/issue-labels.cjs'te.
+# [HATA] ve [DUZELTICI] kaydinda "Risk defteri" bolumu yoksa acilista not yazilir (#489).
 
 name: Hata kaydi etiketleri
 
@@ -31,7 +32,7 @@ jobs:
         with:
           retries: 3
           script: |
-            const { plan, classScanNote } = require(process.env.GITHUB_WORKSPACE + '/.github/scripts/issue-labels.cjs');
+            const { plan, classScanNote, riskNote } = require(process.env.GITHUB_WORKSPACE + '/.github/scripts/issue-labels.cjs');
             const issue = context.payload.issue;
             const labels = (issue.labels || []).map(l => l.name || l);
             const { add, note } = plan({ title: issue.title, body: issue.body, labels });
@@ -62,5 +63,16 @@ jobs:
                 repo: context.repo.repo,
                 issue_number: issue.number,
                 body: scanNote,
+              });
+            }
+            // Risk defteri bolumu olmayan [HATA] ve [DUZELTICI] kaydina hatirlatilir; kapanista PR
+            // denetimi bolumu ister (#489).
+            const riskReminder = riskNote({ title: issue.title, body: issue.body, labels });
+            if (riskReminder && context.payload.action === 'opened') {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: riskReminder,
               });
             }

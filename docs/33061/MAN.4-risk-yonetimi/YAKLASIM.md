@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.4-YAK
 **Süreç:** MAN.4 — Risk Yönetimi
-**Son güncelleme:** 2026-12-09
+**Son güncelleme:** 2026-12-11
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: hedefler, gözden geçirme sıklığı, sorumluluklar ve yetkiler, arayüzler. `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -73,9 +73,25 @@ Defter şu durumlarda gözden geçirilir (`risk-kayit-defteri.md` §1):
 |---|---|
 | Modül kapanışı | Tüm açık riskler; modülde ortaya çıkan yeni riskler |
 | Ayda bir | Puanı 6 ve üzeri riskler; tarihli önlemler (örn. `R-20` sertifika bitişi 27.03.2027) |
-| Risk niteliğinde olay (kesinti, güvenlik bulgusu, ortam arızası) | Olay kaydıyla birlikte ilgili risk güncellenir veya yeni risk açılır |
+| Risk niteliğinde olay (kesinti, güvenlik bulgusu, ortam arızası) | Olay kaydıyla birlikte ilgili risk güncellenir veya yeni risk açılır; kayıt issue'yu (`#N`) anar. Bağ issue'nun "Risk defteri" bölümünde kurulur (aşağıda) |
 
-Son gözden geçirme 13.10.2026'dır (T3 modül kapanışı, #206). Aylık sınır bu tarihten sayılır.
+Son gözden geçirmenin tarihi defterin "Son gözden geçirme" satırındadır; aylık sınır o tarihten
+sayılır. Tarih burada tekrarlanmaz (§2.1).
+
+**Olay tetikleyicisi: issue ile defter arasındaki bağ (#489).** `[HATA]` ve `[DÜZELTİCİ]`
+formlarında "Risk defteri" alanı zorunludur: ilgili kaydın numarası (`R-NN`), defterde yoksa
+"yeni", risk niteliğinde değilse `risk değil — <gerekçe>`. Şablonsuz açılan kayda (`main`
+kırmızı, dal koruma) "Hata kaydı etiketleri" iş akışı açılışta bölümü hatırlatır (ADR-0011 §6
+B4). Kaydı kapatan PR'ın denetimi bölümü gövdede ya da bir yorumda arar (A39):
+
+- `R-NN` defterde vardır ve o kaydın bölümü issue'yu anar; olay deftere işlenmeden kayıt
+  kapanmaz. Deftere işleyen değişiklik aynı PR'da olabilir.
+- "yeni" yalnızca açılışta kalabilir; kapanışta risk eklenmiş ve numarası yazılmıştır.
+- `risk değil` gerekçesiz kabul edilmez.
+
+Neden: T1'de beş olay deftere girmedi: #450 (disk), #423 ve #477 (izin listesi), `KR-151` ve
+`KR-152` (kabul ertelemesi), #478–#484 (`main` doğrulanmadı). PR şablonunda risk satırı vardı,
+issue formlarında yoktu (T1 modül sonu denetimi A-03). Olaylar modül kapanışında işlendi (#485).
 
 Her gözden geçirmede aynı PR'da şunlar birlikte güncellenir:
 
@@ -151,7 +167,7 @@ Durum sütunu 14.10.2026'da T3 modül sonu denetimine (MAN.8 Ek A §3) göre gü
 | 1 | `R-25` (puan 6) kabul için Üst Yönetime sunulmadı | #127 | ✅ Kapandı: Üst Yönetim kabul etti (09.10.2026, `KR-103`) |
 | 2 | Risk profili hiçbir zaman Üst Yönetime iletilmedi; durum raporu yok | #127 | ✅ Kapandı: durum raporu 1 (06.10.2026) §4 ve durum raporu 2 (13.10.2026) |
 | 3 | Defterin bölüm sırası bozuk: R-17…R-26 §3 özetinin arkasında, R-11 R-13'ten sonra | — | ✅ Kapandı: defter 1.5 (13.10.2026), yalnızca taşıma |
-| 4 | T3 boyunca (24.09–02.10.2026) deftere hiç risk eklenmedi; olay tetikleyicisi 04.10.2026'da yazıldı. Yeni kuralın işlediği henüz görülmedi | Sonraki modül sonu denetimi | ⚠️ Kısmen: olaylardan R-27 (#190), R-28 (#208), R-29 (#223), R-30 (#207) açıldı. #171, #175 ve 05.10 çalıştırıcı arızası tetikleyici sayılmadı (MAN.8 Ek A §3.4) |
+| 4 | T3 boyunca (24.09–02.10.2026) deftere hiç risk eklenmedi; olay tetikleyicisi 04.10.2026'da yazıldı. Yeni kuralın işlediği henüz görülmedi | #489 | ✅ Kapandı (11.12.2026, #489): T3'te olaylardan R-27…R-30 açıldı, T1'de beş olay deftere girmedi (A-03). Tetikleyici artık issue'nun "Risk defteri" bölümüyle kurulur ve kapanışta CI denetler (§2.5, ADR-0011 A39) |
 | 5 | PR şablonunda "risk etkisi" sorusu yok; risk adayı yakalamak gözden geçirene bağlı | #216 | ✅ Kapandı (#216): PR şablonunun tamamlanma tanımında "Risk defteri gözden geçirildi" maddesi var; CI maddenin silinmesini engeller (#390) |
 
 ---
@@ -170,3 +186,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) gözden geçirilir.
 | 2026-11-14 | 1.3 | §2.1: kayıt sayısı 32; §7 #5 kapandı (#216) (T1 geliştirme sonu denetimi A-13; #392) | Bilgi İşlem |
 | 2026-11-20 | 1.4 | §7: sütun başlığı "Durum"; durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408) | Bilgi İşlem |
 | 2026-12-09 | 1.5 | §2.1: sayım kaldırıldı, defter §3'e atıf (yanlış aralık ve durum sayıları; T1 modül sonu denetimi A-06, #485) | Bilgi İşlem |
+| 2026-12-11 | 1.6 | §2.5: olay tetikleyicisi issue'nun "Risk defteri" bölümüyle, kapanışta CI denetimi (A39) ve şablonsuz kayda not (B4); son gözden geçirme tarihi tekrarlanmaz; §7 #4 kapandı (T1 modül sonu denetimi A-03, #489) | Bilgi İşlem |

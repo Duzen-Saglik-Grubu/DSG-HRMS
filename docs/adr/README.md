@@ -79,7 +79,7 @@ değildir.
 | [ADR-0008](ADR-0008-sir-ve-yapilandirma-yonetimi.md) | Sır ve Yapılandırma Yönetimi | Kabul Edildi | 2026-11-14 (0.3) | User Secrets / ortam değişkeni, `gitleaks`, açılışta doğrulama |
 | [ADR-0009](ADR-0009-loglama-denetim-izi-ve-kvkk.md) | Loglama, Denetim İzi ve KVKK | Kabul Edildi; §7 → ADR-0018 | 2026-11-14 (0.11) | Üç kayıt türü, maskeleme, erişim kaydı, saklama ve imha |
 | [ADR-0010](ADR-0010-api-sozlesmesi-ve-hata-yonetimi.md) | API Sözleşmesi ve Hata Yönetimi | Kabul Edildi | 2026-11-14 (0.4) | OpenAPI, Problem Details, sayfalama, eşzamanlılık; API'de HTTPS zorunluluğu (`KR-093`) |
-| [ADR-0011](ADR-0011-test-stratejisi.md) | Test Stratejisi ve Kalite Kapıları | Kabul Edildi; §7 Veri sütunu → ADR-0018 | 2026-12-11 (0.31) | Test piramidi, kapsam eşikleri, Testcontainers, kalite kapısı tanımı ve tek kapı listesi |
+| [ADR-0011](ADR-0011-test-stratejisi.md) | Test Stratejisi ve Kalite Kapıları | Kabul Edildi; §7 Veri sütunu → ADR-0018 | 2026-12-11 (0.33) | Test piramidi, kapsam eşikleri, Testcontainers, kalite kapısı tanımı ve tek kapı listesi |
 | [ADR-0012](ADR-0012-bildirim-altyapisi.md) | Bildirim Altyapısı | Kabul Edildi | 2026-11-16 (0.7) | E-posta/SMS/uygulama içi, NetGSM standart servisi, dayanıklılık |
 | [ADR-0013](ADR-0013-dosya-saklama.md) | Dosya Saklama ve Güvenlik Taraması | Kabul Edildi | 2026-11-14 (0.3) | NAS + `IFileStorage`, ClamAV, yükleme/indirme denetimleri |
 | [ADR-0014](ADR-0014-raporlama-ve-disa-aktarma.md) | Raporlama ve Dışa Aktarma | Kabul Edildi; §1 PDF kütüphanesi → ADR-0023 | 2026-11-14 (0.4) | ClosedXML + SkiaSharp (ADR-0023), `export` izni, dışa aktarma kaydı |
@@ -172,3 +172,4 @@ değerlendirilmelidir:
 | 2026-12-11 | 0.41 | ADR-0011 son değişikliği: §6 A38 hata kaydında sınıf taraması (#491) | Bilgi İşlem |
 | 2026-12-11 | 0.42 | ADR-0015 son değişikliği: §2 kişi kaydı yenilemesi ve sorgu anahtarı lint kuralları (#506) | Bilgi İşlem |
 | 2026-12-11 | 0.43 | ADR-0024 eklendi (`KR-147`, `KR-148`, `KR-157`); ADR-0021 durumu; ADR-0011 son değişikliği: §6 A21 (16); ADR-0012 hücresi geçmişin son satırına (0.7) eşitlendi; kural 2'ye karar ve geçmiş tutarlılığı denetimi; geçmişte iki "0.19" satırı sıraya kondu, sonraki 0.19.1 oldu (#495) | Bilgi İşlem |
+| 2026-12-11 | 0.45 | ADR-0011 son değişikliği: §6 A39, A40, B8 (#489) | Bilgi İşlem |

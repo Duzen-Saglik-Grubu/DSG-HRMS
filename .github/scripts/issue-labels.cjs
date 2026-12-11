@@ -64,6 +64,31 @@ function classScanNote({ title, body, labels = [] }) {
   ].join('\n');
 }
 
+// --- Risk defteri bolumu (#489) ---
+// [HATA] ve [DUZELTICI] formlari "Risk defteri" alanini zorunlu ister. Is akislarinin actigi
+// ya da elle sablonsuz yazilan kayitlarda alan yoktur; acilista bir kez hatirlatilir. Kaydi
+// kapatan PR'in denetimi bolumu ister (pr-rules.cjs riskLinkProblems).
+const RISK_TITLE = /^#{2,4}\s+Risk defteri\s*$/m;
+
+function isCorrectiveReport({ title = '', labels = [] }) {
+  return /^\[DÜZELTİCİ\]/.test(title) || labels.includes('tur:duzeltici-faaliyet');
+}
+
+function riskNote({ title, body, labels = [] }) {
+  if (!(isBugReport({ title, labels }) || isCorrectiveReport({ title, labels }))) return null;
+  if (RISK_TITLE.test((body || '').replace(/\r\n/g, '\n'))) return null;
+  return [
+    'Bu kayıtta "Risk defteri" bölümü yok. Kayıt kapanmadan önce gövdeye ya da bir yoruma şu bölüm yazılır; kaydı kapatan PR\'ın denetimi R-NN kaydının defterde olduğunu ve bu issue\'yu andığını ister (MAN.4 YAKLAŞIM §2.5; #489):',
+    '',
+    '```',
+    '### Risk defteri',
+    'R-NN — <olay hangi riskin gerçekleşmesi; defterdeki kayda bu issue işlenir>',
+    '```',
+    '',
+    'Risk niteliğinde değilse: `risk değil — <gerekçe>`. Defterde karşılığı yoksa risk eklenir ve numarası yazılır.',
+  ].join('\n');
+}
+
 // --- Butun issue'lar: tur, surec ve milestone (K-47; CONTRIBUTING §10; #465) ---
 //
 // Her issue bir "tur:" ve bir "surec:" etiketi tasir ve bir milestone'a baglidir. Kural
@@ -91,4 +116,4 @@ function metadataNote(problems) {
   ].join('\n');
 }
 
-module.exports = { plan, classScanNote, severityOf, isBugReport, metadataProblems, metadataNote, METADATA_MARKER, METADATA_GRACE_MS };
+module.exports = { plan, classScanNote, riskNote, severityOf, isBugReport, metadataProblems, metadataNote, METADATA_MARKER, METADATA_GRACE_MS };
