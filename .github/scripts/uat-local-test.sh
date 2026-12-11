@@ -74,6 +74,10 @@ LOGO_CONNECTION_STRING=
 EOF
 umask 022
 echo "127.0.0.1 $DOMAIN" | sudo tee -a /etc/hosts >/dev/null
+# Yigin 80 ve 443'e baglanir (sunucudaki gibi). Calistiricida bu portlari tutan bir surec varsa
+# kurulum "failed to bind host" ile durur; neden burada acikca yazilir.
+busy=$(sudo ss -ltnpH "( sport = :80 or sport = :443 )" || true)
+[[ -z "$busy" ]] || die "80/443 calistiricida dolu: $busy"
 export HRMS_DEPLOYER='CI (yerel kip)'
 # PR'da kurulan commit birlestirme commit'idir: main'in atasi degil ve kendi CI'i bu calismadir.
 export ALLOW_NON_MAIN=1 ALLOW_FAILED_CI=1
