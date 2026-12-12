@@ -38,6 +38,9 @@ jobs:
   build-and-test:
     name: Derleme, test ve kapsam
     runs-on: ubuntu-latest
+    env:
+      # Testcontainers'in temizlik kapsayicisi; surum sabitlenir ki onceden cekilebilsin (#513).
+      TESTCONTAINERS_RYUK_CONTAINER_IMAGE: testcontainers/ryuk:0.14.0
 
     steps:
       - name: Depoyu al
@@ -63,6 +66,12 @@ jobs:
       # KAPI 2 - Bicim: dotnet format temiz olmali.
       - name: Bicim denetimi
         run: dotnet format src/backend/Dsg.Hrms.slnx --verify-no-changes --no-restore
+
+      # Docker Hub ilk hatada imaji birakir; 11.12.2026'da kimlik dogrulama servisi 500/504
+      # dondurdu ve main kirmiziya dondu (#513). Imajlar yeniden denemeli once cekilir; sonraki
+      # adimlar yerel kopyayi kullanir (docker-pull-check.mjs denetler, ADR-0011 §6 A43).
+      - name: Test imajlarini cek (yeniden denemeli)
+        run: bash .github/scripts/docker-pull.sh --testcontainers src/backend/tests "$TESTCONTAINERS_RYUK_CONTAINER_IMAGE"
 
       # KAPI 3 - Testler: tamami gecmeli (mimari testleri dâhil - KAPI 5).
       #
@@ -290,9 +299,18 @@ jobs:
             context: src/frontend/dsg-hrms-web
             dockerfile: src/frontend/dsg-hrms-web/Dockerfile
 
+    env:
+      TRIVY_VERSION: 0.74.0
+
     steps:
       - name: Depoyu al
         uses: actions/checkout@v4
+
+      # Docker Hub ilk hatada imaji birakir; 11.12.2026'da kimlik dogrulama servisi 500/504
+      # dondurdu ve main kirmiziya dondu (#513). Imajlar yeniden denemeli once cekilir; sonraki
+      # adimlar yerel kopyayi kullanir (docker-pull-check.mjs denetler, ADR-0011 §6 A43).
+      - name: Imajlari cek (yeniden denemeli)
+        run: bash .github/scripts/docker-pull.sh --dockerfile "${{ matrix.dockerfile }}" "aquasec/trivy:${TRIVY_VERSION}"
 
       - name: Imaji derle
         run: >
@@ -312,8 +330,6 @@ jobs:
       # --ignore-unfixed: yamasi HENUZ YAYIMLANMAMIS aciklar kapiyi kirmaz;
       # yapabilecegimiz bir sey olmadigi icin kalici kirmizi uretirlerdi.
       - name: trivy taramasi
-        env:
-          TRIVY_VERSION: 0.74.0
         run: |
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
@@ -347,8 +363,9 @@ jobs:
       - name: gitleaks kur
         env:
           GITLEAKS_VERSION: 8.30.1
+        # --retry: GitHub surum indirmesi de dis servis; ilk hatada birakmaz (#513).
         run: |
-          curl -sSfL \
+          curl -sSfL --retry 5 --retry-all-errors --retry-delay 10 \
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
             -o gitleaks.tar.gz
           tar -xzf gitleaks.tar.gz gitleaks
@@ -405,6 +422,16 @@ jobs:
       - name: Tarayiciyi kur
         working-directory: src/frontend/dsg-hrms-web
         run: npx playwright install --with-deps chromium
+
+      # Docker Hub ilk hatada imaji birakir; 11.12.2026'da kimlik dogrulama servisi 500/504
+      # dondurdu ve main kirmiziya dondu (#513). Imajlar yeniden denemeli once cekilir; sonraki
+      # adimlar yerel kopyayi kullanir (docker-pull-check.mjs denetler, ADR-0011 §6 A43).
+      - name: Yigin imajlarini cek (yeniden denemeli)
+        run: >
+          bash .github/scripts/docker-pull.sh
+          --compose docker/compose.e2e.yml
+          --dockerfile src/backend/Dsg.Hrms.Api/Dockerfile
+          --dockerfile src/frontend/dsg-hrms-web/Dockerfile
 
       - name: Yigini kur
         run: bash docker/e2e/up.sh

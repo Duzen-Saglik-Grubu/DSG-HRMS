@@ -91,6 +91,12 @@ jobs:
       - name: apt yeniden denemesini denetle
         run: node .github/scripts/apt-retry-check.mjs
 
+      # Imaj ceken her CI isi imajlari once yeniden denemeli ceker (#513). 11.12.2026'da Docker
+      # Hub'in kimlik dogrulama servisi 500/504 dondurdu ve main kirmiziya dondu. Betik once
+      # kendini sinar.
+      - name: Imaj cekmede yeniden denemeyi denetle
+        run: node .github/scripts/docker-pull-check.mjs
+
       # YAKLASIM "Acik noktalar" tablolari (#408): durum hucresi bicimli olmali; kapanmis
       # issue taramasi (main-health-sweep.yml) ancak boyle calisir. T1 denetiminde dort acik
       # satirdan ikisi kapanmis issue'ya dayaniyordu. Betik once kendini sinar.
