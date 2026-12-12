@@ -239,6 +239,7 @@ jobs:
               process.env.GITHUB_WORKSPACE + '/docs/karar-kayit-defteri.md', 'utf8');
 
             const closingIssues = cr.closingIssueNumbers(body);
+            let changeRequest = false;
             for (const number of closingIssues) {
               const { data: issue } = await github.rest.issues.get({
                 owner: context.repo.owner,
@@ -253,6 +254,7 @@ jobs:
                   'duzeltici faaliyet...) olcutlerin sayimi icin gereklidir (MAN.2).');
               }
               if (!issueLabels.includes('tur:degisiklik-talebi')) continue;
+              changeRequest = true;
               const comments = await github.paginate(github.rest.issues.listComments, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -454,6 +456,29 @@ jobs:
                 'PR on yuz kaynagini degistiriyor; tamamlanma tanimindaki "yerel ortamda gercek veriyle denendi" maddesi isaretli degil.' +
                 '\n    Degisiklik onaydan once yerel ortamda denenir ve neyin denendigi "Nasil dogrulandi?" altina yazilir; madde ustu cizilip gecilemez.' +
                 '\n    Ayrinti: .github/PULL_REQUEST_TEMPLATE.md, #395');
+            }
+
+            // --- 9c. Inceleme notu icin degisen alanlar (#494, KR-159) ---
+            //
+            // Onaydaki "Incelenen:" satiri degisen alanlari adlandirir; Dal Koruma Denetimi uyumsuzlugu
+            // birlestirmeden sonra uyari olarak yazar. Inceleyen alanlari onaydan ONCE burada gorur.
+            // Degisiklik talebinde DoD'nin belge maddeleri icin kontrol listesi de gosterilir: T1'de
+            // incelemeye birakilan K-38 ihlallerinin ikisi ayni talep PR'indaydi (#433).
+            const areas = rules.areaNames(rules.changedAreas(files));
+            const reviewHint = 'Inceleme notu icin degisen alanlar: ' + (areas.join(', ') || '—') +
+              '. Onay yorumundaki "İncelenen:" satiri bu alanlari adlandirir (KR-159, CONTRIBUTING §5).';
+            core.notice(reviewHint);
+            await core.summary.addHeading('İnceleme notu (KR-159)', 3).addRaw(reviewHint, true).write();
+            if (changeRequest) {
+              const crChecklist = [
+                'Karar defterine eklenen her satırın durum hücresi kendi kararını gösteriyor (T1: KR-146/KR-147 yer değiştirmişti)',
+                'PG ve SYG başlıklarındaki "Kaynak" ve "Tasarım" satırları bu talebi ve yeni kararları anıyor',
+                'Kabul planında işaretlenen madde çalışan uygulamada doğrulandı; ortam dosyasına bakılarak değil',
+                'İzlenebilirlik matrisinde talebin değiştirdiği gereksinim satırları güncel',
+              ];
+              core.notice('Degisiklik talebi: onaydan once DoD belge maddeleri kontrol listesi (CONTRIBUTING §7) is ozetinde.');
+              await core.summary.addHeading('Değişiklik talebi: onaydan önce belge kontrolü (K-38)', 3)
+                .addList(crChecklist).write();
             }
 
             // --- 10. Gereksinim belgesinde degisiklik gecmisi satiri (#235) ---
