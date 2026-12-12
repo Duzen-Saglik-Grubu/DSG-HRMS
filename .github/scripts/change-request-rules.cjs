@@ -131,6 +131,22 @@ function hasStakeholderApproval(texts, required = []) {
   return missingApprovals(texts, required).length === 0;
 }
 
+// Yorumun gecerli zamani (#496, B-05). Onay satiri mevcut bir yorum DUZENLENEREK eklenebilir:
+// #425'te yorum 10.26'da yazildi, onay satiri 14.28'de duzenlemeyle eklendi; denetim created_at'e
+// baktigi icin duzenlemeyle gelen onay "birlestirmeden once" sayilirdi. Duzenlenmis yorumun
+// zamani son duzenleme zamanidir (GitHub yalnizca son duzenlemeyi verir).
+function commentTime(comment) {
+  const created = new Date(comment.created_at);
+  const updated = comment.updated_at ? new Date(comment.updated_at) : created;
+  return updated > created ? updated : created;
+}
+
+// Birlestirmeden once yazilmis (ve o andan sonra duzenlenmemis) yorumlar.
+function commentsBefore(comments, mergedAt) {
+  const limit = new Date(mergedAt);
+  return (comments || []).filter((c) => commentTime(c) <= limit);
+}
+
 // PR govdesinde kapatilan issue numaralari.
 function closingIssueNumbers(prBody) {
   return [...(prBody || '').matchAll(
@@ -146,4 +162,6 @@ module.exports = {
   issueSection,
   closingIssueNumbers,
   hasRole,
+  commentTime,
+  commentsBefore,
 };

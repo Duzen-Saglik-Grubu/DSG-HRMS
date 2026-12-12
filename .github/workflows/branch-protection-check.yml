@@ -90,8 +90,10 @@ jobs:
                 per_page: 100,
               });
               const mergedAt = new Date(pr.merged_at);
+              // Duzenlenen yorumun zamani son duzenlemedir (#496, B-05; change-request-rules.cjs).
+              const crTime = require(process.env.GITHUB_WORKSPACE + '/.github/scripts/change-request-rules.cjs');
               const approval = comments.find(c =>
-                /onayl[ıi]yorum/i.test(c.body) && new Date(c.created_at) <= mergedAt);
+                /onayl[ıi]yorum/i.test(c.body) && crTime.commentTime(c) <= mergedAt);
 
               if (approval) {
                 core.info(`UYGUN: #${pr.number} onay yorumu ${approval.created_at} (${approval.user.login}).`);
@@ -108,7 +110,7 @@ jobs:
                 const failures = [];
                 const note = !rules.needsReviewNote(files) || comments.find(c =>
                   c.user.login === approval.user.login && rules.hasReviewNote(c.body) &&
-                  new Date(c.created_at) <= mergedAt);
+                  crTime.commentTime(c) <= mergedAt);
                 if (note) {
                   if (note !== true) core.info(`UYGUN: #${pr.number} buyuk PR; inceleme notu ${note.created_at}.`);
                 } else {
@@ -159,7 +161,7 @@ jobs:
                     title: issue.title, body: issue.body,
                     changedFiles: files.map(f => f.filename), register,
                   });
-                  const before = issueComments.filter(c => new Date(c.created_at) <= mergedAt).map(c => c.body);
+                  const before = cr.commentsBefore(issueComments, mergedAt).map(c => c.body);
                   const missing = cr.missingApprovals([issue.body, ...before], required);
                   if (missing.length === 0) {
                     core.info(`UYGUN: #${pr.number} degisiklik talebi #${number} onayi birlestirmeden once kayitli.`);

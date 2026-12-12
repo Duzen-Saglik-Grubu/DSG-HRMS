@@ -601,6 +601,40 @@ export function transmissionProblems(files) {
   return errors;
 }
 
+// 14b. Durum raporunda K1–K6 betikten (#496, B-03): T1'de K1–K6 dort hafta olculmedi; olcum
+// denetimde elle yapildi. 12.12.2026'dan sonraki durum raporu, ölçüt tablosunun yöntemi olarak
+// qa-metrics.mjs cagrisini anar (MAN.2 YAKLASIM §2.5, MAN.8 YAKLASIM §2.5).
+const METRICS_SINCE = '2026-12-12';
+export function metricsProblems(files) {
+  return statusReports(files)
+    .filter(({ path }) => path.slice(REPORT_DIR.length, REPORT_DIR.length + 10) > METRICS_SINCE)
+    .filter(({ text }) => !/qa-metrics\.mjs --since \d{4}-\d{2}-\d{2}/.test(text))
+    .map(({ path }) => `${path}: K1–K6 tablosunda yöntem satırı yok; "node .github/scripts/qa-metrics.mjs --since <tarih> --until <tarih>" çıktısı kullanılır (#496)`);
+}
+
+// 14c. Uretim gecisinde yinelenecek kontroller (#496, C-10): SYG-PERS-065 karsilastirmasinin
+// uretim gecisinde yinelenmesi yalnizca dogrulama ve kabul raporundaydi; gecis plani (TEC.10
+// YAKLASIM §8) anmiyordu. Kural: TEC.9 ve TEC.11 raporlarinda "uretim(e) gecis(in)de yinelen..."
+// diyen satirin andigi her SYG, TEC.10 YAKLASIM §8'deki liste satirinda gecer.
+const REPEAT_REPORTS = /^docs\/33061\/TEC\.(9|11)-[^/]+\/raporlar\/.+\.md$/;
+const REPEAT_LINE = /üretim(?:e)? geçiş(?:in)?(?:te|de)\s+yinelen/i;
+const REPEAT_ROW = /^\|\s*\*\*Üretim geçişinde yinelenecek kabul kontrolleri\*\*.*$/m;
+const TRANSITION_APPROACH = 'docs/33061/TEC.10-gecis/YAKLASIM.md';
+export function productionRepeatProblems(files) {
+  const approach = files.find((f) => f.path === TRANSITION_APPROACH);
+  const row = approach && REPEAT_ROW.exec(approach.text);
+  if (!row) return [`${TRANSITION_APPROACH}: §8'de "Üretim geçişinde yinelenecek kabul kontrolleri" satırı yok (#496)`];
+  const errors = [];
+  for (const { path, text } of files.filter((f) => REPEAT_REPORTS.test(f.path))) {
+    for (const line of text.split('\n').filter((l) => REPEAT_LINE.test(l))) {
+      for (const id of line.match(/SYG-[A-Z]+-\d{3}/g) || []) {
+        if (!row[0].includes(id)) errors.push(`${path}: ${id} üretim geçişinde yinelenecek diyor; TEC.10 YAKLAŞIM §8 listesinde yok (#496)`);
+      }
+    }
+  }
+  return [...new Set(errors)];
+}
+
 // ------------------------------------------------------------------ 15. entegrasyon raporu kabul edilen surumde (#488)
 //
 // TEC.8 YAKLASIM §3.5: entegrasyon raporu modulun kabul edilen surumunu (vX.Y.0) kapsar. T3
@@ -1316,6 +1350,42 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ Durum raporu iletimi: ${reports.length} raporun öncekilerinde iletim tarihi var`);
+    }
+  }
+  // 14b: once denetimin kendisi; eski rapor muaf, yeni rapor yontem satiri olmadan duser.
+  const newReport = (text) => [{ path: p('2026-12-31'), text }];
+  const selfOk = metricsProblems(newReport('# R5\n')).length === 1 &&
+    metricsProblems(newReport('Yöntem: `node .github/scripts/qa-metrics.mjs --since 2026-12-09 --until 2026-12-31`')).length === 0 &&
+    metricsProblems([{ path: p('2026-12-09'), text: '# R4\n' }]).length === 0;
+  if (!selfOk) {
+    fail('Ölçüt yöntemi denetimi kendi sınamasını geçemedi');
+  } else {
+    const errors = metricsProblems(docs);
+    if (errors.length) {
+      fail(`Durum raporu ölçütleri: ${errors.length} sorun (#496)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ Durum raporu ölçütleri: ${METRICS_SINCE} sonrası raporlar K1–K6'yı qa-metrics.mjs ile veriyor`);
+    }
+  }
+}
+
+// --- 14c. uretim gecisinde yinelenecek kontroller (#496, C-10)
+{
+  const approach = (ids) => ({ path: TRANSITION_APPROACH, text: `| **Üretim geçişinde yinelenecek kabul kontrolleri** | ${ids} |\n` });
+  const report = { path: 'docs/33061/TEC.11-gecerleme/raporlar/2026-12-08-t1-kabul-raporu.md', text: '| SYG-PERS-065 üretimde | Karşılaştırma üretime geçişte yinelenir |\n' };
+  const selfOk = productionRepeatProblems([approach('—'), report]).length === 1 &&
+    productionRepeatProblems([approach('SYG-PERS-065 karşılaştırması'), report]).length === 0 &&
+    productionRepeatProblems([report]).length === 1;
+  if (!selfOk) {
+    fail('Üretim geçişi listesi denetimi kendi sınamasını geçemedi');
+  } else {
+    const errors = productionRepeatProblems(docs);
+    if (errors.length) {
+      fail(`Üretim geçişinde yinelenecek kontroller: ${errors.length} sorun (#496)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log('✓ Üretim geçişi: raporlarda yinelenecek denen kontroller TEC.10 §8 listesinde');
     }
   }
 }

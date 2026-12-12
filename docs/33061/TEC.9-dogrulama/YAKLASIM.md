@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.9-YAK
 **Süreç:** TEC.9 — Doğrulama
-**Son güncelleme:** 2026-11-15 (1.4)
+**Son güncelleme:** 2026-12-12 (1.4)
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -60,7 +60,7 @@ Her sistem gereksiniminin yöntemi `SYG-<MODÜL>.md`'deki "Doğrulama" sütunund
 
 | Yöntem | Ne zaman seçilir | Prosedür | Uygunluk ölçütü | Kayıt |
 |---|---|---|---|---|
-| **Test** | Davranış otomatik olarak sınanabiliyorsa (varsayılan) | Birim, entegrasyon veya bileşen testi. Gerçek PostgreSQL kullanılır, In-Memory sağlayıcı kullanılmaz (ADR-0011 §3). | Testler CI'da geçer; test gereksinimi anar | CI çalışması, PR |
+| **Test** | Davranış otomatik olarak sınanabiliyorsa (varsayılan) | Birim, entegrasyon veya bileşen testi. Gerçek PostgreSQL kullanılır, In-Memory sağlayıcı kullanılmaz (ADR-0011 §3). | Testler CI'da geçer; test gereksinimi anar. Kabul kriteri sayısal bir eşik (süre, sayı, oran) taşıyorsa test **o eşiği kurar**: eşiğin iki yanındaki değerle sınar. Testin yalnızca gereksinim kimliğini anması yetmez; #420'de 10 yıl eşiği testte kurulmamıştı (T1 modül sonu denetimi B-09, #496) | CI çalışması, PR |
 | **Analiz** | Performans, kapasite, istatistiksel özellikler | UAT'de ölçüm. Yöntem, senaryo, ham sonuç ve hedefle karşılaştırma yazılır. Sentetik veri kullanılır; gerçek hesaplara dokunulmaz. Yan etkiler kayda geçer. | Ölçülen değer hedefi karşılar | `raporlar/` altında ölçüm raporu |
 | **İnceleme** | Belge, metin veya kapsam kuralları | Ölçüte karşı satır satır gözden geçirme. Mümkünse sonuç bir testle sabitlenir (örn. SYG-KMLK-006). | Bulgu yok ya da bulgular kapatıldı | İnceleme kaydı veya doğrulama raporu |
 | **Gösterim** | Kullanıcının göreceği davranış (ekran düzeni, akış) | Çalışan sistemde gösterim. Testle desteklenir; nihai gösterim kabulde (TEC.11) yapılır. | Gösterim beklenen davranışı sergiler | Kabul kaydı |
@@ -138,3 +138,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) gözden geçirilir.
 | 2026-10-04 | 1.2 | §5, §6: CI kanıt özeti ve kalıcı arşiv kuralı (#136) | Bilgi İşlem |
 | 2026-10-14 | 1.3 | §2.2 madde 4: G2'den sonra gelen değişiklik talebi ve düzeltme rapora işlenir, G2 kabul adayı için yeniden kaydedilir (#209; denetim M-03, YB-01) | Bilgi İşlem |
 | 2026-11-15 | 1.4 | §2.2 madde 1 ve §4: yük betikleri depoda (`tools/load-test/`); uçtan uca senaryo sayısı 22 (#397) | Bilgi İşlem |
+| 2026-12-12 | 1.5 | §3: Test yönteminde sayısal eşiğin testte kurulması (T1 modül sonu denetimi B-09, #496) | Bilgi İşlem |
