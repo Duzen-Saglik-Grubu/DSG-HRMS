@@ -1,7 +1,7 @@
 # UAT Ortamı — Kurulum ve Dağıtım Runbook'u
 
 **Belge kimliği:** TEC.10-RB-001
-**Son güncelleme:** 2026-12-10
+**Son güncelleme:** 2026-12-11
 **İlgili süreçler:** TEC.10 (Geçiş), MAN.5 (Konfigürasyon Yönetimi)
 **İlgili kararlar:** `KR-024`, `KR-038`, `KR-065`, `KR-097`
 
@@ -271,7 +271,7 @@ veridir:
 1. Sürümün commit'ini imaj etiketinden, son migration'ını depodan okur.
 2. Veritabanı şeması sürümden ileriyse ve kopya verilmediyse **durur**. Eski imaj yeni şemayla güvenle çalışmaz.
 3. Kopya verildiyse API ve web durur, veritabanı silinip kopyadan geri yüklenir ve çalışma rolü yeniden uygulanır. Kopya başka bir kurulumunsa, yani son migration tutmuyorsa durur.
-4. Yığını başlatır. Sağlığı, çalışan commit'i ve son migration'ı doğrular.
+4. Yığını başlatır ve kurulumla aynı A6 komutuyla (`verify-uat.sh`) doğrular: sağlık uçları, çalışan commit, son migration, çalışma rolü, günlük (#493). Kontrol düşerse kayıt yazılmaz.
 5. Kayda "(geri dönüş)" satırı yazar.
 
 **Neden migration'ların `Down` yolu kullanılmaz?** `Down` sütun ve tablo düşürür. O sürümden
@@ -295,6 +295,19 @@ kapsayıcısında sınandı: canlı veritabanının kopyası alındı (14,7 MB, 
 (2 sn); 36 tablonun 36'sında satır sayısı ve son migration canlıyla aynıydı. Çalışma rolünün
 yetkileri kopyayla taşındı. Kopya ve geçici kapsayıcı silindi. Betiğin kuru çalıştırması üç
 durumda doğru davrandı. Kayıt: `kayitlar/2026-11-15-uat-geri-donus-sinamasi.md`.
+
+#### 3.6.2 Her PR'da sınama (#493)
+
+T1'de kurulum ve geri dönüş betiklerinin dört kusuru ilk canlı kullanımda bulundu (#430, #441,
+#444, #446). Betikler artık her PR'da CI'da, geçici bir yığında ve değiştirilmeden çalışır
+(ADR-0011 §6 A41): `ssh` yerel kabuğa yönlenir, `/opt/dsg-hrms` ve sır dosyası o çalışma için
+rastgele sırlarla üretilir, alan adı yerel adrese gider. Senaryo kurulumu, yeniden oluşturulan
+API'de doğrulamayı, kuru, kopyasız ve kopyalı geri dönüşü ve şema ilerideyken kopyasız dönüşün
+durmasını sınar (`.github/scripts/uat-local-test.sh`).
+
+CI'da sınanmayanlar sunucuya özgüdür: TLS ve sertifika kancası (§7), dışarıya açık portlar ve
+bekleyen yeniden başlatma (§6), gerçek veriyle kopya boyutu. Bunlar için canlı geri dönüş
+provası (sürüm kontrol listesi A6.1) sürer.
 
 ### 3.7 İmaj saklama ve boş alan (#450)
 
@@ -917,3 +930,4 @@ curl -sI https://insankaynaklaritest.duzen.com.tr/health/live | grep -i "^date";
 | 2026-12-01 | 1.22 | §7.2: sertifika yenilendi, bitiş 01.03.2027 (§1, §6); komuta `--deploy-hook` eklendi (olmadan `certonly` yenileme yapılandırmasındaki kancayı siler, sertifika nginx'e kopyalanmadı); adım 5 ve 6; §7.3 parmak izi karşılaştırması (#386) | Bilgi İşlem |
 | 2026-12-09 | 1.23 | §6: son yeniden başlatma 09.12.2026 (#490); 13.11.2026 yeniden başlatması kayda geçmemişti; yeniden başlatma sonrası A6 ve dağıtım kaydı | Bilgi İşlem |
 | 2026-12-10 | 1.24 | §4: A6 ayrı komutta (`docker/verify-uat.sh`), dönemsel çalıştırma yok (`KR-155`), izin listesi, sertifika ve bekleyen yeniden başlatma kontrolleri; yeni §4.1 kurulum dışı işlemlerden sonra doğrulama ve "(doğrulama)" kaydı; §5, §6, §7.2, §10.2 son adım doğrulama; §7.1 yenileme yapılandırması ve `renew_hook` (#490) | Bilgi İşlem |
+| 2026-12-11 | 1.25 | §3.6: geri dönüş kurulumla aynı A6 komutuyla doğrular; §3.6.2 betikler her PR'da CI'da yerel kipte sınanır (T1 modül sonu denetimi C-05, #493) | Bilgi İşlem |

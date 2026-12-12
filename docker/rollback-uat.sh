@@ -3,7 +3,7 @@
 # UAT geri donusu (TEC.10; #394, T1 denetimi YB-03).
 #
 # Kullanim (depo kokunde):
-#   ./docker/rollback-uat.sh <surum> [--veritabani <kopya>] [sunucu]
+#   ./docker/rollback-uat.sh <surum> [--kuru] [--veritabani <kopya>] [sunucu]
 #
 #   <surum>        Donulecek surum etiketi; sunucuda dsg-hrms-api:<surum> ve dsg-hrms-web:<surum>
 #                  imajlari bulunmalidir (deploy-uat.sh her kurulumda surum etiketini birakir).
@@ -16,8 +16,8 @@
 #   3. Kopya verildiyse: api ve web durur, veritabani silinip kopyadan geri yuklenir, calisma
 #      rolu yeniden uygulanir
 #   4. Surumun imajlari ":uat" olarak etiketlenir ve yigin baslatilir (sir dosyasina dokunulmaz)
-#   5. Dogrular: konteynerler saglikli, /health/ready Healthy, calisan commit ve son migration
-#      donulen surumle ayni
+#   5. Dogrular: kurulumla ayni A6 komutu (docker/verify-uat.sh; #493). Konteynerler saglikli,
+#      saglik uclari Healthy, calisan commit ve son migration donulen surumle ayni, gunlukte hata yok
 #   6. Sunucudaki ve depodaki dagitim kaydina "(geri donus)" satiri yazar
 #
 # Neden migration'larin Down yolu kullanilmaz? Down, sutun ve tablo dusurur; o surumden sonra
@@ -40,7 +40,6 @@ fi
 SERVER="${1:-root@192.168.3.202}"
 APP_DIR="/opt/dsg-hrms"
 SECRETS_FILE="/opt/dsg-hrms/secrets/.env.uat"
-BASE_URL="https://insankaynaklaritest.duzen.com.tr"
 PG=dsg-hrms-uat-postgres
 
 info() { printf '\n\033[1;34m==> %s\033[0m\n' "$1"; }
@@ -107,28 +106,17 @@ if [[ -n "$DUMP" ]]; then
 fi
 
 info 'Imajlar etiketleniyor ve yigin baslatiliyor'
+# A6'daki gunluk denetimi bu andan sonraki kayitlara bakar.
+STACK_STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 ssh "$SERVER" "docker tag dsg-hrms-api:$TARGET dsg-hrms-api:uat && docker tag dsg-hrms-web:$TARGET dsg-hrms-web:uat \
   && cd $APP_DIR/docker && docker compose -f compose.uat.yml --env-file $SECRETS_FILE up -d"
 
-info 'Dogrulaniyor'
-for i in $(seq 1 24); do
-  ready=$(curl -s --max-time 10 "$BASE_URL/health/ready" | grep -o '"status":"[A-Za-z]*"' | head -1 | cut -d'"' -f4 || true)
-  [[ "$ready" == 'Healthy' ]] && break
-  sleep 5
-done
-[[ "$ready" == 'Healthy' ]] || fail "/health/ready saglikli degil (durum: ${ready:-yok})"
-for c in dsg-hrms-uat-api dsg-hrms-uat-web; do
-  running=$(ssh "$SERVER" "docker inspect --format '{{index .Config.Labels \"org.opencontainers.image.revision\"}}' $c")
-  [[ "$running" == "$target_commit" ]] || fail "$c donulen commit'i calistirmiyor (calisan: ${running:-etiketsiz})"
-done
-# Docker ilk saglik yoklamasina kadar "health: starting" gosterir; tek okuma calisan sistemi
-# durdurur (#441, deploy-uat.sh ile ayni). "unhealthy" beklenmez.
-for i in $(seq 1 24); do
-  unhealthy=$(ssh "$SERVER" "docker ps --filter name=dsg-hrms-uat --format '{{.Names}} {{.Status}}' | grep -v '(healthy)' || true")
-  [[ -z "$unhealthy" || "$unhealthy" == *'(unhealthy)'* ]] && break
-  sleep 5
-done
-[[ -z "$unhealthy" ]] || fail "Saglikli olmayan konteyner: $unhealthy"
+info 'Dogrulaniyor (A6)'
+# Kurulumla ayni komut (#493): geri donus kendi kopyasini tutarken adresi "https://" olarak sabit
+# yaziyordu ve kurulumun denetledigi gunluk, migration ve calisma rolu kontrollerini yapmiyordu.
+# Saglik beklemesi (#430, #441) ve TLS'e gore adres secimi verify-uat.sh'dedir. Herhangi bir
+# kontrol duserse komut 1 ile biter ve set -e geri donusu kayit yazmadan durdurur.
+A6_RESULT=$(./docker/verify-uat.sh --commit "$target_commit" --since "$STACK_STARTED" "$SERVER")
 
 info 'Geri donus kaydediliyor'
 AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -136,6 +124,7 @@ AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 # mesajsiz durdurur (#444; kopyasiz her geri donus kaydi yazamiyordu).
 NOTE="geri dönüş; migration \`${target_migration%%_*}\`"
 if [[ -n "$DUMP" ]]; then NOTE="$NOTE; veritabanı $(basename "$DUMP")'dan"; fi
+NOTE="$NOTE; $A6_RESULT"
 ssh "$SERVER" "printf '%s\t%s\t%s\t%s\t%s\n' '$AT' '$TARGET (geri donus)' '$target_commit' '$DEPLOYER' 'rollback' >> $APP_DIR/deployments.log \
   && printf '%s %s\n' '$TARGET' '$target_commit' > $APP_DIR/VERSION"
 RECORD=docs/33061/TEC.10-gecis/kayitlar/uat-dagitim-kaydi.md
