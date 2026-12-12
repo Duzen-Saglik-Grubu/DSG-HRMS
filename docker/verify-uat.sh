@@ -227,7 +227,7 @@ d=-; if [ "\$n" -gt 0 ]; then d=\$(printf '%s\n' "\$f" | sha256sum | cut -c1-12)
 echo "\${m:-LogOnly} \$n \$d"
 ALLOW
 )
-notifications=$(curl -s --max-time 60 "$BASE_URL/health/notifications" || true)
+notifications=$(curl -s --retry 5 --retry-delay 5 --retry-all-errors --max-time 60 "$BASE_URL/health/notifications" || true)
 app_allow_json=$(grep -oE '"name":"allow-list"[^}]*"data":\{[^}]*\}' <<<"$notifications" || true)
 if [[ -z "$app_allow_json" ]]; then
   # Geri donuste kurulan surum bu veriyi yayimlamayabilir (#477 oncesi). O zaman kapsayicinin
