@@ -141,6 +141,7 @@ sayıyordu).
 | A40 | Plan hedef tarihleri | Plan §5.2'deki kalın hedef ifadesi (`**… hedefi: <tarih>**`, `**… oturumu: <tarih>**`) tarih taşır; kabulü bekleyen aday etiketi (`vX.Y.0-rc.N` var, `vX.Y.0` yok) varsa o sürümün satırında `**Kabul oturumu: <tarih>**` yazılı (T1 dersi D-09; MAN.2 YAKLAŞIM §2.4, #489) (`plan-target-check.mjs`) | `pr-traceability-check.yml` |
 | A41 | Kurulum ve geri dönüş betikleri | `deploy-uat.sh`, `rollback-uat.sh` ve `verify-uat.sh` değiştirilmeden geçici bir yığında çalışır; `ssh` yerel kabuğa yönlenir (`uat-local/ssh`), sunucu dizini ve sırlar çalışmaya özel üretilir. Senaryo: kurulum (sağlık beklemesi, A6, kayıt adımı, `tools` aktarımı), yeniden oluşturulan API'de doğrulama, kuru, kopyasız ve kopyalı geri dönüş, şema ilerideyken kopyasız dönüşün durması (T1 modül sonu denetimi C-05; #430, #441, #444, #446, #493) (`uat-local-test.sh`) | `ci.yml` · `uat-scripts` |
 | A42 | Betik çalıştırma izni | Depodaki her `*.sh` dosyası git'te `100755` kipinde. `rollback-uat.sh` `100644` idi; runbook'taki `./docker/rollback-uat.sh` Linux'ta çalışmıyordu, A41'in ilk çalıştırmasında bulundu (#493) (`script-mode-check.mjs`) | `pr-traceability-check.yml` |
+| A43 | İmaj çekmede yeniden deneme | İmaj kullanan her CI işi (`docker build`, `docker run`, `docker compose up`, yığın betikleri, Testcontainers ile `dotnet test`) imajları önce `docker-pull.sh` ile yeniden denemeli çeker; Testcontainers için `--testcontainers`, ryuk imajı sabit (`TESTCONTAINERS_RYUK_CONTAINER_IMAGE`). Dış adresten `curl` indirmesi `--retry` taşır (gitleaks). Docker Hub kimlik doğrulama servisi 500/504 döndürdü, `main` iki işte düştü (#513) (`docker-pull-check.mjs`) | `pr-traceability-check.yml` |
 
 **B. `main`'de çalışanlar — tespit edici; başarısızlık issue açar.**
 
@@ -275,3 +276,4 @@ dönmek ise kalite kaybı demektir.
 | 2026-12-11 | 0.34 | §6: B2 eski commit iptali kayıt yerine not; B3 ek tetikleyiciler (saatlik ve her CI bitişi); A19 iki öz sınama (T1 modül sonu denetimi C-06, #492) | Bilgi İşlem |
 | 2026-12-11 | 0.35 | §6: A41 kurulum ve geri dönüş betikleri yerel kipte; A42 betik çalıştırma izni (T1 modül sonu denetimi C-05, #493) | Bilgi İşlem |
 | 2026-12-12 | 0.36 | §6: B1 inceleme notu alan uyumsuzluğu uyarısı (T1 modül sonu denetimi B-01, B-02, #494) | Bilgi İşlem |
+| 2026-12-12 | 0.37 | §6: A43 imaj çekmede ve dış indirmede yeniden deneme (Docker Hub kesintisi, #513) | Bilgi İşlem |
