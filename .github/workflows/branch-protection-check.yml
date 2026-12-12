@@ -106,9 +106,24 @@ jobs:
                   per_page: 100,
                 });
                 const failures = [];
-                const note = !rules.needsReviewNote(files) || comments.find(c =>
+                const noteComment = comments.find(c =>
                   c.user.login === approval.user.login && rules.hasReviewNote(c.body) &&
                   new Date(c.created_at) <= mergedAt);
+
+                // Not degisen alanlari adlandirir (#494, KR-159). T1'de 46/46 onayda ayni hazir
+                // metin vardi; uyumsuzluk UYARIDIR, issue acmaz. Issue yalnizca asagida, buyuk
+                // PR'da not hic yoksa acilir (KR-140).
+                const noteWarnings = rules.reviewNoteWarnings(files, noteComment ? noteComment.body : '');
+                for (const w of noteWarnings) core.warning(`#${pr.number} inceleme notu: ${w}`);
+                if (noteWarnings.length) {
+                  await core.summary
+                    .addHeading(`#${pr.number} inceleme notu uyarıları (KR-159)`, 3)
+                    .addList(noteWarnings)
+                    .addRaw(`Değişen alanlar: ${rules.areaNames(rules.changedAreas(files)).join(', ') || '—'}`, true)
+                    .write();
+                }
+
+                const note = !rules.needsReviewNote(files) || noteComment;
                 if (note) {
                   if (note !== true) core.info(`UYGUN: #${pr.number} buyuk PR; inceleme notu ${note.created_at}.`);
                 } else {
@@ -122,7 +137,8 @@ jobs:
                       `#${pr.number} ${rules.reviewableLines(files)} satır değiştiriyor (üretilen dosyalar hariç; sınır ${rules.SIZE_LIMIT}). ` +
                         'Onay yorumunda neyin incelendiği yazılmamış (`KR-140`, CONTRIBUTING §5).',
                       '',
-                      'Beklenen: onay yorumunda ayrı bir satır — `İncelenen: <ne satır satır, ne örneklemeyle incelendi>`',
+                      'Beklenen: onay yorumunda ayrı bir satır — `İncelenen: <değişen alanlardan hangisi satır satır, hangisi örneklemeyle incelendi>` ' +
+                        `(değişen alanlar: ${rules.areaNames(rules.changedAreas(files)).join(', ')}; \`KR-159\`)`,
                       '',
                       '## Yapılması gerekenler',
                       '',

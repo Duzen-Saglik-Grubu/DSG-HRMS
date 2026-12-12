@@ -11,6 +11,7 @@ const {
   linkedIssues, issueMilestoneProblems, closingRefs, strayClosingRefs,
   requirementClosingProblems, redMainProblems, failedChecks, forcedPushIssue, TRACEABILITY_CHECK,
   subjectProblems, classScanProblems, riskLinkProblems,
+  changedAreas, reviewNoteText, reviewNoteWarnings,
 } = require('./pr-rules.cjs');
 const workflowText = readFileSync('.github/workflows/pr-traceability-check.yml', 'utf8');
 const protectionText = readFileSync('.github/workflows/branch-protection-check.yml', 'utf8');
@@ -102,6 +103,37 @@ check('yalniz onay', hasReviewNote('PR #396 inceledim ve onaylıyorum.'), false)
 check('bos not', hasReviewNote('İncelenen: hepsi'), false);
 check('sinir asilinca not gerekir', needsReviewNote(big), true);
 check('sinirin altinda not gerekmez', needsReviewNote(files), false);
+
+console.log('Inceleme notu degisen alanlari adlandirir (#494, KR-159):');
+const f = (...names) => names.map((filename) => ({ filename, additions: 1, deletions: 0 }));
+check('alanlar dosyalardan cikar', changedAreas(f(
+  'src/backend/Dsg.Hrms.Api/Program.cs',
+  'src/backend/tests/Dsg.Hrms.Api.Tests/XTests.cs',
+  'src/backend/Dsg.Hrms.Infrastructure/Data/Migrations/20261212_X.cs',
+  'src/frontend/dsg-hrms-web/src/features/x/X.tsx',
+  'src/frontend/dsg-hrms-web/src/features/x/__tests__/X.test.tsx',
+  'src/frontend/dsg-hrms-web/src/shared/api/generated/schema.ts',
+  'docs/karar-kayit-defteri.md', 'CONTRIBUTING.md',
+  '.github/workflows/ci.yml', 'docker/deploy-uat.sh')),
+  ['generated', 'migration', 'tests', 'backend', 'frontend', 'docs', 'ci']);
+check('CI kural testi testler alanidir', changedAreas(f('.github/scripts/pr-discipline-test.mjs', '.github/scripts/pr-rules.cjs')), ['tests', 'ci']);
+check('not metni: satir ve izleyen liste',
+  reviewNoteText('İnceledim ve onaylıyorum.\n\nİncelenen:\n- belgeler satır satır\n- iş akışı\n\nimza'), '- belgeler satır satır\n- iş akışı');
+const fixedText = 'PR #499 inceledim ve onaylıyorum.\nİncelenen: arka uç ve testler satır satır; belgeler ve üretilen tipler örneklemeyle';
+check('NEGATIF (gercek: #499): yalniz belge degisen PR\'da hazir metin uyarir',
+  reviewNoteWarnings(f('docs/33061/x.md'), fixedText),
+  ['Notta değişmeyen alan anılıyor: üretilen tipler, testler, arka uç.']);
+check('NEGATIF (gercek: #512): CI degisikligi notta anilmiyor',
+  reviewNoteWarnings(f('docs/x.md', '.github/workflows/main-health-sweep.yml'), fixedText).length, 2);
+check('alanlari adlandiran not uyarmaz',
+  reviewNoteWarnings(f('docs/x.md', '.github/workflows/ci.yml', '.github/scripts/script-mode-check-test.mjs'),
+    'İncelenen: iş akışı ve testler satır satır; belgeler örneklemeyle'), []);
+check('ASCII yazim da tanınir',
+  reviewNoteWarnings(f('src/frontend/dsg-hrms-web/src/a.tsx', 'src/backend/Dsg.Hrms.Api/a.cs'),
+    '**Incelenen:** on yuz ve arka uc satir satir'), []);
+check('not yoksa tek uyari', reviewNoteWarnings(f('docs/x.md'), 'İnceledim ve onaylıyorum.').length, 1);
+check('Dal Koruma Denetimi uyarilari kullanir', protectionText.includes('rules.reviewNoteWarnings('), true);
+check('PR denetimi alanlari gosterir', workflowText.includes('rules.changedAreas(files)'), true);
 
 // Gereksinim belgesinde degisiklik gecmisi satiri (#235): is akisindan AYNEN okunur.
 const hStart = workflowText.indexOf('// BASLA: gecmis-satiri');
