@@ -770,6 +770,25 @@ export function riskScore(text) {
   return plain ? Number(plain[1]) : null;
 }
 
+// ADR-0011 §6 tablosunda numarali maddeler "(1) …; (2) …" bicimindedir. Bir PR yeni maddesini
+// satirin ortasina ve kullanilmis bir numarayla yazinca (12.12.2026: #496'nin (17) ve (18)'i,
+// #486'nin (17)'sinden once ve (16)'nin ortasina girdi) satir hem okunmaz hem atiflar yanlis
+// maddeyi gosterir. Kural: her satirda madde numaralari 1'den baslar, tekil ve ardisiktir.
+export function clauseNumberProblems(adrText) {
+  const problems = [];
+  for (const line of adrText.split('\n')) {
+    const id = line.match(/^\| ([A-Z]\d+) \|/)?.[1];
+    if (!id) continue;
+    const numbers = [...line.matchAll(/(?:\| |; )\((\d+)\) /g)].map((m) => Number(m[1]));
+    if (numbers.length === 0) continue;
+    const expected = numbers.map((_, i) => i + 1);
+    if (numbers.join(',') !== expected.join(',')) {
+      problems.push(`ADR-0011 ${id}: madde numaraları ${numbers.join(', ')}; 1'den ardışık olmalı. Yeni madde satırın sonuna, sıradaki numarayla eklenir`);
+    }
+  }
+  return problems;
+}
+
 export function raciProblems(register, raciText, reports) {
   const decisions = raciDecisions(raciText);
   const errors = [];
@@ -1593,6 +1612,30 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ Karar ve RACI: KR-${RACI_FROM} ve sonrası RACI §3.2'nin A rolünde ya da teyit bekliyor (${cases.length} örnek sınandı)`);
+    }
+  }
+}
+
+// --- 16c. ADR-0011 madde numaralari ardisik (#487)
+{
+  const row = (body) => `| A99 | sınama | ${body} | x |`;
+  const cases = [
+    ['ardisik numaralar gecer', clauseNumberProblems(row('(1) a; (2) b; (3) c')).length, 0],
+    ['NEGATIF (gercek: 12.12.2026 A21): yinelenen numara duser', clauseNumberProblems(row('(1) a; (2) b; (17) c; (18) d; (17) e')).length, 1],
+    ['atlanan numara duser', clauseNumberProblems(row('(1) a; (3) b')).length, 1],
+    ['madde icindeki atif sayilmaz', clauseNumberProblems(row('(1) a (#389); (2) `KR-099` (1) uyarinca')).length, 0],
+    ['numarasiz satir denetlenmez', clauseNumberProblems(row('düz metin')).length, 0],
+  ];
+  const wrong = cases.filter(([, got, want]) => got !== want);
+  if (wrong.length) {
+    fail(`Madde numarası denetimi kendi sınamasını geçemedi: ${wrong.map(([n]) => n).join('; ')}`);
+  } else {
+    const errors = clauseNumberProblems(read(join(ROOT, 'docs/adr/ADR-0011-test-stratejisi.md')));
+    if (errors.length) {
+      fail(`ADR-0011 madde numaraları: ${errors.length} sorun`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ ADR-0011 §6 madde numaraları ardışık (${cases.length} örnek sınandı)`);
     }
   }
 }
