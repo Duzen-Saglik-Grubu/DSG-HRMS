@@ -98,8 +98,8 @@ CONTRIBUTING dışındaki proje yönetimi kuralları. T1 modül sonu denetimi (A
 | No | Kural | Bölüm | Denetim | Kapı / dayanak | Karar |
 |---|---|---|---|---|---|
 | Y-01 | Durum raporu Üst Yönetim'e iletilir; iletim tarihi rapora yazılır. Yeni rapor eklenirken öncekilerin iletimi boş kalamaz (`KR-101`) | MAN.2 YAKLAŞIM §2.5 | CI | A21 (14) | — |
-| Y-02 | Karar, RACI §3.2'de o konunun onaylayanı (A) tarafından verilir; başka rol verdiyse karar teyit bekler | RACI §3.2 | Yok | — | Otomatikleştir (#487): karar defterinde RACI satırı eşlemesi ve "Teyit bekliyor" durumu |
-| Y-03 | Puanı 6'nın altına indiren yeniden puanlama ile risk kabulü aynı kişideyse Üst Yönetim teyidi gerekir | MAN.4 YAKLAŞIM §2.4 | Yok | — | Otomatikleştir (#487) |
+| Y-02 | Karar, RACI §3.2'de o konunun onaylayanı (A) tarafından verilir; başka rol verdiyse karar teyit bekler | RACI §3.2; karar defteri kural 5 | CI | A21 (20): KR-161'den itibaren kaynakta RACI satırı ve karar veren; A değilse `Teyit bekliyor` ya da tarihli teyit; bekleyen karar sonraki durum raporunda (#487) | — |
+| Y-03 | Puanı 6'nın altına indiren yeniden puanlama ile risk kabulü aynı kişideyse Üst Yönetim teyidi gerekir | MAN.4 YAKLAŞIM §2.4 | CI | A21 (20): "Riskin kabul edilmesi" satırında A önceki puana göre (`puan 6 → 3` ise Üst Yönetim) (#487) | — |
 | Y-04 | Plan §5.2'de hedef tarihi kalın ve tarihli yazılır; kabul oturumu tarihi aday etiketlenmeden önce kesinleşir; hedef geçince sapma analizi yapılır | MAN.2 YAKLAŞIM §2.4 | CI ve CI (tespit) | A40, B8 (#489) | — |
 | Y-05 | Risk niteliğindeki olay deftere işlenir; `[HATA]` ve `[DÜZELTİCİ]` kaydı ilgili riski anar ya da risk olmadığını gerekçelendirir | MAN.4 YAKLAŞIM §2.5 | CI ve CI (tespit) | A39, B4 (#489) | — |
 
@@ -145,3 +145,4 @@ CONTRIBUTING dışındaki proje yönetimi kuralları. T1 modül sonu denetimi (A
 | 2026-12-11 | 1.5 | §2.1: Y-04 plan hedef tarihleri (A40, B8) ve Y-05 olay → risk defteri (A39, B4) (#489) | Bilgi İşlem |
 | 2026-12-11 | 1.6 | K-51 `main` çalışması elle iptal edilmez (B2, #492); kapsam CONTRIBUTING 1.16; özet sayılar | Bilgi İşlem |
 | 2026-12-12 | 1.7 | K-38 kısmen otomatik (A21 (16), değişiklik talebi kontrol listesi); K-32 inceleme notu alanları (`KR-159`); kapsam CONTRIBUTING 1.17; özet sayılar (#494) | Bilgi İşlem |
+| 2026-12-12 | 1.8 | §2.1: Y-02 ve Y-03 CI'da (A21 (20), #487) | Bilgi İşlem |
