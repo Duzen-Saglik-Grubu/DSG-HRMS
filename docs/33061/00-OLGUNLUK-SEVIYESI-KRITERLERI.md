@@ -1,7 +1,7 @@
 # Olgunluk Seviyesi Kriterleri ve Öz Değerlendirme
 
 **Belge kimliği:** 33061-OSK
-**Son güncelleme:** 2026-12-09
+**Son güncelleme:** 2026-12-12
 **Hedef:** TS ISO/IEC TS 33061 kapsamındaki süreçlerde **Yetenek Seviyesi 2 (Yönetilen Süreç)**
 **Dayanak:** TS ISO/IEC TS 33061 (süreç boyutu) + TS ISO/IEC 33020 (ölçüm çerçevesi, Madde 5)
 
@@ -130,7 +130,7 @@ kanıtın fiilen mevcut olmasına göre yapılır — "yapılacak" olan sayılma
 | MAN.1 Proje planlama | L | L | L | 1 | Plan dönemde dört kez revize edildi; kaynak, bütçe ve öncelik kararları RACI'deki A rolüne gitmedi (`KR-139`, #487) |
 | MAN.2 Proje değerlendirme ve kontrol | L+ | L | L+ | 1 | Durum raporu 3 zamanında; rapor 2 ve 3 Üst Yönetim'e iletilmedi (#487); takvim kayması 10 gün geç işlendi (#489) |
 | MAN.4 Risk yönetimi | L | L | L | 1 | R-18, R-29, R-30 önlemleri işledi; R-15 ve PV1 güncellenmedi, beş olay deftere girmedi (#489) |
-| MAN.5 Konfigürasyon yönetimi | L+ | L+ | L | 1 | A6 beş kurulumda betikle kayıtlı; elle işlemler doğrulanmıyor, yeniden başlatma bekliyor (konfigürasyon denetimi D-14, #490) |
+| MAN.5 Konfigürasyon yönetimi | L+ | L+ | L | 1 | A6 beş kurulumda betikle kayıtlı; elle işlemler doğrulanmıyor, yeniden başlatma bekliyor (konfigürasyon denetimi D-14, #490). **12.12.2026:** düzeltici iş kapandı: yeniden başlatma 09.12'de yapıldı, elle işlemlerden sonra `verify-uat.sh`, izin listesi özeti sağlık ucunda (#477); etkisi bir sonraki modül sonunda derecelendirilir |
 | MAN.6 Bilgi yönetimi | L+ | L | L | 1 | Defter ve öğe listesi dönem içinde güncellendi; TLS yenilemesinin sunucu konumları eksikti (bu denetimde eklendi) |
 | MAN.8 Kalite güvence | L+ | L+ | L+ | 1 | 12.11 planı 10/10 kapandı (medyan 1,70 gün); inceleme notu kalıplaştı, K-38 üç kez ihlal edildi (#494) |
 | TEC.2 Paydaş ihtiyaç ve gereksinimleri | L+ | L+ | L+ | 1 | Ek B teşhisi F; düzeltme: imzalanacak formda T-10 başlığı eski anlamda (#486), İK onayları Bilgi İşlem aracılığıyla |
@@ -212,3 +212,4 @@ Seviye 2. PA 1.1 ≥ L ise Seviye 1. Aksi hâlde Seviye 0.
 | 2026-10-13 | 0.4 | §6 T3 modül sonu denetimiyle güncellendi (Ek A, B, C): 15 sürecin tamamı Seviye 1; Seviye 2 engelleri notu yeniden yazıldı | Bilgi İşlem |
 | 2026-11-12 | 0.5 | §6 T1 geliştirme sonu denetimiyle güncellendi (#385): 15 süreç Seviye 1; dokuz süreç ilerledi, dördü geriledi; engeller notu | Bilgi İşlem |
 | 2026-12-09 | 0.6 | §6 T1 modül sonu denetimiyle güncellendi (#485): 15 süreç Seviye 1; dört sürecin Seviye 2 teşhisi beyan edilmedi (gerekçe ana rapor §3.1); engeller notu | Bilgi İşlem |
+| 2026-12-12 | 0.7 | §6 MAN.5 notu: #490 kapanışı; derecelendirme değişmedi (#520) | Bilgi İşlem |
