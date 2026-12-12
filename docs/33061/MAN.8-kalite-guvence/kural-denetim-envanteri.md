@@ -3,7 +3,7 @@
 **Belge kimliği:** MAN.8-KDE
 **Süreç:** MAN.8 — Kalite Güvencesi
 **Son güncelleme:** 2026-12-11
-**Kapsam:** `CONTRIBUTING.md` 1.15'deki her kural (§2); proje yönetimi kuralları (§2.1, #487)
+**Kapsam:** `CONTRIBUTING.md` 1.16'daki her kural (§2); proje yönetimi kuralları (§2.1, #487)
 **Karşıladığı öznitelik maddeleri:** `MAN.8.BP5` (problemlerin eğilimi ve önlenmesi); `PA 2.2 (c)` (bilginin kontrolü)
 
 > **Bu belge neyi cevaplar?** CONTRIBUTING'deki her kural için: **bu kural otomatik
@@ -89,6 +89,7 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 | K-48 | `main` geçmişi zorla gönderimle değiştirilmez | §11 | CI (tespit) | B1 (#463) | — |
 | K-49 | Testsiz yeni yetenek olmaz | §11 | CI (kısmen) | Kapsam eşikleri A4, A10 | İncelemeye bırak: eşik genel kapsamı tutar, tek yeteneğin testini değil; DoD "birim testleri" maddesi |
 | K-50 | Bu envanter CONTRIBUTING'in her bölümünü kapsar; atıf yapılan kapılar ADR-0011 §6'da vardır | §12 | CI | A21 (9) | — |
+| K-51 | `main` çalışması elle iptal edilmez; takılan çalışmada yordam izlenir | §1.1 | CI (tespit, kısmen) | B2: `main`'in başına ait iptal kayıt açar; eski commit iptali, baş doğrulanmışsa çalışma özetine not olur (#492) | İncelemeye bırak (kalan kısım): GitHub API'si iptal edeni vermiyor; eski commit iptali `main`'i doğrulanmamış bırakmadığından not yeterli |
 
 ### 2.1 Yönetim kuralları (#487)
 
@@ -109,11 +110,11 @@ CONTRIBUTING dışındaki proje yönetimi kuralları. T1 modül sonu denetimi (A
 | Denetim | Kural |
 |---|---|
 | Tam otomatik (CI, CI tespit, Ayar, Kanca ve CI, Test, Platform) | 31 |
-| Kısmen otomatik; kalan kısmı için karar yazılı | 10 |
+| Kısmen otomatik; kalan kısmı için karar yazılı | 11 |
 | Otomatik denetimi yok | 9 |
 | — bunlardan otomatikleştirilecek | 0 |
 | — bunlardan gerekçeyle incelemede (K-01, K-05, K-10, K-13, K-14, K-21, K-24, K-25, K-38) | 9 |
-| **Toplam** | **50** |
+| **Toplam** | **51** |
 
 **Kararlar:**
 - **Otomatikleştir:** 10 kural, 3 issue. #463 birleştirme kuralları (K-04, K-28, K-33, K-48; 21.11.2026'da tamamlandı). #464 günlükte kişisel veri (K-15; 21.11.2026'da tamamlandı). #465 küçük denetimler (K-12, K-23, K-40, K-44, K-47; 22.11.2026'da tamamlandı). Otomatikleştirilecek kural kalmadı.
@@ -142,3 +143,4 @@ CONTRIBUTING dışındaki proje yönetimi kuralları. T1 modül sonu denetimi (A
 | 2026-11-22 | 1.3 | K-12, K-23, K-40, K-44, K-47 denetimde (A3, A10, A21 (10), (11), A22, B6; #465); özet sayılar | Bilgi İşlem |
 | 2026-12-10 | 1.4 | §2.1 yönetim kuralları: Y-01 durum raporu iletimi CI'da (A21 (14)); Y-02 ve Y-03 otomatikleştirilecek (#487) | Bilgi İşlem |
 | 2026-12-11 | 1.5 | §2.1: Y-04 plan hedef tarihleri (A40, B8) ve Y-05 olay → risk defteri (A39, B4) (#489) | Bilgi İşlem |
+| 2026-12-11 | 1.6 | K-51 `main` çalışması elle iptal edilmez (B2, #492); kapsam CONTRIBUTING 1.16; özet sayılar | Bilgi İşlem |
