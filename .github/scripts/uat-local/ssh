@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# ssh yerine gecer: komutu bu makinede calistirir (kurulum betiklerinin yerel kipi, #493).
+#
+# deploy-uat.sh, rollback-uat.sh ve verify-uat.sh sunucuya "ssh <sunucu> '<komut>'" ile yazar.
+# CI'da bu dosyanin dizini PATH'in basina konur; betikler degismeden gecici bir yiginda calisir.
+# ssh gibi: secenekler atlanir, ilk arguman sunucudur, kalanlar birlestirilip kabukta calisir;
+# standart girdi komuta gecer. Yalnizca .github/scripts/uat-local-test.sh kullanir.
+
+set -euo pipefail
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -o|-p|-i|-l|-F|-J) shift 2 ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+[[ $# -ge 1 ]] || { echo 'ssh (yerel kip): sunucu yok' >&2; exit 255; }
+shift
+[[ $# -ge 1 ]] || { echo 'ssh (yerel kip): komut yok; etkilesimli oturum acilmaz' >&2; exit 255; }
+exec bash -c "$*"
