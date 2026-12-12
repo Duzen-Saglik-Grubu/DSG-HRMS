@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.2-YAK
 **Süreç:** MAN.2 — Proje Değerlendirme ve Kontrol
-**Son güncelleme:** 2026-12-11
+**Son güncelleme:** 2026-12-12
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: hedefler, izleme sıklığı, sorumluluklar, kaynaklar ve arayüzler. `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -128,7 +128,10 @@ issue'su kapanma süresi, `main` CI başarı oranı ve kırmızı olaylar, PR'da
 geçme oranı, birleştirme disiplini ve kaçan hata. Tanımlar, veri kaynakları ve hedefler
 MAN.8 YAKLAŞIM §2.5'tedir; T3 başlangıç değerleri
 `MAN.8-kalite-guvence/kayitlar/2026-10-15-kg-olcutleri-t3-baslangic.md`'dedir. Ayrı bir
-aylık kalite raporu yazılmaz (`KR-111`, #217).
+aylık kalite raporu yazılmaz (`KR-111`, #217). Ölçüt tablosu
+`node .github/scripts/qa-metrics.mjs --since <önceki rapor> --until <rapor tarihi>` çıktısından
+alınır; çıktının "Yöntem" satırı rapora yazılır, CI 12.12.2026'dan sonraki raporlarda bu satırı
+arar (#496). T1'de ölçütler dört hafta ölçülmemişti (T1 modül sonu denetimi B-03).
 
 ---
 
@@ -219,3 +222,4 @@ gözden geçirilir. Rapor dönemi pratikte işlemiyorsa burada değiştirilir.
 | 2026-12-09 | 1.7 | §2.2 T1 kapıları (G1–G4); §8 açık nokta 8: durum raporu iletimi (T1 modül sonu denetimi A-01, #485) | Bilgi İşlem |
 | 2026-12-11 | 1.8 | §2.5: rapor 4 ve 09.12.2026 iletimi; `İletim kaydı` satırı ve CI denetimi (A21 (14)); §8 açık nokta 8 kısmen, Üst Yönetim teyidi (`KR-156`, #487) | Bilgi İşlem |
 | 2026-12-11 | 1.9 | §2.4: hedef tarihi biçimi, kabul oturumu tarihi adaydan önce (A40), tarih geçince tarama ve sapma analizi (B8) (T1 modül sonu denetimi A-02, #489) | Bilgi İşlem |
+| 2026-12-12 | 1.10 | §2.5: K1–K6 tablosu `qa-metrics.mjs` çıktısından; yöntem satırı CI'da (T1 modül sonu denetimi B-03, #496) | Bilgi İşlem |

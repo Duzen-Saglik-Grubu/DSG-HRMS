@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.8-YAK
 **Süreç:** MAN.8 — Kalite Güvencesi
-**Son güncelleme:** 2026-12-11
+**Son güncelleme:** 2026-12-12
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: amaç, planlama, sorumluluk, kaynak ve arayüzler (§1–§4). `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir (§5). `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir (§6).
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -73,12 +73,12 @@ Kural: **Her modül tamamlandığında 33061 süreçleri standarda göre denetle
 
 ### 2.5 Kalite güvence ölçütleri (K1–K6)
 
-Ölçütler, kalite güvencesinin işleyip işlemediğini sayıyla gösterir (02.10 denetimi MAN.8-7, 13.10 denetimi MAN.8-11; `KR-111`, #217). **Ayrı bir aylık kalite raporu yazılmaz:** ölçüt tablosu MAN.2 durum raporunun §3'üne (her modül kapanışında ve en geç ayda bir, `KR-101`) ve modül sonu süreç denetimine (§2.3) girer. Değerler salt okuma ile `gh` ve `git`'ten hesaplanır; her raporda dönem, yöntem ve hedeften sapmanın nedeni yazılır. T3 başlangıç değerleri: `kayitlar/2026-10-15-kg-olcutleri-t3-baslangic.md`.
+Ölçütler, kalite güvencesinin işleyip işlemediğini sayıyla gösterir (02.10 denetimi MAN.8-7, 13.10 denetimi MAN.8-11; `KR-111`, #217). **Ayrı bir aylık kalite raporu yazılmaz:** ölçüt tablosu MAN.2 durum raporunun §3'üne (her modül kapanışında ve en geç ayda bir, `KR-101`) ve modül sonu süreç denetimine (§2.3) girer. Değerler salt okuma ile `gh` ve `git`'ten hesaplanır: `node .github/scripts/qa-metrics.mjs --since <tarih> --until <tarih>` K2–K5'i hesaplar, K1 ve K6 için adayları listeler (#496). Çıktının yöntem satırı rapora yazılır; 12.12.2026'dan sonraki durum raporunda bu satırın varlığını CI denetler; her raporda dönem, yöntem ve hedeften sapmanın nedeni yazılır. T3 başlangıç değerleri: `kayitlar/2026-10-15-kg-olcutleri-t3-baslangic.md`.
 
 | # | Ölçüt | Tanım | Veri kaynağı | Hedef |
 |---|---|---|---|---|
 | K1 | Denetim bulgusu takip oranı | Bir denetim raporundaki bulgu ve önerilerden issue'ya dönüşen **veya** gerekçeli kapatma kararı (`KR-`) alanların oranı. Bir öneri, açık kalan her parçası bir issue'ya ya da karara bağlıysa "takipte" sayılır | Raporun iş planı tablosu ile sonraki denetimin "bulguların durumu" tablosu; `gh issue list --state all --search 'in:body "Denetim maddesi"' --json number,title,state` | %100; issue veya karar, rapor birleştikten sonra en geç 5 iş günü içinde |
-| K2 | Denetim issue'su kapanma süresi | Denetimden doğan issue'ların (gövdesinde `Denetim maddesi` satırı olanlar) açılıştan kapanışa geçen süresi: medyan ve en uzun. Açık olanlar ayrıca sayılır | `gh issue list --state all --search 'in:body "Denetim maddesi"' --json number,createdAt,closedAt` | Medyan ≤ 7 gün; hiçbiri bir sonraki modül sonu denetimine gerekçesiz açık kalmaz |
+| K2 | Denetim issue'su kapanma süresi | Denetimden doğan issue'ların (gövdesinde `Denetim maddesi` satırı olanlar) açılıştan kapanışa geçen süresi: medyan ve en uzun. Açık olanlar ayrıca sayılır. Planlı tarihli işte (gövdede `Planlı tarih: GG.AA.YYYY` satırı) süre plan tarihinden başlar; T1'de #386 TLS adımı planlı tarihi beklediği için 19 gün açık görünmüştü (B-03) | `gh issue list --state all --search 'in:body "Denetim maddesi"' --json number,createdAt,closedAt` | Medyan ≤ 7 gün; hiçbiri bir sonraki modül sonu denetimine gerekçesiz açık kalmaz |
 | K3 | `main` CI başarı oranı ve kırmızı olaylar | `main`'e gönderimde çalışan `ci.yml` çalışmalarından başarılı olanların oranı. Kırmızı olay: ardışık başarısız veya tamamlanamayan çalışmalar; yeşile dönüş süresi, ilk başarısız çalışmanın başlangıcından ilk başarılı çalışmanın bitişine kadardır | `gh run list --workflow ci.yml --branch main --event push --limit 500 --json conclusion,createdAt,updatedAt,headSha`; `[HATA] main kırmızı` issue'ları | Başarı ≥ %90; her kırmızı olay issue ile kayıtlı; yeşile dönüş ≤ 24 saat |
 | K4 | PR'da ilk çalıştırmada geçme oranı | Dönemde birleştirilen PR'lardan, dalındaki ilk `ci.yml` çalışmasının ilk denemesi başarılı olanların oranı | `gh pr list --state merged --search "merged:<başlangıç>..<bitiş>" --json number,headRefName,createdAt,mergedAt`; `gh run list --workflow ci.yml --event pull_request --json headBranch,conclusion,createdAt,attempt`; yeniden çalıştırılmış çalışmada ilk deneme: `gh api repos/{owner}/{repo}/actions/runs/<id>/attempts/1` | ≥ %90 |
 | K5 | Birleştirme disiplini | (a) Birleştirmeden önceki son `ci.yml` çalışması başarılı olmayan veya birleştirmeden sonra biten PR sayısı (kırmızıyla birleştirme). (b) Birleştirmeden önce onay yorumu yazılmış PR oranı (Dal Koruma Denetimiyle aynı kural, `KR-096`) | K4'teki PR ve çalışma listeleri; `gh api repos/{owner}/{repo}/issues/<no>/comments` | (a) 0; (b) %100 |
@@ -183,3 +183,4 @@ Bu belge her modül sonu süreç denetiminde gözden geçirilir. Denetim bu belg
 | 2026-11-20 | 1.2 | §8: durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408); #4 izleyen issue #72 | Bilgi İşlem |
 | 2026-11-21 | 1.3 | §8: açık nokta 4 kapandı; kural denetim envanteri (#72) | Bilgi İşlem |
 | 2026-12-11 | 1.4 | §2 B tablosu: eski commit iptali not olur; sağlık taramasına saatlik ve CI bitişi tetikleyicileri (T1 modül sonu denetimi C-06, #492) | Bilgi İşlem |
+| 2026-12-12 | 1.5 | §2.5: K1–K6 `qa-metrics.mjs` ile hesaplanır; K2'de planlı tarihli iş plan tarihinden sayılır (T1 modül sonu denetimi B-03, #496) | Bilgi İşlem |
