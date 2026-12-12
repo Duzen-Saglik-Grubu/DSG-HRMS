@@ -68,8 +68,8 @@ PERSONAL_DATA_KEY_K1=$(openssl rand -base64 32)
 PARAMETER_PROTECTION_KEY='$(openssl rand -base64 32)'
 IDENTITY_CODE_HASH_KEY='$(openssl rand -base64 32)'
 IDENTITY_JWT_SIGNING_KEY='$(openssl rand -base64 48)'
-NOTIFICATIONS_DELIVERY_MODE=LogOnly
-NOTIFICATIONS_ALLOWED_RECIPIENTS=
+NOTIFICATIONS_DELIVERY_MODE=AllowList
+NOTIFICATIONS_ALLOWED_RECIPIENTS='Test.A@example.com, 5000000000'
 LOGO_CONNECTION_STRING=
 EOF
 umask 022
@@ -102,6 +102,19 @@ step '2. Yeniden olusturulan API hazir olmadan dogrulama baslar (#430, #441)'
 (cd "$APP_DIR/docker" && docker compose -f compose.uat.yml --env-file "$SECRETS_FILE" up -d --force-recreate api web >/dev/null 2>&1)
 ./docker/verify-uat.sh --commit "$COMMIT" "$SERVER" >/dev/null
 ok 'dogrulama saglik beklemesiyle gecti'
+
+step '2b. Ortam dosyasi degisip API yeniden olusturulmazsa dogrulama durur (#477)'
+# 07.12.2026: liste dosyada guncellendi, API "docker restart" ile baslatildi, eski listeyle calisti.
+# Kopya sir dizinine konmaz: A6 orada .env.uat disinda dosya gorurse baska nedenle durur.
+secrets_copy=$(mktemp)
+cp "$SECRETS_FILE" "$secrets_copy"
+sed -i "s/^NOTIFICATIONS_ALLOWED_RECIPIENTS=.*/NOTIFICATIONS_ALLOWED_RECIPIENTS='Test.A@example.com, 5000000000, test.b@example.com'/" "$SECRETS_FILE"
+docker restart dsg-hrms-uat-api >/dev/null
+if out=$(./docker/verify-uat.sh --commit "$COMMIT" "$SERVER" 2>&1); then die 'Izin listesi ayrisirken dogrulama gecti.'; fi
+grep -q 'izin listesi ortam dosyasindan farkli' <<<"$out" || die "Beklenen mesaj yok: $(tail -3 <<<"$out")"
+cp "$secrets_copy" "$SECRETS_FILE"; rm -f "$secrets_copy"
+./docker/verify-uat.sh --commit "$COMMIT" "$SERVER" >/dev/null
+ok 'ayrisma yakalandi; dosya geri alininca dogrulama gecti'
 
 step '3. Kuru geri donus: hicbir sey degismez'
 before=$(record_lines)

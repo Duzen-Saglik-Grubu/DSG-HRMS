@@ -50,6 +50,46 @@ public sealed class DeliveryPolicyAndHashTests
         Validator.TryValidateObject(options, new ValidationContext(options), [], validateAllProperties: true).ShouldBeFalse();
     }
 
+    // ------------------------------------------------------------------ izin listesi ozeti (#477)
+
+    [Fact]
+    public void Allow_list_digest_matches_the_shell_command_in_verify_uat()
+    {
+        // Beklenen deger kabukta uretildi; verify-uat.sh ile ayni normallestirme:
+        //   printf '%s\n' 5000000000 test.a@example.com | sha256sum | cut -c1-12
+        // Iki taraf ayrisirsa A6 her kurulumda yanlis alarm verir.
+        var options = new NotificationOptions
+        {
+            DeliveryMode = DeliveryMode.AllowList,
+            AllowedRecipients = "Test.A@example.com, 5000000000",
+        };
+
+        options.AllowListDigest.ShouldBe("66e42f95c45a");
+    }
+
+    [Fact]
+    public void Allow_list_digest_ignores_case_order_quotes_spaces_and_duplicates()
+    {
+        var digest = NotificationOptions.ComputeDigest(["5000000000", "test.a@example.com"]);
+
+        NotificationOptions.ComputeDigest(["'TEST.A@example.com'", " 5000000000\r", "5000000000"]).ShouldBe(digest);
+        NotificationOptions.ComputeDigest(["\"test.a@example.com\"", "5000000000"]).ShouldBe(digest);
+    }
+
+    [Fact]
+    public void Allow_list_digest_changes_when_a_recipient_is_added()
+    {
+        NotificationOptions.ComputeDigest(["5000000000", "test.a@example.com", "test.b@example.com"])
+            .ShouldNotBe(NotificationOptions.ComputeDigest(["5000000000", "test.a@example.com"]));
+    }
+
+    [Fact]
+    public void Empty_allow_list_has_no_digest()
+    {
+        new NotificationOptions().AllowListDigest.ShouldBeNull();
+        NotificationOptions.ComputeDigest(["", "''"]).ShouldBeNull();
+    }
+
     // ------------------------------------------------------------------ kod ozeti
 
     private static HmacVerificationCodeHasher Hasher(string? key = null) =>

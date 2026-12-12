@@ -1,7 +1,7 @@
 # UAT Ortamı — Kurulum ve Dağıtım Runbook'u
 
 **Belge kimliği:** TEC.10-RB-001
-**Son güncelleme:** 2026-12-11
+**Son güncelleme:** 2026-12-12
 **İlgili süreçler:** TEC.10 (Geçiş), MAN.5 (Konfigürasyon Yönetimi)
 **İlgili kararlar:** `KR-024`, `KR-038`, `KR-065`, `KR-097`
 
@@ -394,7 +394,7 @@ kurulum dışı işlemlerden sonra da çalıştırılır (§4.1):
 | Açık portlar | `ss -ltnup`; dışarıya açık yalnızca 22, 80, 443 (TCP ve UDP) |
 | Sır dizini | Yalnızca `.env.uat` (§3.0); 7 günü geçmiş veritabanı kopyası yok (`KR-144`) |
 | API günlüğü | Kurulumda yığın başladıktan, kurulum dışında API kapsayıcısı başladıktan sonra `Error` veya `Fatal` düzeyinde kayıt yok; yalnızca sayılır, içerik yazdırılmaz |
-| İzin listesi | Çalışan kapsayıcıdaki liste ortam dosyasındakiyle aynı (#477). İki taraf da normalleştirilir: dosyadaki değer tırnak içindedir, Compose tırnağı atar. Yalnızca adres sayısı yazılır |
+| İzin listesi | Uygulamanın **gerçekten okuduğu** liste ortam dosyasındakiyle aynı (#477): `/health/notifications` yanıtındaki `allow-list` verisi (kip, alıcı sayısı, 12 haneli özet) dosyadaki listenin özetiyle karşılaştırılır. Özet için iki taraf aynı biçimde normalleştirilir: dosyadaki değer tırnak içindedir, Compose tırnağı atar. Adres ve telefon yazılmaz |
 | Sertifika | Sunulan sertifikanın parmak izi certbot'un aldığıyla aynı (§7.3); yenileme yapılandırmasında `renew_hook` var (§7.2) |
 | Bekleyen yeniden başlatma | `/var/run/reboot-required` varsa en çok 7 günlük (§6); daha eskiyse doğrulama düşer |
 
@@ -728,7 +728,8 @@ Dosyayı düzenlemek yetmez:
    `Degraded` ise `PRM-PRS-02`'deki İK adresi çalışan uygulamanın izin listesinde değildir ve
    "İK'ya bildir" e-postası `Suppressed / AllowList` kaydedilir.
 4. Doğrulanır ve kaydedilir: `./docker/verify-uat.sh --record "ortam dosyası: izin listesi"` (§4.1).
-   Komut çalışan listeyi dosyadakiyle karşılaştırır ve yalnızca adres sayısını yazar (#477).
+   Komut, sağlık ucunun yayımladığı listenin özetini dosyadakiyle karşılaştırır ve yalnızca adres
+   sayısını yazar (#477). `docker restart` sonrasında liste ayrışırsa doğrulama düşer.
 
 15.11.2026'da liste dosyada güncellendi ama kapsayıcı 13.11'den beri çalışıyordu; İK'ya
 e-posta gitmedi (Bilgi İşlem provası PKS-07).
@@ -742,7 +743,10 @@ curl -s https://insankaynaklaritest.duzen.com.tr/health/notifications
 Uç **hiçbir ileti göndermez**: SMTP'de oturum açıp kimlik doğrular, NetGSM'de bakiye ve
 gönderici adını sorgular. Sonuç 5 dakika önbellekte tutulur. `correction-notice-recipient`
 denetimi `PRM-PRS-02` adresinin çalışan uygulamanın gönderim kipine göre gönderilebilir olup
-olmadığını söyler; adres yanıta yazılmaz (#423).
+olmadığını söyler; adres yanıta yazılmaz (#423). `allow-list` her zaman `Healthy`'dir ve
+çalışan uygulamanın gönderim kipini, izin listesindeki alıcı sayısını ve listenin 12 haneli
+özetini (`data`) yayımlar; `verify-uat.sh` bunu ortam dosyasıyla karşılaştırır (#477). Yanıta
+yalnızca bu kontrolün verisi yazılır.
 
 | Durum | Anlamı |
 |---|---|
@@ -931,3 +935,4 @@ curl -sI https://insankaynaklaritest.duzen.com.tr/health/live | grep -i "^date";
 | 2026-12-09 | 1.23 | §6: son yeniden başlatma 09.12.2026 (#490); 13.11.2026 yeniden başlatması kayda geçmemişti; yeniden başlatma sonrası A6 ve dağıtım kaydı | Bilgi İşlem |
 | 2026-12-10 | 1.24 | §4: A6 ayrı komutta (`docker/verify-uat.sh`), dönemsel çalıştırma yok (`KR-155`), izin listesi, sertifika ve bekleyen yeniden başlatma kontrolleri; yeni §4.1 kurulum dışı işlemlerden sonra doğrulama ve "(doğrulama)" kaydı; §5, §6, §7.2, §10.2 son adım doğrulama; §7.1 yenileme yapılandırması ve `renew_hook` (#490) | Bilgi İşlem |
 | 2026-12-11 | 1.25 | §3.6: geri dönüş kurulumla aynı A6 komutuyla doğrular; §3.6.2 betikler her PR'da CI'da yerel kipte sınanır (T1 modül sonu denetimi C-05, #493) | Bilgi İşlem |
+| 2026-12-12 | 1.26 | §4 ve §10.2: izin listesi karşılaştırması uygulamanın sağlık ucundaki özetle; §10.3 `allow-list` verisi (#477) | Bilgi İşlem |

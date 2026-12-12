@@ -37,7 +37,9 @@ public sealed class HealthCheckTests : IAsyncLifetime
         await _container.DisposeAsync();
     }
 
-    private static WebApplicationFactory<Program> CreateFactory(string connectionString)
+    private static WebApplicationFactory<Program> CreateFactory(
+        string connectionString,
+        IReadOnlyDictionary<string, string>? settings = null)
     {
         var factory = new WebApplicationFactory<Program>();
 
@@ -54,6 +56,11 @@ public sealed class HealthCheckTests : IAsyncLifetime
 
                 // Gunluk dosyasi test cikti klasorune yazilir; depo kirletilmez.
                 builder.UseSetting("ApplicationLogging:FilePath", "logs/test-.json");
+
+                foreach (var (key, value) in settings ?? new Dictionary<string, string>())
+                {
+                    builder.UseSetting(key, value);
+                }
             });
         }
     }
@@ -137,6 +144,57 @@ public sealed class HealthCheckTests : IAsyncLifetime
 
         var live = await client.GetAsync(new Uri("/health/live", UriKind.Relative));
         live.StatusCode.ShouldBe(HttpStatusCode.OK, "Bagimlilik cokse de uygulama ayaktadir.");
+    }
+
+    // ------------------------------------------------------------------
+    // Izin listesi — sayi ve ozet, adres yok (#477)
+    // ------------------------------------------------------------------
+
+    [Fact]
+    public async Task Notifications_endpoint_reports_allow_list_count_and_digest_but_no_recipient()
+    {
+        // 07.12.2026'da uygulama eski listeyle calisirken bu uc "Healthy" dedi; ayrisma ancak elle
+        // bulundu. Uc artik calisan listenin sayisini ve ozetini yayimlar; verify-uat.sh bunu ortam
+        // dosyasiyla karsilastirir. Uc kimlik dogrulamasi istemez: adres ve telefon ASLA yazilmaz.
+        await using var factory = CreateFactory(_container.GetConnectionString(), new Dictionary<string, string>
+        {
+            ["Notifications:DeliveryMode"] = "AllowList",
+            ["Notifications:AllowedRecipients"] = "Test.A@example.com, 5000000000",
+        });
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync(new Uri("/health/notifications", UriKind.Relative));
+        var raw = await response.Content.ReadAsStringAsync();
+        var checks = JsonDocument.Parse(raw).RootElement.GetProperty("checks").EnumerateArray().ToList();
+
+        var allowList = checks.Single(c => c.GetProperty("name").GetString() == "allow-list");
+        allowList.GetProperty("status").GetString().ShouldBe("Healthy");
+        var data = allowList.GetProperty("data");
+        data.GetProperty("mode").GetString().ShouldBe("AllowList");
+        data.GetProperty("count").GetInt32().ShouldBe(2);
+        data.GetProperty("digest").GetString().ShouldBe("66e42f95c45a");
+
+        // Maskeleme: yanitta alici yok; diger kontrollerin verisi yazilmaz.
+        raw.ShouldNotContain("example.com", Case.Insensitive);
+        raw.ShouldNotContain("5000000000");
+        checks.Where(c => c.GetProperty("name").GetString() != "allow-list")
+            .Count(c => c.TryGetProperty("data", out _)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Notifications_endpoint_reports_no_digest_outside_allow_list_mode()
+    {
+        using var client = _factory.CreateClient();
+
+        // Kanal kontrolleri testte 503 dondurebilir; izin listesi verisi durumdan bagimsiz yazilir.
+        using var response = await client.GetAsync(new Uri("/health/notifications", UriKind.Relative));
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var data = body.GetProperty("checks").EnumerateArray()
+            .Single(c => c.GetProperty("name").GetString() == "allow-list").GetProperty("data");
+
+        data.GetProperty("mode").GetString().ShouldBe("LogOnly");
+        data.GetProperty("count").GetInt32().ShouldBe(0);
+        data.TryGetProperty("digest", out _).ShouldBeFalse();
     }
 
     // ------------------------------------------------------------------

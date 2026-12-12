@@ -210,22 +210,54 @@ log_errors=$(ssh "$SERVER" "docker logs --since $SINCE dsg-hrms-uat-api 2>&1 | g
 [[ "${log_errors:-0}" -eq 0 ]] || fail "API gunlugunde $log_errors hata kaydi var (docker logs --since $SINCE dsg-hrms-uat-api)"
 
 # Calisan izin listesi ortam dosyasiyla ayni mi? (#423, #477) "docker restart" ortam degisikligini
-# uygulamaz; 07.12.2026'da kabul katilimcilari listede gorunmedi. Dosyadaki deger tirnak icindedir,
-# Compose tirnagi atar; bu yuzden iki taraf da normallestirilir: tirnak, CR ve bosluk ayiklanir,
-# kucuk harfe cevrilir, virgulle bolunup siralanir. Yalnizca sayi ve esitlik yazilir.
-allow=$(ssh "$SERVER" "bash -s" <<ALLOW
+# uygulamaz; 07.12.2026'da kabul katilimcilari listede gorunmedi. Karsilastirma, uygulamanin
+# GERCEKTEN okudugu listeyle yapilir: /health/notifications kipini, alici sayisini ve ozetini
+# yayimlar (AllowListHealthCheck). Dosyadaki deger tirnak icindedir, Compose tirnagi atar; bu
+# yuzden ozet uygulamadaki normallestirmeyle uretilir: tirnak, CR ve bosluk ayiklanir, kucuk
+# harfe cevrilir, siralanip tekillestirilir, her oge satir sonuyla (NotificationOptions.ComputeDigest).
+# Yalnizca kip, sayi ve ozet yazilir; adres ve telefon yazilmaz.
+file_allow=$(ssh "$SERVER" "bash -s" <<ALLOW
 set -euo pipefail
 export LC_ALL=C
-norm() { tr ',;' '\n\n' | tr -d '"\047\r ' | tr '[:upper:]' '[:lower:]' | grep -v '^\$' | sort -u || true; }
+norm() { tr ',' '\n' | tr -d '"\047\r ' | tr '[:upper:]' '[:lower:]' | grep -v '^\$' | sort -u || true; }
+m=\$(grep '^NOTIFICATIONS_DELIVERY_MODE=' $SECRETS_FILE | cut -d= -f2- | tr -d '"\047\r ' || true)
 f=\$(grep '^NOTIFICATIONS_ALLOWED_RECIPIENTS=' $SECRETS_FILE | cut -d= -f2- | norm)
-c=\$(docker exec dsg-hrms-uat-api printenv Notifications__AllowedRecipients 2>/dev/null | norm)
-fc=\$(grep -c . <<<"\$f" || true); cc=\$(grep -c . <<<"\$c" || true)
-if [ "\$f" = "\$c" ]; then echo "ayni \$fc"; else echo "farkli \$fc \$cc"; fi
+n=\$(grep -c . <<<"\$f" || true)
+d=-; if [ "\$n" -gt 0 ]; then d=\$(printf '%s\n' "\$f" | sha256sum | cut -c1-12); fi
+echo "\${m:-LogOnly} \$n \$d"
 ALLOW
 )
-[[ "$allow" == ayni* ]] \
-  || fail "Calisan izin listesi ortam dosyasindan farkli (dosya/kapsayici: $(cut -d' ' -f2,3 <<<"$allow" | tr ' ' '/')). Kapsayici 'up -d' ile yeniden olusturulmali, 'restart' ortami okumaz (runbook §10.2, #477)."
-allow_count="${allow#ayni }"
+notifications=$(curl -s --retry 5 --retry-delay 5 --retry-all-errors --max-time 60 "$BASE_URL/health/notifications" || true)
+app_allow_json=$(grep -oE '"name":"allow-list"[^}]*"data":\{[^}]*\}' <<<"$notifications" || true)
+if [[ -z "$app_allow_json" ]]; then
+  # Geri donuste kurulan surum bu veriyi yayimlamayabilir (#477 oncesi). O zaman kapsayicinin
+  # ortami ayni normallestirmeyle ozetlenir; "restart" ayrismasini bu da yakalar.
+  app_allow=$(ssh "$SERVER" "bash -s" <<ALLOW
+set -euo pipefail
+export LC_ALL=C
+norm() { tr ',' '\n' | tr -d '"\047\r ' | tr '[:upper:]' '[:lower:]' | grep -v '^\$' | sort -u || true; }
+m=\$(docker exec dsg-hrms-uat-api printenv Notifications__DeliveryMode 2>/dev/null || true)
+c=\$(docker exec dsg-hrms-uat-api printenv Notifications__AllowedRecipients 2>/dev/null | norm)
+n=\$(grep -c . <<<"\$c" || true)
+d=-; if [ "\$n" -gt 0 ]; then d=\$(printf '%s\n' "\$c" | sha256sum | cut -c1-12); fi
+echo "\${m:-LogOnly} \$n \$d"
+ALLOW
+)
+  note 'Saglik ucu izin listesi verisi yayimlamiyor (#477 oncesi surum); kapsayici ortami karsilastirildi.'
+  app_mode=$(cut -d' ' -f1 <<<"$app_allow"); app_count=$(cut -d' ' -f2 <<<"$app_allow")
+else
+  app_mode=$(grep -oE '"mode":"[A-Za-z]+"' <<<"$app_allow_json" | cut -d'"' -f4 || true)
+  app_count=$(grep -oE '"count":[0-9]+' <<<"$app_allow_json" | cut -d: -f2 || true)
+  app_digest=$(grep -oE '"digest":"[0-9a-f]+"' <<<"$app_allow_json" | cut -d'"' -f4 || true)
+  app_allow="$app_mode $app_count ${app_digest:--}"
+fi
+# LogOnly ve Send kiplerinde liste kullanilmaz; yalnizca kip karsilastirilir.
+if [[ "$app_mode" != 'AllowList' ]]; then
+  file_allow="$(cut -d' ' -f1 <<<"$file_allow") 0 -"; app_allow="$app_mode 0 -"
+fi
+[[ "$file_allow" == "$app_allow" ]] \
+  || fail "Calisan izin listesi ortam dosyasindan farkli (kip/sayi/ozet dosya: $file_allow; uygulama: $app_allow). Kapsayici 'up -d' ile yeniden olusturulmali, 'restart' ortami okumaz (runbook §10.2, #477)."
+if [[ "$app_mode" == 'AllowList' ]]; then allow_count="$app_count"; else allow_count="yok ($app_mode)"; fi
 
 # Bekleyen yeniden baslatma (#490, D-14): guvenlik guncellemeleri yeniden baslatmadan etkin olmaz.
 reboot_age=$(ssh "$SERVER" "if [ -f /var/run/reboot-required ]; then echo \$(( (\$(date +%s) - \$(stat -c %Y /var/run/reboot-required)) / 86400 )); fi")
