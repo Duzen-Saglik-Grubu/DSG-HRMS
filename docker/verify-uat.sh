@@ -195,8 +195,11 @@ db_migration=$(ssh "$SERVER" "cd $APP_DIR/docker && set -a && . $SECRETS_FILE &&
 # Disariya acik portlar yalnizca 22, 80, 443 (TCP ve UDP; runbook §6).
 open_ports=$(ssh "$SERVER" "ss -ltnupH" | awk '{print $5}' \
   | grep -vE '^(127\.|\[::1\]|[^ ]*%lo:)' | sed -E 's/.*:([0-9]+)$/\1/' | sort -un | tr '\n' ' ')
+# HRMS_A6_EXTRA_PORTS: yalnizca yerel kip sinamasi icin (#493); CI calisticisinda DHCP istemcisi
+# (UDP 68) aciktir. Sunucuda tanimlanmaz; varsayilan liste degismez.
+allowed_ports=" 22 80 443 ${HRMS_A6_EXTRA_PORTS:-} "
 for port in $open_ports; do
-  [[ "$port" =~ ^(22|80|443)$ ]] || fail "Disariya acik beklenmeyen port: $port (acik: $open_ports)"
+  [[ "$allowed_ports" == *" $port "* ]] || fail "Disariya acik beklenmeyen port: $port (acik: $open_ports)"
 done
 
 # API gunlugunde hata yok. Ileti icerigi yazdirilmaz, yalnizca sayilir.

@@ -175,4 +175,5 @@ değerlendirilmelidir:
 | 2026-12-11 | 0.44 | ADR-0011 son değişikliği: §6 A21 (17) kabul kanıtı (#486) | Bilgi İşlem |
 | 2026-12-11 | 0.45 | ADR-0011 son değişikliği: §6 A39, A40, B8 (#489) | Bilgi İşlem |
 | 2026-12-11 | 0.46 | ADR-0011 son değişikliği: §6 B2, B3, A19 (#492) | Bilgi İşlem |
+| 2026-12-11 | 0.47 | ADR-0011 son değişikliği: §6 A41, A42 (#493) | Bilgi İşlem |
 | 2026-12-12 | 0.49 | ADR-0011 son değişikliği: §6 A43 imaj çekmede yeniden deneme (#513) | Bilgi İşlem |

@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.5-KOL
 **Süreç:** MAN.5 — Konfigürasyon Yönetimi (`MAN.5.BP2`, `BP3`)
-**Son güncelleme:** 2026-12-10 · **Sahibi:** Bilgi İşlem
+**Son güncelleme:** 2026-12-11 · **Sahibi:** Bilgi İşlem
 **Kaynak:** T3 süreç denetimi, bulgu BULGU-05 (#132)
 
 > Konfigürasyon öğesi (KÖ), değiştiğinde sistemin davranışını veya kanıtını değiştiren ve
@@ -44,7 +44,7 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | KÖ-10 | nginx yapılandırması | `src/frontend/dsg-hrms-web/nginx/` | TLS ve düz HTTP kipleri |
 | KÖ-11 | Compose yığınları | `docker/compose.yml` (geliştirme), `compose.uat.yml`, `compose.e2e.yml`; uçtan uca yığının betikleri ve tohum verisi `docker/e2e/` (`up.sh`, `down.sh`, `seed.sql`); yük testi yığını `tools/load-test/` (uçtan uca yığınının üzerine; betikler, sentetik tohum ve fotoğraf; #397); TLS'siz kip için boş klasör `docker/tls-empty/` | Geçici yığınlar `down -v` ile kapanır; CI denetler (`env-example-check.mjs`, #391) |
 | KÖ-12 | Örnek ortam dosyaları | `docker/.env.example`, `docker/.env.uat.example` | Yığının kullandığı her değişkeni içermeli ve fazlasını içermemeli (§ denetim D-04). **CI denetler (#391):** `env-example-check.mjs`, compose ↔ örnek birebir; T1'de iki zorunlu sır örneğe eklenmemişti (D-07) |
-| KÖ-13 | Dağıtım, TLS ve veritabanı hesabı betikleri | `docker/deploy-uat.sh`, `rollback-uat.sh` (geri dönüş, `KR-144`; #394), `verify-uat.sh` (A6 doğrulaması; kurulumdan ve elle işlemlerden sonra, #490), `renew-tls.sh`, `acme-dns-hook.sh`, `uat-ik-rolu-ata.sh` (İK rolü ataması, T4'e kadar; #383); LOGO salt-okunur hesabının betiği `docker/logo/read-only-login.sql`; uygulamanın çalışma rolü `docker/postgres/` (`app-role.sql`, `apply-app-role.sh`; #244) | Hesapların kendisi KÖ-37 ve KÖ-40 |
+| KÖ-13 | Dağıtım, TLS ve veritabanı hesabı betikleri | `docker/deploy-uat.sh`, `rollback-uat.sh` (geri dönüş, `KR-144`; #394; doğrulaması `verify-uat.sh`, #493), `verify-uat.sh` (A6 doğrulaması; kurulumdan ve elle işlemlerden sonra, #490), `renew-tls.sh`, `acme-dns-hook.sh`, `uat-ik-rolu-ata.sh` (İK rolü ataması, T4'e kadar; #383); LOGO salt-okunur hesabının betiği `docker/logo/read-only-login.sql`; uygulamanın çalışma rolü `docker/postgres/` (`app-role.sql`, `apply-app-role.sh`; #244) | Hesapların kendisi KÖ-37 ve KÖ-40 |
 | KÖ-14 | CI iş akışları ve betikleri | `.github/workflows/`, `.github/scripts/`; kapıların veri dosyaları: `.github/npm-audit-exceptions.json` (ön yüz bağımlılık kapısının süreli istisnaları) | İstisna dosyası bir kapının davranışını değiştirir; yalnızca kararla (`KR-149`) ve PR'la değişir |
 | KÖ-14a | Depo ve araç ayarları | `.gitattributes`, `.gitignore`, `.gitleaks.toml` (CI sır taraması ayarı), `.githooks/` (commit mesajı kancası; `git config core.hooksPath .githooks`), `.config/dotnet-tools.json` (araç sürümleri; migration betiğini üreten `dotnet-ef` dahil) | `.gitignore` depo dışında kalan öğeleri (KÖ-30, KÖ-36, MAN.6 bilgi kayıt defteri) belirler |
 | KÖ-15 | Git kancaları | `.githooks/` (`commit-msg`, `pre-push`) | Her makinede `core.hooksPath` ile etkinleştirilir (CONTRIBUTING §0) |
@@ -123,3 +123,4 @@ Değişiklik yolu hepsinde aynıdır: dal → PR → CI → inceleme onayı (`KR
 | 2026-12-01 | 1.14 | KÖ-31: sertifika yenilendi, bitiş 01.03.2027 (#386) | Bilgi İşlem |
 | 2026-12-09 | 1.15 | KÖ-14a: `.githooks/`; KÖ-31: `/etc/letsencrypt/` ve dağıtım kancası `/usr/local/sbin/dsg-renew-tls.sh` (T1 modül sonu konfigürasyon denetimi D-17, D-23; #485) | Bilgi İşlem |
 | 2026-12-10 | 1.16 | KÖ-13: `verify-uat.sh`; KÖ-31: yenileme yapılandırmasında `renew_hook` ve denetimi; §1 denetim `verify-uat.sh` ile başlar (`KR-155`, #490) | Bilgi İşlem |
+| 2026-12-11 | 1.17 | KÖ-13: geri dönüş `verify-uat.sh` ile doğrular; betikler CI'da yerel kipte sınanır (#493) | Bilgi İşlem |

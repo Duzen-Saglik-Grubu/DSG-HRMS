@@ -91,6 +91,11 @@ jobs:
       - name: apt yeniden denemesini denetle
         run: node .github/scripts/apt-retry-check.mjs
 
+      # Kabuk betiklerinin calistirma izni (#493): rollback-uat.sh 100644 kipindeydi ve Linux'ta
+      # "./docker/rollback-uat.sh" calismiyordu; yerel kip sinamasinda bulundu. Betik once kendini sinar.
+      - name: Betik calistirma iznini denetle
+        run: node .github/scripts/script-mode-check.mjs
+
       # Imaj ceken her CI isi imajlari once yeniden denemeli ceker (#513). 11.12.2026'da Docker
       # Hub'in kimlik dogrulama servisi 500/504 dondurdu ve main kirmiziya dondu. Betik once
       # kendini sinar.

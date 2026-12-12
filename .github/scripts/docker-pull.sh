@@ -46,11 +46,12 @@ from_dockerfile() {
 from_compose() {
   # Satir tabanli: "docker compose config" zorunlu ortam degiskenleri olmadan calismaz.
   # services altindaki her servisin (2 bosluk girinti) 4 bosluk girintili image ve build anahtarlari.
+  # Degiskenli imaj (${API_IMAGE:-dsg-hrms-api:uat}) betigin yerelde derledigi imajdir; cekilmez.
   awk '
     /^[^ #]/ { in_services = ($0 ~ /^services:/); next }
     !in_services { next }
     /^  [A-Za-z0-9_.-]+:/ { if (svc != "" && img != "" && !build) print img; svc = $1; img = ""; build = 0; next }
-    /^    image:/ { img = $2; gsub(/["\x27]/, "", img) }
+    /^    image:/ { img = $2; gsub(/["\x27]/, "", img); if (img ~ /\$\{/) img = "" }
     /^    build:/ { build = 1 }
     END { if (svc != "" && img != "" && !build) print img }' "$1"
 }
