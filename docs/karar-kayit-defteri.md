@@ -17,8 +17,17 @@
    yerine geçen kararın kimliği yazılır. Karar geçmişi bozulmaz.
 4. Kararın kaynağı (kim, hangi görüşmede) belirtilir. Kişisel yazışma, sohbet geçmişi
    veya araç kayıtları kaynak olarak gösterilmez; kaynak, kurumsal karar merciidir.
+5. **RACI onaylayanı (KR-161'den itibaren):** Kaynak hücresi kararın RACI §3.2'deki satırını ve
+   karar veren rolü yazar: `RACI: <karar satırı>; karar veren: <Bilgi İşlem | İK | Üst Yönetim |
+   KVKK Sorumlusu>`. Konu matriste yoksa `RACI: —` yazılır. Karar veren o satırın onaylayanı (A)
+   değilse durum `Teyit bekliyor` olur. Teyit gelince durum `Yürürlükte` yapılır ve kaynak hücresine
+   `teyit: <A rolü> GG.AA.YYYY` eklenir. Bekleyen karar, kendisinden sonraki ilk durum raporunda
+   anılır; rapor A rolüne iletilir (`KR-101`). Risk kabulünde A puana göre belirlenir (MAN.4
+   YAKLAŞIM §2.4). Kararın kendisi puanı düşürüyorsa önceki puan esas alınır. CI denetler
+   (`doc-consistency-check.mjs`, #487). T1'de `KR-139`'u Bilgi İşlem verdi, oysa konuların
+   A'sı Üst Yönetim'di; teyit 27 gün sonra geldi (`KR-156`).
 
-**Durum değerleri:** `Yürürlükte` · `Değiştirildi` · `İptal`
+**Durum değerleri:** `Yürürlükte` · `Teyit bekliyor` · `Değiştirildi` · `İptal`
 
 ---
 
@@ -286,3 +295,4 @@
 | 2026-12-11 | 5.41 | KR-158 eklendi: T1 adaydan sonraki düzeltmeler için yeni aday gerekmez (#486) | Bilgi İşlem |
 | 2026-12-12 | 5.42 | KR-159 eklendi: inceleme notu değişen alanları adlandırır, uyumsuzluk uyarıdır (#494) | Bilgi İşlem |
 | 2026-12-12 | 5.43 | KR-160 eklendi: hata kayıtlarında öncelik başına hedef çözüm süresi (#496) | Bilgi İşlem |
+| 2026-12-12 | 5.44 | Kural 5: RACI onaylayanı ve `Teyit bekliyor` durumu, KR-161'den itibaren CI'da (T1 modül sonu denetimi A-01, A-13; #487) | Bilgi İşlem |

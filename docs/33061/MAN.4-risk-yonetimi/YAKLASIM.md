@@ -2,7 +2,7 @@
 
 **Belge kimliği:** MAN.4-YAK
 **Süreç:** MAN.4 — Risk Yönetimi
-**Son güncelleme:** 2026-12-11
+**Son güncelleme:** 2026-12-12
 **Karşıladığı öznitelik maddeleri:** `PA 2.1`: hedefler, gözden geçirme sıklığı, sorumluluklar ve yetkiler, arayüzler. `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -64,6 +64,13 @@ Puan, kabul yetkisini belirlediği için gerekçesiyle yazılır (örnek: `R-19`
 | 6'nın altı | Bilgi İşlem | `R-19`: Bilgi İşlem, 25.09.2026 (`KR-078`) |
 
 Kabul edenin adı ve tarih kayda yazılır.
+
+**Yeniden puanlama ile kabul (#487):** Puanı 6 ve üstünden 6'nın altına indiren yeniden
+puanlama ve kabul aynı kişide birleşirse, kabul yetkisi **önceki** puana göre belirlenir.
+Kabul Üst Yönetim'in teyidini bekler. T1'de `KR-139` R-09'u 6'dan 3'e düşürdü ve aynı kararla
+Bilgi İşlem kabul etti; teyit 10.12.2026'da geldi (`KR-156`). Kararın karar defterindeki
+satırı puanı `puan 6 → 3` biçiminde yazar. CI, RACI satırı "Riskin kabul edilmesi" olan kararda
+önceki puanı okuyup A rolünü belirler (karar defteri kural 5).
 
 ### 2.5 Gözden geçirme
 
@@ -187,3 +194,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) gözden geçirilir.
 | 2026-11-20 | 1.4 | §7: sütun başlığı "Durum"; durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408) | Bilgi İşlem |
 | 2026-12-09 | 1.5 | §2.1: sayım kaldırıldı, defter §3'e atıf (yanlış aralık ve durum sayıları; T1 modül sonu denetimi A-06, #485) | Bilgi İşlem |
 | 2026-12-11 | 1.6 | §2.5: olay tetikleyicisi issue'nun "Risk defteri" bölümüyle, kapanışta CI denetimi (A39) ve şablonsuz kayda not (B4); son gözden geçirme tarihi tekrarlanmaz; §7 #4 kapandı (T1 modül sonu denetimi A-03, #489) | Bilgi İşlem |
+| 2026-12-12 | 1.7 | §2.4: yeniden puanlama ile kabul aynı kişide birleşirse önceki puan esas, Üst Yönetim teyidi; CI'da (T1 modül sonu denetimi A-01, #487) | Bilgi İşlem |
