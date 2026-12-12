@@ -229,13 +229,32 @@ ALLOW
 )
 notifications=$(curl -s --max-time 60 "$BASE_URL/health/notifications" || true)
 app_allow_json=$(grep -oE '"name":"allow-list"[^}]*"data":\{[^}]*\}' <<<"$notifications" || true)
-[[ -n "$app_allow_json" ]] || fail "Saglik ucu izin listesi verisini yayimlamiyor (/health/notifications, #477): $(head -c 300 <<<"$notifications")"
-app_mode=$(grep -oE '"mode":"[A-Za-z]+"' <<<"$app_allow_json" | cut -d'"' -f4 || true)
-app_count=$(grep -oE '"count":[0-9]+' <<<"$app_allow_json" | cut -d: -f2 || true)
-app_digest=$(grep -oE '"digest":"[0-9a-f]+"' <<<"$app_allow_json" | cut -d'"' -f4 || true)
-app_allow="$app_mode $app_count ${app_digest:--}"
+if [[ -z "$app_allow_json" ]]; then
+  # Geri donuste kurulan surum bu veriyi yayimlamayabilir (#477 oncesi). O zaman kapsayicinin
+  # ortami ayni normallestirmeyle ozetlenir; "restart" ayrismasini bu da yakalar.
+  app_allow=$(ssh "$SERVER" "bash -s" <<ALLOW
+set -euo pipefail
+export LC_ALL=C
+norm() { tr ',' '\n' | tr -d '"\047\r ' | tr '[:upper:]' '[:lower:]' | grep -v '^\$' | sort -u || true; }
+m=\$(docker exec dsg-hrms-uat-api printenv Notifications__DeliveryMode 2>/dev/null || true)
+c=\$(docker exec dsg-hrms-uat-api printenv Notifications__AllowedRecipients 2>/dev/null | norm)
+n=\$(grep -c . <<<"\$c" || true)
+d=-; if [ "\$n" -gt 0 ]; then d=\$(printf '%s\n' "\$c" | sha256sum | cut -c1-12); fi
+echo "\${m:-LogOnly} \$n \$d"
+ALLOW
+)
+  note 'Saglik ucu izin listesi verisi yayimlamiyor (#477 oncesi surum); kapsayici ortami karsilastirildi.'
+  app_mode=$(cut -d' ' -f1 <<<"$app_allow"); app_count=$(cut -d' ' -f2 <<<"$app_allow")
+else
+  app_mode=$(grep -oE '"mode":"[A-Za-z]+"' <<<"$app_allow_json" | cut -d'"' -f4 || true)
+  app_count=$(grep -oE '"count":[0-9]+' <<<"$app_allow_json" | cut -d: -f2 || true)
+  app_digest=$(grep -oE '"digest":"[0-9a-f]+"' <<<"$app_allow_json" | cut -d'"' -f4 || true)
+  app_allow="$app_mode $app_count ${app_digest:--}"
+fi
 # LogOnly ve Send kiplerinde liste kullanilmaz; yalnizca kip karsilastirilir.
-[[ "$app_mode" == 'AllowList' ]] || file_allow="$(cut -d' ' -f1 <<<"$file_allow") 0 -"
+if [[ "$app_mode" != 'AllowList' ]]; then
+  file_allow="$(cut -d' ' -f1 <<<"$file_allow") 0 -"; app_allow="$app_mode 0 -"
+fi
 [[ "$file_allow" == "$app_allow" ]] \
   || fail "Calisan izin listesi ortam dosyasindan farkli (kip/sayi/ozet dosya: $file_allow; uygulama: $app_allow). Kapsayici 'up -d' ile yeniden olusturulmali, 'restart' ortami okumaz (runbook §10.2, #477)."
 if [[ "$app_mode" == 'AllowList' ]]; then allow_count="$app_count"; else allow_count="yok ($app_mode)"; fi
