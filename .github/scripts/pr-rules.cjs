@@ -178,6 +178,82 @@ function needsReviewNote(files) {
   return reviewableLines(files) > SIZE_LIMIT;
 }
 
+// --- Inceleme notu degisen alanlari adlandirir (#494, KR-159) ---
+// T1'de #401'den sonraki 46 onayin hepsinde ayni hazir metin vardi ("arka uc ve testler satir
+// satir; belgeler ve uretilen tipler orneklemeyle"); 35'inde arka uc degisikligi yoktu. Kural
+// yalnizca satirin varligini sinadigi icin not neyin incelendigini gostermiyordu. Not artik
+// degisen alanlari adlandirir: degismeyen bir alanin anilmasi ya da degisen bir alanin hic
+// anilmamasi UYARIDIR (issue acmaz; issue yalnizca buyuk PR'da not hic yoksa acilir, KR-140).
+// Sira onemlidir: dosya ilk eslesen alana yazilir.
+const REVIEW_AREAS = [
+  { key: 'generated', name: 'üretilen tipler',
+    file: /(^|\/)src\/shared\/api\/generated\/|^docs\/api\/openapi-v1\.json$/,
+    note: /[üu]retilen\s+tip|openapi/i },
+  { key: 'migration', name: 'migration',
+    file: /^src\/backend\/.*\/Migrations\//,
+    note: /migration/i },
+  { key: 'tests', name: 'testler',
+    file: /^src\/backend\/tests\/|\/__tests__\/|\.test\.tsx?$|\/src\/test\/|^src\/frontend\/[^/]+\/e2e\/|-test\.(mjs|sh)$/,
+    note: /\btest/i },
+  { key: 'backend', name: 'arka uç',
+    file: /^src\/backend\//,
+    note: /arka\s*u[çc]|backend/i },
+  { key: 'frontend', name: 'ön yüz',
+    file: /^src\/frontend\//,
+    note: /[öo]n\s*y[üu]z|frontend|ekran/i },
+  { key: 'docs', name: 'belgeler',
+    file: /\.md$|^docs\//,
+    note: /belge|dok[üu]man/i },
+  { key: 'ci', name: 'CI ve betikler',
+    file: /^\.github\/|^\.githooks\/|^docker\/|^tools\/|\.(sh|mjs|cjs|ya?ml)$/,
+    note: /\bCI\b|betik|i[şs]\s*ak[ıi][şs]|workflow|docker/i },
+];
+
+function reviewAreaOf(filename) {
+  const area = REVIEW_AREAS.find((a) => a.file.test(filename));
+  return area ? area.key : null;
+}
+
+// Degisen alanlar, REVIEW_AREAS sirasinda ve tekrarsiz.
+function changedAreas(files) {
+  const keys = new Set((files || []).map((f) => reviewAreaOf(f.filename)).filter(Boolean));
+  return REVIEW_AREAS.filter((a) => keys.has(a.key)).map((a) => a.key);
+}
+
+function areaNames(keys) {
+  return keys.map((k) => REVIEW_AREAS.find((a) => a.key === k).name);
+}
+
+// Notun metni: "Incelenen:" satiri ve onu izleyen bos olmayan satirlar (liste maddeleri dahil).
+function reviewNoteText(commentBody) {
+  const lines = lf(commentBody || '').split('\n');
+  const start = lines.findIndex((l) => /^\s*(?:\*\*)?[İI]ncelenen\s*:/i.test(l));
+  if (start < 0) return null;
+  const out = [];
+  for (let i = start; i < lines.length && lines[i].trim() !== ''; i++) out.push(lines[i]);
+  return out.join('\n').replace(/^\s*(?:\*\*)?[İI]ncelenen\s*:\s*(?:\*\*)?/i, '');
+}
+
+function mentionedAreas(noteText) {
+  return REVIEW_AREAS.filter((a) => a.note.test(noteText || '')).map((a) => a.key);
+}
+
+// Uyari listesi: bos dizi = not degisiklikle uyumlu.
+function reviewNoteWarnings(files, commentBody) {
+  const text = reviewNoteText(commentBody);
+  const changed = changedAreas(files);
+  if (text === null) {
+    return [`İnceleme notu yok; değişen alanlar: ${areaNames(changed).join(', ') || '—'}.`];
+  }
+  const mentioned = mentionedAreas(text);
+  const warnings = [];
+  const extra = mentioned.filter((k) => !changed.includes(k));
+  const unnamed = changed.filter((k) => !mentioned.includes(k));
+  if (extra.length) warnings.push(`Notta değişmeyen alan anılıyor: ${areaNames(extra).join(', ')}.`);
+  if (unnamed.length) warnings.push(`Değişen alan notta anılmıyor: ${areaNames(unnamed).join(', ')}.`);
+  return warnings;
+}
+
 // --- Ekran degisikliginde yerel deneme (#395) ---
 // T1'deki 5 urun hatasinin 4'u CI'dan gecti ve yerel ortamda gercek veriyle denenince bulundu
 // (#306, #315, #338, #357); ucu test verisinin, ikisi testin yalnizca varligi sinamasinin
@@ -560,6 +636,12 @@ module.exports = {
   templateProblems,
   hasReviewNote,
   needsReviewNote,
+  REVIEW_AREAS,
+  changedAreas,
+  areaNames,
+  reviewNoteText,
+  mentionedAreas,
+  reviewNoteWarnings,
   linkedIssues,
   issueMilestoneProblems,
 };

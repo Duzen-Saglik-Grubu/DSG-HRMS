@@ -176,4 +176,5 @@ değerlendirilmelidir:
 | 2026-12-11 | 0.45 | ADR-0011 son değişikliği: §6 A39, A40, B8 (#489) | Bilgi İşlem |
 | 2026-12-11 | 0.46 | ADR-0011 son değişikliği: §6 B2, B3, A19 (#492) | Bilgi İşlem |
 | 2026-12-11 | 0.47 | ADR-0011 son değişikliği: §6 A41, A42 (#493) | Bilgi İşlem |
+| 2026-12-12 | 0.48 | ADR-0011 son değişikliği: §6 B1 inceleme notu uyarısı (#494) | Bilgi İşlem |
 | 2026-12-12 | 0.50 | ADR-0011 son değişikliği: §6 A21 (17), (18), A44, B3 (#496) | Bilgi İşlem |

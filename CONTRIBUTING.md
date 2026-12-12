@@ -1,6 +1,6 @@
 # Katkı Rehberi
 
-**Son güncelleme:** 2026-12-11
+**Son güncelleme:** 2026-12-12
 **İlgili süreçler:** TEC.7 (Gerçekleştirme), TEC.9 (Doğrulama), MAN.5 (Konfigürasyon Yönetimi), MAN.8 (Kalite Güvence)
 
 Bu belge, depoda çalışma kurallarını tanımlar. Kurallar aynı zamanda
@@ -360,7 +360,7 @@ Kod hicbir log kaydina yazilmiyor (ADR-0009 §4).
 | Etiket | **Zorunlu** — PR'da en az bir `tur:` ve bir `surec:` etiketi; kapatılan issue'da `tur:` etiketi. CI denetler (#216) |
 | Boyut | Hedef **< 400 satır** değişiklik; büyükse bölünür. Üretilen dosyalar (OpenAPI belgesi, üretilen tipler, migration tasarım dosyaları, `package-lock.json`) hariç **1.500 satırı aşan** PR, gövdede kendi satırında bir paragrafla (`**Boyut gerekçesi:** <neden bölünmedi>`, en az 20 karakter) neden bölünmediğini yazar; CI denetler (#216). Tamamlanma tanımındaki satır gerekçe sayılmaz: eski denetim bu satırla her zaman geçiyordu (#390) |
 | CI | Tüm kalite kapıları geçmeli (tanım ve liste: ADR-0011 §6). Free planında birleştirme engellenemez; kapılar geçmeden birleştirilen PR Dal Koruma Denetiminde kayda geçer (#463) |
-| İnceleme | En az **1 onay**. Tek kişilik düzende onay, **birleştirmeden önce** PR'a "İnceledim ve onaylıyorum." yorumu olarak yazılır; CI bunu `main`'de denetler (`KR-096`). Onay yorumunu yalnızca inceleyen yazar. Boyut gerekçesi gereken büyük PR'larda onay yorumuna neyin incelendiği ayrı bir satırla eklenir: `İncelenen: <ne satır satır, ne örneklemeyle>` (ör. "İncelenen: backend ve testler satır satır; üretilen tipler örneklemeyle"). CI bunu da `main`'de denetler; satır yoksa düzeltici faaliyet açılır (`KR-140`, #390) |
+| İnceleme | En az **1 onay**. Tek kişilik düzende onay, **birleştirmeden önce** PR'a "İnceledim ve onaylıyorum." yorumu olarak yazılır; CI bunu `main`'de denetler (`KR-096`). Onay yorumunu yalnızca inceleyen yazar. Onay yorumuna neyin incelendiği ayrı bir satırla eklenir: `İncelenen: <değişen alanlar; hangisi satır satır, hangisi örneklemeyle>`. Satır PR'ın **değiştirdiği alanları** adlandırır: arka uç, ön yüz, testler, migration, üretilen tipler, belgeler, CI ve betikler. PR denetimi değişen alanları iş özetinde gösterir. Hazır metin kullanılmaz; T1'de 46 onayda aynı metin vardı (`KR-159`, #494). `main`'deki denetim uyumsuzluğu uyarı olarak yazar. Boyut gerekçesi gereken büyük PR'da satır hiç yoksa düzeltici faaliyet açar (`KR-140`, #390) |
 | Birleştirme | **Squash merge** — `main` geçmişi okunabilir kalır. Depo ayarı yalnızca buna izin verir; squash commit'inin konu satırı PR başlığından, gövdesi dal commit'lerinin mesajlarından üretilir (21.11.2026, #72) |
 | Dal | Birleştirme sonrası **silinir**; depo ayarı dalı otomatik siler (21.11.2026, #72) |
 
@@ -486,6 +486,12 @@ kopya ayrışmıştı; onay maddesi şablonda yoktu (02.10 denetimi MAN.8-4, `KR
 - [ ] Gereksiz soyutlama var mı? (KISS, YAGNI)
 - [ ] Tekrar eden mantık var mı? (DRY)
 
+**Değişiklik talebi belgeleri** (K-38; PR denetimi değişiklik talebi PR'ında bu listeyi iş özetinde gösterir, #494)
+- [ ] Karar defterine eklenen her satırın durum hücresi kendi kararını mı gösteriyor? (T1'de KR-146 ve KR-147'nin durumları yer değiştirmişti)
+- [ ] PG ve SYG başlıklarındaki "Kaynak" ve "Tasarım" satırları bu talebi ve yeni kararları anıyor mu?
+- [ ] Kabul planında işaretlenen madde çalışan uygulamada mı doğrulandı? Ortam dosyasına bakmak yetmez (T1: #421)
+- [ ] İzlenebilirlik matrisinde talebin değiştirdiği gereksinim satırları güncel mi?
+
 ---
 
 ## 8. Doküman kuralları
@@ -597,3 +603,4 @@ Envanter, bir sonraki tekrarı beklemeden açıkları gösterir (#72).
 | 2026-11-21 | 1.14 | §3.3: günlük şablonunda hassas adlı ham yer tutucu mimari testinde (#464) | Bilgi İşlem |
 | 2026-11-22 | 1.15 | §3.2, §4, §8, §10: ASCII tanımlayıcı, commit özeti, yaşayan belge, veri dosyası ve issue etiketleri denetimde (#465) | Bilgi İşlem |
 | 2026-12-11 | 1.16 | §1.1: eski commit iptali kayıt yerine not; `main` çalışması elle iptal edilmez, takılan çalışma yordamı; sağlık taraması saatlik ve her CI bitişinde de çalışır (T1 modül sonu denetimi C-06, #492) | Bilgi İşlem |
+| 2026-12-12 | 1.17 | §5: inceleme notu değişen alanları adlandırır, uyumsuzluk uyarıdır (`KR-159`); §7: değişiklik talebi belgeleri kontrol listesi (T1 modül sonu denetimi B-01, B-02, #494) | Bilgi İşlem |
