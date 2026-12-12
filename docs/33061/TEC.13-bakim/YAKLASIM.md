@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.13-YAK
 **Süreç:** TEC.13 — Bakım
-**Son güncelleme:** 2026-12-11
+**Son güncelleme:** 2026-12-12
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -40,6 +40,8 @@ Bakım, sistemin hizmet verebilir durumda kalmasını sağlar: arızaları gider
    - düzeltme;
    - regresyon testi.
 3. **Öncelik verilir:** `oncelik:yuksek`, `oncelik:orta` veya `oncelik:dusuk`. Etiket yoksa "Hata kaydı etiketleri" iş akışı onu şablondaki şiddetten türetir (Kritik ve Yüksek → yüksek, Orta → orta, Düşük → düşük); şiddet alanı yoksa issue'ya not yazar. Elle verilen öncelik değiştirilmez (#393).
+   **Hedef çözüm süresi (`KR-160`):** `oncelik:yuksek` 1 iş günü (`main` kırmızısı ve güvenlik açığı dahil), `oncelik:orta` 5 iş günü, `oncelik:dusuk` bir sonraki modül sonu denetimine kadar. Süre kaydın açılışından başlar; iş günü Pazartesi–Cuma. Sağlık taraması (`main-health-sweep.yml`, 6 saatte bir) süresini aşan açık yüksek ve orta kaydı uyarı ve çalışma özeti olarak gösterir (`resolution-target-check.mjs`); kayıt açmaz. Düşük öncelikliler modül sonu denetiminde sayılır.
+   **Dependabot uyarısı:** CI'ın iş akışı anahtarı Dependabot uyarılarını okuyamaz. Orta ve üstü açık zamanlanmış CI'da (ADR-0011 §6 B7) en geç ertesi sabah `main` kırmızısı olarak kayda girer. Düşük önemli uyarı CI'ı düşürmez; Dependabot e-postası gelince Bilgi İşlem uyarıyı 5 iş günü içinde düzeltir ya da gerekçesiyle kapatır, kapatılmayan uyarı bakım eğilim raporunda değerlendirilir.
 4. **Düzeltme ayrı PR ile yapılır** (örn. #137 → PR #139, #138 → PR #159, #149 → PR #150). PR issue'yu kapatır. Regresyon testi aynı PR'dadır ve eski kodda düştüğü gösterilir (TEC.9 §2.1).
 4a. **Sınıf taraması (#491):** Düzeltme tek örneği değil sınıfı kapatır. Kayıt kapanmadan önce "Aynı sınıf başka nerede?" bölümüne üç satır yazılır:
    - `Sınıf:` hatanın genel örüntüsü (örnek: "mutasyondan sonra önbellek yalnızca o ekranda yenileniyor");
@@ -126,7 +128,7 @@ Tek kişilik düzende hatayı kaydeden, düzelten ve kapatan aynı kişidir (R-0
 
 | Konu | Durum |
 |---|---|
-| **Hedef çözüm süreleri** | Açık: yazılı değil. Şiddet ve öncelik var, ama öncelik başına hedef süre yok; kapanma süreleri bu yüzden değerlendirilemez. T3 denetimine göre T3 dönemindeki 6 hatanın 5'i bir gün içinde kapandı |
+| ~~**Hedef çözüm süreleri**~~ | ✅ Kapandı (12.12.2026, `KR-160`, #496): öncelik başına hedef süre §2.1 adım 3'te; süresi aşan kayıt sağlık taramasında uyarı olur. T1 modül sonu denetimi C-09: ürün hatası ortancası 1,9 sa'ten 11,7 sa'e çıkmıştı |
 | **Eğilim ve maliyet verisi, bakım raporu** | ⚠️ Kısmen: bakım eğilim raporu her modül sonunda yazılır (#393); ilki `raporlar/2026-11-14-t1-bakim-egilim-raporu.md` (sınıf, kapanma süresi, kök neden ve önlem). Maliyet verisi (harcanan emek) tutulmuyor |
 | **Destek modeli** | Açık: üretim için yok; kullanıcı sorunu nasıl bildirir, kim ilk yanıtı verir, mesai dışı ne olur tanımlı değil |
 | **Sertifika ve sır süreleri izleme listesi** | Açık (#42): tek bir listede değil; bitiş tarihleri runbook §1 ve risk defterinde (R-18, R-20). Sistem içi uyarı Y4'te gelecek |
@@ -152,3 +154,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) ve üretime geçişten önc
 | 2026-12-11 | 1.6 | §2.1 4a sınıf taraması: hata şablonunda "Aynı sınıf başka nerede?", kapanışta CI denetimi (A38), şablonsuz kayda not (B4); T1 geriye dönük taraması (T1 modül sonu denetimi B-13, C-03; #491) | Bilgi İşlem |
 | 2026-12-11 | 1.7 | §2.1 adım 6: şablonda "Risk defteri" alanı, kapanışta CI denetimi (A39) (T1 modül sonu denetimi A-03, #489) | Bilgi İşlem |
 | 2026-12-11 | 1.8 | §2.4: sağlık taramasının ölçülen sıklığı (%46, en uzun ara 28,8 sa) ve ek tetikleyiciler: saatlik, her CI bitişi (T1 modül sonu denetimi C-06, #492) | Bilgi İşlem |
+| 2026-12-12 | 1.9 | §2.1: öncelik başına hedef çözüm süresi ve tarama (`KR-160`); Dependabot uyarısının kayda dönüşme yolu; §7 hedef süreler kapandı (T1 modül sonu denetimi C-09, #496) | Bilgi İşlem |

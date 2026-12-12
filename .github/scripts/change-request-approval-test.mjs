@@ -95,6 +95,21 @@ const before = comments284.filter((c) => new Date(c.at) <= mergedAt).map((c) => 
 check('NEGATIF: #284 birlestirme anında IK onayi yok', cr.missingApprovals([body284, ...before], hr), ['İK']);
 check('#284 bugun IK onayi var', cr.missingApprovals([body284, ...comments284.map((c) => c.body)], hr), []);
 
+console.log('\nDuzenlenen yorumda onay zamani (#496, B-05):');
+// Gercek zamanlar: #425'in yorumu 10.26'da yazildi, onay satiri 14.28'de duzenlemeyle eklendi.
+const edited425 = { created_at: '2026-11-16T10:26:18Z', updated_at: '2026-11-16T14:28:26Z', body: 'Paydaş onayı: 16.11.2026 — İK — yazılı' };
+const plain = { created_at: '2026-11-16T09:23:15Z', updated_at: '2026-11-16T09:23:15Z', body: 'not' };
+check('duzenlenen yorumun zamani son duzenlemedir', cr.commentTime(edited425).toISOString(), '2026-11-16T14:28:26.000Z');
+check('duzenlenmemis yorumun zamani yazilma zamanidir', cr.commentTime(plain).toISOString(), '2026-11-16T09:23:15.000Z');
+check('updated_at yoksa yazilma zamani', cr.commentTime({ created_at: '2026-11-16T09:00:00Z' }).toISOString(), '2026-11-16T09:00:00.000Z');
+check('NEGATIF (gercek: #425): aradaki birlestirmede duzenlenen onay sayilmaz',
+  cr.commentsBefore([plain, edited425], '2026-11-16T12:00:00Z').length, 1);
+check('duzenleme birlestirmeden onceyse sayilir',
+  cr.commentsBefore([plain, edited425], '2026-11-16T19:58:30Z').length, 2);
+const protection = readFileSync('.github/workflows/branch-protection-check.yml', 'utf8');
+check('Dal Koruma Denetimi created_at ile suzmuyor',
+  /new Date\(c\.created_at\) <= mergedAt/.test(protection), false);
+
 console.log('\nYardimcilar:');
 check('Kapatilan issue numaralari', cr.closingIssueNumbers('Closes #285\nCloses #284\nRefs #10'), [285, 284]);
 check('Karar defterinde IK kaynakli karar var (KR-126)', cr.hrDecisions(register).has('KR-126'), true);

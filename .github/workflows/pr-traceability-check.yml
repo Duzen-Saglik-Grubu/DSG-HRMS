@@ -88,6 +88,13 @@ jobs:
 
       # Paket arsivine erisimde yeniden deneme (#455): Ubuntu arsivine birkac dakika
       # baglanilamadi; apt ilk hatada durdugu icin main kirmiziya dondu. Betik once kendini sinar.
+      # Olcum ve tarama betiklerinin oz sinamalari (#496): K1–K6 hesaplari (qa-metrics.mjs) ve
+      # hedef cozum suresi (resolution-target-check.mjs). Ag kullanmazlar.
+      - name: Olcum ve hedef sure betiklerini sina
+        run: |
+          node .github/scripts/qa-metrics.mjs --self-test
+          node .github/scripts/resolution-target-check.mjs --self-test
+
       - name: apt yeniden denemesini denetle
         run: node .github/scripts/apt-retry-check.mjs
 

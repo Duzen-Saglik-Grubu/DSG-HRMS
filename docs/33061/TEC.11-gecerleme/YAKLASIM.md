@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.11-YAK
 **Süreç:** TEC.11 — Geçerleme
-**Son güncelleme:** 2026-12-11
+**Son güncelleme:** 2026-12-12
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -38,6 +38,12 @@ Geçerleme, doğrulama bittikten sonra başlar: **G2 kapısı** geçilmeden kabu
    beklenen sonucu onaylı gereksinimin kabul ölçütüyle karşılaştırır. T3'te plan metninden
    yazılan iki adım ekranda uygulanamadı, bir beklenen sonuç gereksinimle çelişti (#196; alınan
    dersler D-03). İK planı gözden geçirir ve takvimi belirler.
+
+   Plan yazılırken **plan–kod–gereksinim karşılaştırması** zorunludur: her senaryonun
+   gereksinimi için kabul kriterindeki her öge (özellikle sayısal eşik) kodda ve bir testte
+   bulunur. Karşılaştırmanın sonucu doğrulama raporuna yazılır. T1'de bu karşılaştırma iki
+   SYG'nin "Test" kanıtının kabul kriterinin bir ögesini sınamadığını buldu (#420; T1 modül sonu
+   denetimi B-09, #496).
 1a. **Ön deneme (ilk kabul adayından önce):** G2'den sonra İK, UAT'de sistemi serbestçe dener;
    Bilgi İşlem kabul senaryolarını prova eder. İlk kabul adayı bunlardan **sonra** etiketlenir.
    T3'te bu denemeler adaylar etiketlendikten sonra yapıldı ve beş aday çıktı: bir hata
@@ -157,3 +163,4 @@ gösterimine bırakılan her gereksinimin neden ekrandan denenemediğini yazar.
 | 2026-10-15 | 1.4 | §2: senaryoların ekranda denenmesi, ön deneme (1a), giriş ölçütleri; §2.1 katılımcı seçimi İK'nın (oran kuralı yok); §3 kanıt gösterimi kuralı; §5 izin listesi (#219) | Bilgi İşlem |
 | 2026-11-14 | 1.5 | §5: "yalnızca etiketten" ifadesi düzeltildi; ara kurulumlar `main` atası ve A6 ile (`KR-142`; T1 geliştirme sonu denetimi YB-06; #392) | Bilgi İşlem |
 | 2026-12-11 | 1.6 | §2 adım 5: form özeti oturum biter bitmez, teyit maddesi başlıkları plandan aynen; adım 6: adaydan sonraki düzeltmeler kabul raporunda (T1 modül sonu denetimi B-04, B-14, C-02, C-12, #486) | Bilgi İşlem |
+| 2026-12-12 | 1.7 | §2 adım 1: plan–kod–gereksinim karşılaştırması zorunlu adım, sonucu doğrulama raporunda (T1 modül sonu denetimi B-09, #496) | Bilgi İşlem |
