@@ -2,8 +2,8 @@
 
 **Belge kimliği:** MAN.8-KDE
 **Süreç:** MAN.8 — Kalite Güvencesi
-**Son güncelleme:** 2026-12-11
-**Kapsam:** `CONTRIBUTING.md` 1.16'daki her kural (§2); proje yönetimi kuralları (§2.1, #487)
+**Son güncelleme:** 2026-12-12
+**Kapsam:** `CONTRIBUTING.md` 1.17'daki her kural (§2); proje yönetimi kuralları (§2.1, #487)
 **Karşıladığı öznitelik maddeleri:** `MAN.8.BP5` (problemlerin eğilimi ve önlenmesi); `PA 2.2 (c)` (bilginin kontrolü)
 
 > **Bu belge neyi cevaplar?** CONTRIBUTING'deki her kural için: **bu kural otomatik
@@ -70,13 +70,13 @@ Kural numaraları kalıcıdır; kural kaldırılsa da numara yeniden kullanılma
 | K-29 | PR'ın ve bağlı issue'nun milestone'u | §5, §5.2 | CI | A23 | — |
 | K-30 | Değişiklik talebinde paydaş onayı birleştirmeden önce kayıtlı | §5 | CI, CI (tespit) | A26, B1 | — |
 | K-31 | PR'da `tur:` ve `surec:`; kapatılan issue'da `tur:` | §5 | CI | A27 | — |
-| K-32 | 1.500 satırı aşan PR'da boyut gerekçesi; onayda "İncelenen:" | §5 | CI, CI (tespit) | A29, B1 | — |
+| K-32 | 1.500 satırı aşan PR'da boyut gerekçesi; onayda "İncelenen:" satırı değişen alanları adlandırır (`KR-159`) | §5 | CI, CI (tespit) | A29, B1 (alan uyumsuzluğu uyarı, #494) | — |
 | K-33 | Tüm kalite kapıları geçmeden birleştirilmez | §5, §11 | CI (tespit) | B1 (#463) | — Önleyici değil: Free planında birleştirme engellenemez (`KR-055`) |
 | K-34 | Birleştirmeden önce onay yorumu; yalnızca inceleyen yazar (`KR-096`) | §5 | CI (tespit) | B1 | — |
 | K-35 | Kapatma ifadesi yalnızca "Bağlantılı issue" bölümünde; commit mesajında yalnızca kapatılan issue için | §5.2 | CI | A36 | — |
 | K-36 | Taslak PR birleştirilemez | §5.3 | Platform | GitHub | — |
 | K-37 | Tamamlanma Tanımının bütün maddeleri işaretli veya gerekçeyle üstü çizili | §6 | CI | A28, A32, A33 | — |
-| K-38 | İşaretlenen DoD maddesi gerçekten yapılmıştır | §6 | İnceleme | — | İncelemeye bırak: içeriğin doğruluğudur. Atlanamaz maddelerin karşılığı testlerle görünür (K-19, K-15) |
+| K-38 | İşaretlenen DoD maddesi gerçekten yapılmıştır | §6 | CI (kısmen), İnceleme | A21 (16) karar durumu ve SYG başlığı (#495); A21 PG §2 sayımı (#392); değişiklik talebi PR'ında kontrol listesi iş özetinde (CONTRIBUTING §7, #494) | İncelemeye bırak (kalan kısım): maddenin içeriğinin doğruluğu. Ölçülebilir parçalar A21'e bağlandı; atlanamaz maddelerin karşılığı testlerle görünür (K-19, K-15) |
 | K-39 | Kod inceleme kontrol listesi uygulanır | §7 | İnceleme, Test (kısmen) | Mimari testleri (A3: katman sınırı, uç nokta yetkisi, veri sınıflandırması), A13 migration, A16 sır | İncelemeye bırak: liste incelemenin kendisidir; otomatikleşebilen maddeler testlere taşındı |
 | K-40 | Her yaşayan belgede "Son güncelleme" ve değişiklik geçmişi; ikisi tutarlı | §8 | CI | A21 (1) tutarlılık, A21 (10) varlık (#465) | — Muaf: tarihli kayıt ve raporlar (tarih dosya adındadır), şablonlar, ADR'ler (tarih ADR dizininde, A21 (3)) |
 | K-41 | Tarih biçimi `YYYY-AA-GG` | §8 | CI (kısmen) | A21 (1) başlık ve geçmiş satırları | İncelemeye bırak: metin içi tarihler Türkçe yazımla (`20.11.2026`) da geçer; kural belge üst verisi içindir |
@@ -110,10 +110,10 @@ CONTRIBUTING dışındaki proje yönetimi kuralları. T1 modül sonu denetimi (A
 | Denetim | Kural |
 |---|---|
 | Tam otomatik (CI, CI tespit, Ayar, Kanca ve CI, Test, Platform) | 31 |
-| Kısmen otomatik; kalan kısmı için karar yazılı | 11 |
-| Otomatik denetimi yok | 9 |
+| Kısmen otomatik; kalan kısmı için karar yazılı | 12 |
+| Otomatik denetimi yok | 8 |
 | — bunlardan otomatikleştirilecek | 0 |
-| — bunlardan gerekçeyle incelemede (K-01, K-05, K-10, K-13, K-14, K-21, K-24, K-25, K-38) | 9 |
+| — bunlardan gerekçeyle incelemede (K-01, K-05, K-10, K-13, K-14, K-21, K-24, K-25) | 8 |
 | **Toplam** | **51** |
 
 **Kararlar:**
@@ -144,3 +144,4 @@ CONTRIBUTING dışındaki proje yönetimi kuralları. T1 modül sonu denetimi (A
 | 2026-12-10 | 1.4 | §2.1 yönetim kuralları: Y-01 durum raporu iletimi CI'da (A21 (14)); Y-02 ve Y-03 otomatikleştirilecek (#487) | Bilgi İşlem |
 | 2026-12-11 | 1.5 | §2.1: Y-04 plan hedef tarihleri (A40, B8) ve Y-05 olay → risk defteri (A39, B4) (#489) | Bilgi İşlem |
 | 2026-12-11 | 1.6 | K-51 `main` çalışması elle iptal edilmez (B2, #492); kapsam CONTRIBUTING 1.16; özet sayılar | Bilgi İşlem |
+| 2026-12-12 | 1.7 | K-38 kısmen otomatik (A21 (16), değişiklik talebi kontrol listesi); K-32 inceleme notu alanları (`KR-159`); kapsam CONTRIBUTING 1.17; özet sayılar (#494) | Bilgi İşlem |

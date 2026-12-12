@@ -1,7 +1,7 @@
 # Risk Kayıt Defteri
 
 **Belge kimliği:** MAN.4-RKD
-**Son güncelleme:** 2026-12-11
+**Son güncelleme:** 2026-12-12
 **Gözden geçirme sıklığı:** Her modül kapanışında ve en geç ayda bir
 **Risk sahibi (genel):** Bilgi İşlem Birim Sorumlusu
 
@@ -271,7 +271,7 @@ raporunda ayrıca ele alınır.
 | **Açıklama** | Geliştirmeyi ve incelemeyi aynı kişi yürütüyor; PR'ı açan ve birleştiren aynı hesap. İnceleme, geliştirme yardımcısının (Claude) ürettiği kodun ve belgenin tek bir kişi tarafından gözden geçirilmesine dayanıyor. Gözden kaçan bir hatayı ikinci bir göz yakalamaz. |
 | **O / E / Puan** | 2 / 2 / **4** |
 | **Sahibi** | Bilgi İşlem |
-| **Önlem** | (1) İnceleme onayı birleştirmeden önce PR'a yazılır; CI denetler (`KR-096`, #128). Denetimin kendisi de çalışmayabilir: 05.10.2026'da Dal Koruma Denetimi iki PR'da (#169, #172) hiç koşmadı; `main-failure-check` adım çalıştırmadan iptal oldu ve issue açılmadı (#208, R-28). (2) Otomatik kapılar: derleme, birim, entegrasyon ve uçtan uca testler, kapsam eşiği, mimari testi, gereksinim izlenebilirliği, statik analiz, güvenlik taramaları (ADR-0011 §6). (3) Modül sonunda süreç denetimi yapılır. (4) İK kabulü ürünü geliştiriciden bağımsız bir gözle sınar (TEC.11). (5) **14.11.2026 (`KR-140`, #390):** 1.500 satırı aşan PR'ın onay yorumu neyin incelendiğini `İncelenen:` satırıyla yazar; `main`'deki denetim arar. PR gövdesinin şablona uygunluğu da CI'da denetlenir; T1'de 91 PR'ın 86'sı uymuyordu. |
+| **Önlem** | (1) İnceleme onayı birleştirmeden önce PR'a yazılır; CI denetler (`KR-096`, #128). Denetimin kendisi de çalışmayabilir: 05.10.2026'da Dal Koruma Denetimi iki PR'da (#169, #172) hiç koşmadı; `main-failure-check` adım çalıştırmadan iptal oldu ve issue açılmadı (#208, R-28). (2) Otomatik kapılar: derleme, birim, entegrasyon ve uçtan uca testler, kapsam eşiği, mimari testi, gereksinim izlenebilirliği, statik analiz, güvenlik taramaları (ADR-0011 §6). (3) Modül sonunda süreç denetimi yapılır. (4) İK kabulü ürünü geliştiriciden bağımsız bir gözle sınar (TEC.11). (5) **14.11.2026 (`KR-140`, #390):** 1.500 satırı aşan PR'ın onay yorumu neyin incelendiğini `İncelenen:` satırıyla yazar; `main`'deki denetim arar. PR gövdesinin şablona uygunluğu da CI'da denetlenir; T1'de 91 PR'ın 86'sı uymuyordu. (6) **12.12.2026 (`KR-159`, #494):** Not her PR'da değişen alanları adlandırır; uyumsuzluk `main`'de uyarı olur. T1'de 46 onayın notu aynı hazır metindi ve neyin incelendiğini göstermiyordu. Değişiklik talebi PR'ında belge maddeleri için onaydan önce kontrol listesi. |
 | **Durum** | İzleniyor |
 
 ### R-24 — UAT sunucusunun işlemci kapasitesi
@@ -453,3 +453,4 @@ yükseltmelerde majör şema değişikliği olmadığı bilgisiyle **6'dan 3'e d
 | 2026-12-11 | 1.27 | R-09 ve R-15 durumu: Üst Yönetim teyidi (10.12.2026, `KR-156`, #487) | Bilgi İşlem |
 | 2026-12-11 | 1.28 | R-15 önlem 6: plan hedef tarihi denetimi ve taraması devrede (ADR-0011 A40, B8; #489) | Bilgi İşlem |
 | 2026-12-11 | 1.29 | R-28 önlem 6 uygulandı: eski commit iptali not olur, elle iptal yasağı, taramaya saatlik ve CI bitişi tetikleyicileri (#492) | Bilgi İşlem |
+| 2026-12-12 | 1.30 | R-23 önlem 6: inceleme notu değişen alanları adlandırır (`KR-159`, #494) | Bilgi İşlem |
