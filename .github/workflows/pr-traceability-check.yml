@@ -53,6 +53,12 @@ jobs:
       - name: Saglik taramasi kayit secimini sina
         run: node .github/scripts/health-sweep-issues-test.mjs
 
+      # main kirmizi denetimi kayit kurali ve tarama sikligi olcumu (#492).
+      - name: main kirmizi kayit kuralini sina
+        run: |
+          node .github/scripts/main-failure-rules-test.mjs
+          node .github/scripts/schedule-frequency.mjs --self-test
+
       - name: Hata kaydi etiket kuralini sina
         run: node .github/scripts/issue-labels-test.mjs
 
