@@ -67,6 +67,19 @@ public static class HealthCheckRegistration
                         provider.GetRequiredService<ISystemParameters>(), options.DeliveryMode != DeliveryMode.LogOnly, options.Permits);
                 },
                 failureStatus: null,
+                tags: [NotificationsTag]))
+            .Add(new Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration(
+                AllowListHealthCheck.Name,
+                provider =>
+                {
+                    var options = provider.GetRequiredService<NotificationOptions>();
+                    var allowList = options.DeliveryMode == DeliveryMode.AllowList;
+                    return new AllowListHealthCheck(
+                        options.DeliveryMode.ToString(),
+                        allowList ? options.AllowedRecipientList.Count : 0,
+                        allowList ? options.AllowListDigest : null);
+                },
+                failureStatus: null,
                 tags: [NotificationsTag]));
 
         return services;
@@ -131,6 +144,10 @@ public static class HealthCheckRegistration
     /// <para>
     /// Ayrinti kaybolmaz: hata, uygulama gunlugune yazilir ve oradan okunur.
     /// </para>
+    /// <para>
+    /// Kontrol verisi (<c>data</c>) yalnizca <see cref="PublicDataChecks"/>'teki kontroller icin
+    /// yazilir. Yeni bir kontrolun verisi, icerigi gozden gecirilmeden yayimlanmaz (#477).
+    /// </para>
     /// </remarks>
     private static async Task WriteResponseAsync(HttpContext context, HealthReport report)
     {
@@ -145,11 +162,18 @@ public static class HealthCheckRegistration
                 name = entry.Key,
                 status = entry.Value.Status.ToString(),
                 durationMs = Math.Round(entry.Value.Duration.TotalMilliseconds, 1),
+                data = PublicDataChecks.Contains(entry.Key) ? entry.Value.Data : null,
             }),
         };
 
         await context.Response.WriteAsync(JsonSerializer.Serialize(payload, JsonOptions));
     }
 
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    /// <summary>Verisi saglik yanitina yazilan kontroller; yalnizca kisisel veri tasimayanlar.</summary>
+    private static readonly HashSet<string> PublicDataChecks = new(StringComparer.Ordinal) { AllowListHealthCheck.Name };
+
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+    };
 }
