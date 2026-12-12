@@ -695,6 +695,85 @@ export function supersessionProblems(register) {
   return errors;
 }
 
+// ------------------------------------------------------------------ 16b. karar RACI A rolunde (#487, Y-02, Y-03)
+//
+// KR-139'u (uretim altyapisi, butce, R-09'un 6'dan 3'e dusurulup kabulu) Bilgi Islem verdi; RACI
+// §3.2'de bu konularin onaylayani (A) Ust Yonetim'dir. Teyit 27 gun sonra geldi (KR-156; T1 modul
+// sonu denetimi A-01). Kural yalnizca belgedeydi. KR-161'den itibaren:
+//   a. Kaynak hucresi "RACI: <§3.2 karar satiri>; karar veren: <rol>" tasir. Konu matriste yoksa
+//      "RACI: —; karar veren: <rol>" yazilir ve denetim yapilmaz.
+//   b. Karar veren satirin A rolu degilse durum "Teyit bekliyor" olur ya da kaynak hucresi
+//      "teyit: <A rolu> GG.AA.YYYY" tasir.
+//   c. "Riskin kabul edilmesi" satirinda A, puana gore belirlenir: puan ≥ 6 ise Ust Yonetim, degilse
+//      Bilgi Islem. Kararin kendisi puani dusuruyorsa ("puan 6 → 3") ONCEKI puan esas alinir:
+//      yeniden puanlama ile kabul ayni kiside birlesirse Ust Yonetim teyidi gerekir (Y-03).
+//   d. "Teyit bekliyor" karar, kendisinden sonra yazilan ilk durum raporunda anilir; rapor A
+//      rolune iletilir (Y-01, KR-101). Rapor henuz yazilmadiysa denetim bekler.
+export const RACI_FROM = 161;
+const ROLES = ['Bilgi İşlem', 'İK', 'Üst Yönetim', 'KVKK Sorumlusu'];
+const RACI_TAG = /RACI:\s*([^;|]+?)\s*;\s*karar veren:\s*(Bilgi İşlem|İK|Üst Yönetim|KVKK Sorumlusu)/;
+
+// RACI §3.2: [{ decision, a }]
+export function raciDecisions(raciText) {
+  const section = raciText.split(/^### 3\.2/m)[1]?.split(/^#{2,3} /m)[0] ?? '';
+  const rows = [];
+  for (const line of section.split('\n')) {
+    const c = line.split('|').map((x) => x.trim());
+    if (c.length < 7 || !c[1] || /^Karar$|^-+$|^:?-+:?$/.test(c[1])) continue;
+    const decision = c[1].replace(/\*\*/g, '');
+    const col = [2, 3, 4].find((i) => /\*\*A\*\*/.test(c[i]));
+    const a = col ? ROLES[col - 2] : (c[5].match(/A:\s*(KVKK Sorumlusu|Bilgi İşlem|İK|Üst Yönetim)/) || [])[1];
+    if (a) rows.push({ decision, a });
+  }
+  return rows;
+}
+
+// Risk kabulunde puan: "puan 6 → 3" ise 6, "puan 4" ise 4; yoksa null.
+export function riskScore(text) {
+  const moved = text.match(/puan\s*(\d+)\s*→\s*(\d+)/i);
+  if (moved) return Math.max(Number(moved[1]), Number(moved[2]));
+  const plain = text.match(/puan[ıi]?\s*(\d+)/i);
+  return plain ? Number(plain[1]) : null;
+}
+
+export function raciProblems(register, raciText, reports) {
+  const decisions = raciDecisions(raciText);
+  const errors = [];
+  const pending = [];
+  for (const [id, line] of registerRows(register)) {
+    if (Number(id.slice(3)) < RACI_FROM) continue;
+    const cells = line.split('|').map((x) => x.trim());
+    const [date, text, source, status] = [cells[2], cells.slice(3, 6).join(' '), cells[6] ?? '', cells[7] ?? ''];
+    const tag = RACI_TAG.exec(source);
+    if (!tag) { errors.push(`${id}: kaynak hücresinde "RACI: <§3.2 karar satırı>; karar veren: <rol>" yok (#487)`); continue; }
+    const [, decisionName, decider] = tag;
+    if (/^[—-]$/.test(decisionName.trim())) continue;
+    const row = decisions.find((d) => d.decision.toLocaleLowerCase('tr') === decisionName.trim().toLocaleLowerCase('tr'));
+    if (!row) { errors.push(`${id}: "RACI: ${decisionName}" RACI §3.2'de bir karar satırı değil (#487)`); continue; }
+    let a = row.a;
+    if (row.decision === 'Riskin kabul edilmesi') {
+      const score = riskScore(text);
+      if (score === null) { errors.push(`${id}: risk kabulünde puan yazılı değil ("puan N" ya da "puan N → M"; #487, Y-03)`); continue; }
+      a = score >= 6 ? 'Üst Yönetim' : 'Bilgi İşlem';
+    }
+    if (decider === a) continue;
+    const confirmed = new RegExp(`teyit:\\s*${a}\\s+\\d{2}\\.\\d{2}\\.\\d{4}`).test(source);
+    if (confirmed) continue;
+    if (!/Teyit bekliyor/.test(status)) {
+      errors.push(`${id}: karar veren ${decider}, RACI §3.2 "${row.decision}" satırının A'sı ${a}; durum "Teyit bekliyor" olur ya da kaynakta "teyit: ${a} GG.AA.YYYY" yazılır (#487)`);
+      continue;
+    }
+    pending.push({ id, date });
+  }
+  // d. bekleyen teyit, karardan sonraki ilk durum raporunda anilir
+  const sorted = [...reports].sort((x, y) => x.date.localeCompare(y.date));
+  for (const { id, date } of pending) {
+    const next = sorted.find((r) => r.date >= date);
+    if (next && !next.text.includes(id)) errors.push(`${next.path}: "Teyit bekliyor" durumundaki ${id} raporda anılmıyor; rapor A rolüne iletilir (#487, KR-101)`);
+  }
+  return errors;
+}
+
 // adrs: [{ id, text }]. Degisiklik talebiyle gelen ya da degistirilmis karari anan gecmis satirlari.
 export function classificationProblems(adrs, register) {
   const rows = registerRows(register);
@@ -1403,6 +1482,47 @@ if (!adrFiles.length) {
       for (const e of errors) console.error(`    ${e}`);
     } else {
       console.log(`✓ Karar ve geçmiş: "Değiştirildi" bağları ve KR-099 sınıflandırması tutarlı; ${dated.length} belgenin geçmişi sıralı; ${modules.length} SYG başlığı PG §2 ve §2.5 ile aynı`);
+    }
+  }
+}
+
+// --- 16b. karar RACI A rolunde (#487, Y-02, Y-03)
+{
+  const raci = read(join(ROOT, 'docs/33061/MAN.1-proje-planlama/roller-ve-sorumluluklar.md'));
+  const register = read(join(ROOT, 'docs/karar-kayit-defteri.md'));
+  // Once denetimin kendisi. Gercek: KR-139 (2) R-09'u 6'dan 3'e dusurup Bilgi Islem olarak kabul etti.
+  const kr = (id, text, source, status) => `| ${id} | 2099-01-01 | sınama | ${text} | - | ${source} | ${status} |`;
+  const r = (row) => raciProblems(row, raci, []);
+  const cases = [
+    ['etiketsiz yeni karar duser', r(kr('KR-998', 'x', 'Doğuş Uçanok', 'Yürürlükte')).length, 1],
+    ['A rolu karar verince gecer', r(kr('KR-998', 'x', 'RACI: Modül kapsamı; karar veren: İK', 'Yürürlükte')).length, 0],
+    ['NEGATIF (gercek: KR-139 (2)): puani 6 → 3 dusuren kabul Bilgi Islem verirse duser',
+      r(kr('KR-998', 'R-09 etki 2 → 1, puan 6 → 3; Bilgi İşlem kabul etti', 'RACI: Riskin kabul edilmesi; karar veren: Bilgi İşlem', 'Yürürlükte')).length, 1],
+    ['ayni karar Teyit bekliyor ile gecer',
+      r(kr('KR-998', 'puan 6 → 3', 'RACI: Riskin kabul edilmesi; karar veren: Bilgi İşlem', 'Teyit bekliyor')).length, 0],
+    ['teyit tarihi yazilinca gecer',
+      r(kr('KR-998', 'puan 6 → 3', 'RACI: Riskin kabul edilmesi; karar veren: Bilgi İşlem; teyit: Üst Yönetim 10.12.2026', 'Yürürlükte')).length, 0],
+    ['puani 6 altinda kalan kabul Bilgi Islem verir', r(kr('KR-998', 'puan 4', 'RACI: Riskin kabul edilmesi; karar veren: Bilgi İşlem', 'Yürürlükte')).length, 0],
+    ['matriste olmayan konu denetlenmez', r(kr('KR-998', 'x', 'RACI: —; karar veren: Bilgi İşlem', 'Yürürlükte')).length, 0],
+    ['bilinmeyen RACI satiri duser', r(kr('KR-998', 'x', 'RACI: Yok böyle; karar veren: İK', 'Yürürlükte')).length, 1],
+    ['bekleyen teyit sonraki raporda anilmazsa duser',
+      raciProblems(kr('KR-998', 'x', 'RACI: Kaynak tahsisi; karar veren: Bilgi İşlem', 'Teyit bekliyor'), raci,
+        [{ path: 'r.md', date: '2099-01-02', text: 'yok' }]).length, 1],
+    ['eski karar (KR-160 ve oncesi) denetlenmez', r(kr('KR-139', 'puan 6 → 3', 'Bilgi İşlem', 'Yürürlükte')).length, 0],
+    ['RACI §3.2 okunur (11 satir, saklama A: KVKK Sorumlusu)',
+      [raciDecisions(raci).length, raciDecisions(raci).find((d) => d.decision === 'Saklama süreleri')?.a], [11, 'KVKK Sorumlusu']],
+  ];
+  const wrong = cases.filter(([, got, want]) => JSON.stringify(got) !== JSON.stringify(want));
+  if (wrong.length) {
+    fail(`RACI A denetimi kendi sınamasını geçemedi: ${wrong.map(([n]) => n).join('; ')}`);
+  } else {
+    const reports = statusReports(docs).map(({ path, text }) => ({ path, text, date: path.slice(REPORT_DIR.length, REPORT_DIR.length + 10) }));
+    const errors = raciProblems(register, raci, reports);
+    if (errors.length) {
+      fail(`Karar ve RACI: ${errors.length} sorun (#487)`);
+      for (const e of errors) console.error(`    ${e}`);
+    } else {
+      console.log(`✓ Karar ve RACI: KR-${RACI_FROM} ve sonrası RACI §3.2'nin A rolünde ya da teyit bekliyor (${cases.length} örnek sınandı)`);
     }
   }
 }
