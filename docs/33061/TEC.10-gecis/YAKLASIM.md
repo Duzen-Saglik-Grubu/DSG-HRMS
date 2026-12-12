@@ -2,7 +2,7 @@
 
 **Belge kimliği:** TEC.10-YAK
 **Süreç:** TEC.10 — Geçiş
-**Son güncelleme:** 2026-12-11
+**Son güncelleme:** 2026-12-12
 **Karşıladığı öznitelik maddeleri:** `PA 2.2 (a)`: sürecin dokümante edilmiş bilgi gereksinimleri belirlenir. `PA 2.2 (b)`: bu bilginin kontrol gereksinimleri belirlenir.
 
 > **Yaklaşım belgesi nedir?** Sürecin **nasıl işletildiğini** tanımlar: hangi bilgi
@@ -133,6 +133,7 @@ Durumlar 14.10.2026'da T3 modül sonu denetimine (MAN.8 Ek C §3) göre güncell
 | Konu | Durum |
 |---|---|
 | **Üretim ortamı ve geçiş planı** | Açık: aşama AS'de (`v1.0.0`) planlanacak: ortam, kesim (cut-over), takvim |
+| **Üretim geçişinde yinelenecek kabul kontrolleri** | Açık: aşama AS'deki geçiş planının girdisidir. Doğrulama ya da kabul raporunda "üretim geçişinde yinelenir" denen her kontrol burada listelenir; CI listeyi raporlarla karşılaştırır (`doc-consistency-check.mjs`, #496). **SYG-PERS-065:** kan grubunu görebilen rollerin üyeleri gizlilik taahhüdü kayıtlarıyla karşılaştırılır. Üretim rolleri geçişte yeniden atandığı için karşılaştırma yinelenir (T1 doğrulama raporu §6 madde 2; T1 kabul raporu §4) |
 | **Veri göçü** | Açık: başlamadı. Önlemler R-01'de yazılı (idempotent betik, mutabakat raporu, üç deneme); `raporlar/` boş |
 | **Geri dönüş (rollback)** | ⚠️ Kısmen: UAT için yordam var: `rollback-uat.sh`, kurulum öncesi kopyadan dönüş (`KR-144`); 15.11 ve 18.11.2026'da sınandı (`kayitlar/`); 11.12.2026'dan beri kurulum ve geri dönüş betikleri her PR'da CI'da yerel kipte sınanır (ADR-0011 A41, #493). Üretim için yordam AS'de yazılır |
 | **Kullanıcı eğitimi ve kılavuz** | Açık: üretim için yok. Bugün yalnızca kabul katılımcı notları var (`TEC.11-gecerleme/T3-kullanim-notu.md`, `T1-kullanim-notu.md`) |
@@ -155,3 +156,4 @@ Bu belge her modül sonu süreç denetiminde (MAN.8) ve üretim geçişi planlan
 | 2026-10-14 | 1.1 | T3 modül sonu gözden geçirmesi: §8 runbook satırı kapandı (runbook 1.9), SSH satırı `KR-102` ve `KR-103`, geri dönüş ve `v0.2.0` dağıtım kaydı notları (#214) | Bilgi İşlem |
 | 2026-11-20 | 1.2 | §8: durum hücreleri MAN.6 YAKLAŞIM §2.4 biçimine getirildi (#408). Geri dönüş "Kısmen": UAT yordamı ve sınamaları (`KR-144`); `v0.2.0` notu kapandı (dağıtım kaydında); sertifika takibi #42'ye bağlandı | Bilgi İşlem |
 | 2026-12-11 | 1.3 | §8 geri dönüş: betikler her PR'da CI'da yerel kipte sınanır (A41, #493) | Bilgi İşlem |
+| 2026-12-12 | 1.4 | §8: üretim geçişinde yinelenecek kabul kontrolleri listesi (SYG-PERS-065) ve CI denetimi (T1 modül sonu denetimi C-10, #496) | Bilgi İşlem |

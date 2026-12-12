@@ -66,9 +66,32 @@ Dönemde **18** `[HATA]` kaydı açıldı, **18**'i kapandı.
 - **CI ve bağımlılık kaynaklı kayıtlar:** Sayıca ağır basıyor (18'in 10'u). Bunların önlemi kapıların kendisi; sayının azalması beklenmez. Beklenen, yayımlanan açığın aynı gün algılanmasıdır.
 - **Açık iş:** #395 (doğrulamadan kaçan dört hatanın yanıtları). Bir sonraki rapor T2 sonunda yazılır ve bu tabloyla karşılaştırılır.
 
+## 7. Kabul dönemi (14.11–09.12.2026)
+
+T1'in kabul dönemi (aday hazırlığı, prova, kabul oturumu) için ek bölüm. TEC.13 YAKLAŞIM "her modül sonunda" diyor; ilk sürümün §6'sı ise sonraki raporu "T2 sonunda" diye yazmıştı. Bu yüzden dönem raporsuz kaldı (T1 modül sonu denetimi C-07, #496). Veri: GitHub `[HATA]` kayıtları, açılıştan kapanışa süre.
+
+Dönemde **18** `[HATA]` kaydı açıldı, **18**'i kapandı.
+
+| Sınıf | Kayıt | Sayı | Kapanma (en kısa – en uzun; ortanca) |
+|---|---|---:|---|
+| Ürün hatası | #419, #422, #469 (`main`'de CI yakaladı) | 3 | 4,2 – 25,3 sa; **11,7 sa** |
+| Gereksinim–test farkı | #420 | 1 | 4,2 sa |
+| Ortam yapılandırması (UAT izin listesi) | #423 | 1 | 11,7 sa |
+| Dağıtım ve geri dönüş betiği | #430, #441, #444, #446 | 4 | 3,8 – 18,4 sa; **14,5 sa** |
+| `main` kırmızı veya doğrulanmadı (CI, dış servis) | #434, #443, #455, #478–#480, #483, #484 | 8 (5 olay) | 3 dk – 31,7 sa; olay ortancası **11,4 sa** |
+| Bağımlılık açığı | #473 | 1 | 1,0 sa |
+
+- **Ürün hataları:** Ortanca 1,9 sa'ten 11,7 sa'e çıktı. #422 ve #469 gece açıldı ve ertesi iş günü kapandı. Bu dönemde hedef süre tanımlı değildi. 12.12.2026'dan beri yüksek öncelik için 1 iş günü (`KR-160`); üç kayıt da bu hedefi karşılardı.
+- **Dağıtım betiği:** Geliştirme döneminde hiç yoktu, kabul döneminde 4 kayıt oldu. Hepsi UAT kurulum ve geri dönüş provalarında bulundu. Kalıcı önlem: betikler her PR'da CI'da yerel kipte sınanıyor (ADR-0011 A41, #493).
+- **`main`:** 5 olayın ikisi dış kaynaktı (#455 Ubuntu arşivi; 11.12'deki Docker Hub kesintisi #513 bu dönemin dışında). En uzun olay 31,7 sa sürdü (#478–#480, `main` doğrulanmadı); önlem sağlık taramasının sıklığı (#492).
+- **Dependabot:** Dönemde 2 uyarı.
+  - #473'ün npm duyurusu kayda 16 sa sonra dönüştü. Önlem: zamanlanmış CI (B7, #500) ve hedef süre (`KR-160`).
+  - **#10 (`minimatch`, düşük, geliştirme bağımlılığı, 06.12'den beri açık):** `@typescript-eslint/typescript-estree` için yazılan `minimatch ^11.0.1` override'ı kilitte 11.0.8'de kalmıştı; açık 11.0.6–11.0.9 aralığında. Override `^11.0.10`'a çekildi ve kilit güncellendi (#496). Düşük önemli olduğu için CI'ı düşürmedi (`KR-143`); bu raporda değerlendirildi ve düzeltildi.
+
 ## Değişiklik Geçmişi
 
 | Tarih | Sürüm | Değişiklik | Yapan |
 |---|---|---|---|
 | 2026-11-14 | 1.0 | İlk rapor (#393) | Bilgi İşlem |
 | 2026-11-15 | 1.1 | §2: #373 cümlesi düzeltildi: hata #322'den beri `main`'deydi, #371'in senaryosu yakaladı ("PR'ın kendi" hatayı #371 getirmiş gibi okunuyordu; #397) | Bilgi İşlem |
+| 2026-12-12 | 1.2 | §7: kabul dönemi (14.11–09.12) bölümü; Dependabot #10 değerlendirildi ve düzeltildi (T1 modül sonu denetimi C-07, #496) | Bilgi İşlem |
